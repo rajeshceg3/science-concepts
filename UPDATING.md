@@ -30,6 +30,7 @@ Update loop for any app:
 | static-spark-lab/ | Static Spark | https://static-spark-lab.pages.dev/ | Cloudflare Pages (Overflow) | static-spark-lab | direct upload via dashboard |
 | solar-cell-lab/ | Solar Cell | https://solar-cell-lab.pages.dev/ | Cloudflare Pages (Overflow) | solar-cell-lab | direct upload via dashboard |
 | led-lab-4x2/ | LED Lab | https://led-lab-4x2.pages.dev/ | Cloudflare Pages (Overflow) | led-lab-4x2 | direct upload via dashboard |
+| flash-bucket/ | The Flash Bucket | https://flash-bucket.pages.dev/ | Cloudflare Pages (Overflow) | flash-bucket | direct upload (wrangler API deploy to Overflow, proven 2026-11-29) |
 | sound-string-lab/ | Seeing Sound | https://sound-string-lab.netlify.app/ | Netlify | sound-string-lab | upload only (Netlify drop of the folder) |
 | stored-energy-lab/ | The Stored-Energy Lab | https://stored-energy-lab.netlify.app/ | Netlify | stored-energy-lab | upload only (Netlify drop) |
 | tallest-mountain-lab/ | The Tallest Mountain? | https://tallest-mountain-lab.netlify.app/ | Netlify | tallest-mountain-lab | upload only (Netlify drop) |
