@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>The Curved-Path Lab</title>
+    <meta
+      name="description"
+      content="A charcoal-and-ink journey about curved paths for ages 7 to 10: light always takes the straightest path, yet starlight bends near the Sun, and eclipses and Hubble really measure it."
+    />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M6 8 H26 M6 24 H26' stroke='%233d2f26' stroke-width='2'/%3E%3Cpath d='M8 8 L24 24 M8 24 L24 8' stroke='%23e8735a' stroke-width='1.6' stroke-dasharray='3 3'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header>
+      <span class="brand">The Curved-Path Lab<span aria-hidden="true">✦</span>
+    <button id="theme-toggle" class="icon" type="button" aria-pressed="false" aria-label="Switch to dark" title="Switch to dark">☾</button>
+    </header>
+    <main id="workshop">
+      <section id="model-stage" aria-label="Lab scene">
+        <canvas id="scene" aria-label=""></canvas>
+        <div id="scene-dock" aria-label="Scene controls"></div>
+      </section>
+      <section id="guide" aria-label="Guided journey">
+        <div id="sheet">
+        <div id="guide-content" aria-live="polite">
+          <h1 id="step-title" tabindex="-1"></h1>
+          <p id="step-copy"></p>
+          <div id="answers"></div>
+          <p id="feedback"></p>
+        </div>
+        </div>
+        <div id="journey-controls">
+          <div id="progress" aria-label="Journey progress"></div>
+          <div class="actions">
+            <button id="back" class="icon" aria-label="Previous step" title="Previous step">←</button>
+            <p id="gate-note" role="status" hidden></p>
+            <button id="next">Start learning <span aria-hidden="true">→</span></button>
+            <button id="replay" type="button" aria-label="Show it again"><span>Show it again</span></button>
+          </div>
+        </div>
+      </section>
+      <svg id="cue" viewBox="0 0 46 60" width="46" height="60" hidden aria-hidden="true">
+        <path d="M23 5 C 19 20, 27 32, 23 46" />
+        <path d="M13 37 L 23 50 L 33 37" />
+      </svg>
+    </main>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>

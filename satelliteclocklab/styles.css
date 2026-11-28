@@ -1,0 +1,638 @@
+:root {
+  --ink: #3d2f26;
+  --paper: #f7eedd;
+  --stage: #f1e3cc;
+  --clay: #ffdbac;
+  --coral: #e8735a;
+  --coral-ink: #a5422c;
+  --sky: #2c6c91;
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 17px/1.5 system-ui, -apple-system, sans-serif;
+}
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 90;
+  opacity: 0.16;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .45 0 0 0 0 .35 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+header {
+  max-width: 1600px;
+  margin: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 22px 32px;
+  gap: 16px;
+}
+header a {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  color: var(--ink);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px; /* 44px tap floor (gate: brand link was under) */
+}
+header a span { color: #a5422c; margin-left: 8px; }
+.header-tools { display: flex; gap: 8px; align-items: center; }
+button, summary { font: inherit; color: inherit; }
+button {
+  cursor: pointer;
+  border: 2px solid var(--ink);
+  border-radius: 17px;
+  padding: 12px 18px;
+  min-height: 48px;
+  background: var(--clay);
+  box-shadow: 3px 4px 0 var(--ink);
+  transition: transform 120ms var(--spring), box-shadow 120ms var(--out), background 180ms var(--out);
+  touch-action: manipulation;
+}
+button:hover { background: #ffe4c3; }
+button:active { transform: translate(2px, 3px) scale(0.97); box-shadow: 1px 1px 0 var(--ink); }
+button:disabled { opacity: 0.4; cursor: default; box-shadow: none; pointer-events: none; } /* dead-tap guard */
+button:focus-visible, summary:focus-visible, a:focus-visible {
+  outline: 3px solid var(--sky);
+  outline-offset: 5px;
+}
+[hidden] { display: none !important; }
+#workshop {
+  max-width: 1600px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(350px, 1fr);
+  min-height: calc(100svh - 145px);
+  padding: 0 32px;
+  gap: clamp(24px, 4vw, 64px);
+}
+#workshop { position: relative; }
+#cue {
+  position: absolute;
+  pointer-events: none;
+  z-index: 30;
+}
+#cue path {
+  stroke: var(--ink);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+#answers.locked button { opacity: 0.45; }
+/* scroll cue (SRD gate-4 port, Nov 26): the port says when a REAL ROW is cut
+   below its edge - never for padding - and the fade + chevron hang in the
+   gutter BELOW the port's content edge, so the furniture never rests on text.
+   --cueB is set live by updateScrollCue from the port rect; where no gutter
+   exists it clamps back toward the port bottom. */
+#guide { position: relative; }
+#guide.cue-below::before {
+  content: ''; position: absolute; left: 0; right: 0; height: 30px;
+  bottom: var(--cueB, 130px);
+  background: linear-gradient(transparent, var(--paper) 78%); z-index: 5; pointer-events: none;
+}
+#guide.cue-below::after {
+  content: '\25BE'; position: absolute; left: 50%; bottom: calc(var(--cueB, 130px) + 8px); transform: translateX(-50%);
+  font-size: 18px; line-height: 1; color: var(--coral-ink); z-index: 6; pointer-events: none;
+  animation: cue-bob 1.3s ease-in-out infinite;
+}
+@keyframes cue-bob { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, 3px); } }
+@media (prefers-reduced-motion: reduce) { #guide.cue-below::after { animation: none; } }
+.zone-label { font-size: 14px; opacity: 0.72; margin: 0 0 10px; }
+/* hidden-not-disabled (gate r4): a locked dock action leaves the layout instead of
+   fading in place; the dock-label carries the why. An ENABLED re-run button in a
+   locked dock is a live control and keeps full opacity. */
+#scene-dock.locked button:disabled { visibility: hidden; } /* fixed slot, not display:none: the dock height feeds stageBox().availH, and collapsing it re-scales the scene art (fastsat 320 overlap regression) */
+.dock-label { flex-basis: 100%; text-align: center; font-size: 13px; opacity: 0.72; }
+#next:disabled { opacity: 0.7; box-shadow: none; cursor: default; }
+/* answered: the two unchosen chips hide (hide-not-disable, gate r5); the chosen
+   one stays as a settled MARKER (a note, not a control). A right pick keeps the
+   check + full ink; a wrong pick gets an outline and a cross so it never reads
+   as correct (gate r5). */
+#answers .choice-settled { border: 2px solid var(--ink); border-radius: 17px; min-height: 48px;
+  display: flex; align-items: center; text-align: left; font-size: 18px; line-height: 1.3; padding: 15px 17px; margin: 0; }
+#answers .choice-settled.chosen.right { background: var(--coral-ink); color: #fff9ef; font-weight: 700; }
+#answers .choice-settled.chosen.right::before { content: '\2713'; margin-right: 10px; }
+/* .wrong covers the done state too: wrong tries STAY X markers there
+   (the renderer emits .choice-settled.wrong without .chosen) - r11 fix,
+   the marker vanished once the right pick landed. */
+#answers .choice-settled.wrong { background: transparent; color: var(--ink); border: 2px dashed var(--coral-ink); font-weight: 700; }
+#answers .choice-settled.wrong::before { content: '\2715'; margin-right: 10px; color: var(--coral-ink); }
+#model-stage {
+  position: relative;
+  min-width: 0;
+  min-height: 520px;
+  border-radius: 36px;
+  background: var(--stage);
+  overflow: hidden;
+  align-self: stretch;
+}
+#scene { display: block; width: 100%; height: 100%; position: absolute; inset: 0; }
+#ground {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  width: clamp(96px, 26%, 180px);
+  aspect-ratio: 1;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 18px;
+  box-shadow: 2px 3px 0 var(--ink);
+  box-shadow: 2px 3px 0 var(--ink);
+}
+#scene-dock {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  max-width: calc(100% - 20px);
+}
+#scene-dock button {
+  min-height: 46px;
+  padding: 9px 14px;
+  font-size: 16px;
+  white-space: nowrap; /* one-line chip labels (SRD r18 gate lesson): a wrapped verb reads as a defect */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: #fff8ed;
+  box-shadow: 2px 3px 0 var(--ink);
+}
+#scene-dock button[aria-pressed="true"] { background: var(--coral-ink); color: #fff9ef; }
+#guide {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 28px 4px;
+  min-width: 0;
+}
+h1 { font-size: clamp(28px, 3vw, 46px); line-height: 1.14; letter-spacing: -0.035em; margin: 0 0 22px; font-weight: 780; }
+#step-copy { font-size: clamp(18px, 1.65vw, 23px); line-height: 1.5; margin: 0 0 22px; }
+#answers { display: grid; gap: 12px; }
+#answers button, #answers .choice-settled { text-align: left; font-size: 18px; line-height: 1.3; padding: 15px 17px; }
+#answers button[aria-pressed="true"] { background: var(--coral-ink); color: #fff9ef; }
+#answers button.correct { border-color: #3f7d46; }
+#feedback { font-size: 20px; line-height: 1.5; margin: 20px 0 0; }
+#feedback:empty { display: none; }
+details { margin-top: 22px; }
+summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  color: #6d5545;
+}
+details p { font-size: 18px; line-height: 1.55; }
+#journey-controls { margin-top: 32px; }
+/* r16 tick trail: one named signal tick per chapter (designed progress, his
+   rule Nov 27). States read without color: completed = filled, current =
+   filled + twice as tall, unvisited = outline. Decorative; Back/Next navigate. */
+#progress { display: flex; gap: 10px; align-items: center; margin-bottom: 20px; min-height: 14px; }
+#progress-name { font-size: 13px; font-weight: 700; color: #6d5545; white-space: nowrap; }
+#progress .track { display: flex; gap: 5px; flex: 1; align-items: center; }
+#progress .seg { display: block; flex: 1; height: 4px; border-radius: 2px; box-shadow: inset 0 0 0 1.5px #8f7a62; }
+#progress .seg.done { background: #a58f76; box-shadow: none; }
+#progress .seg.current { background: #a94a34; box-shadow: none; height: 8px; }
+.actions { display: flex; align-items: center; gap: 12px; }
+/* hidden-not-disabled (MCL rollout): a gated control leaves the tab order and the
+   click path instead of disabling; the gate-note carries the why. */
+.gone { visibility: hidden !important; }
+#next.gone { display: none !important; } /* full-width note replaces it in the bar; keeping its 238px box would crowd reset/replay at phone widths */
+#gate-note { margin: 0 0 6px; font-size: 15px; line-height: 1.25; }
+#gate-note[hidden] { display: none; }
+#next {
+  background: #a5422c;
+  color: #fffaf0;
+  font-size: 20px;
+  font-weight: 700;
+  min-height: 58px;
+  flex: 1;
+  max-width: 290px;
+  white-space: nowrap; /* gate r4: "Next →" wrapped to two lines at 1024 */
+}
+#next:hover { background: #8c3625; }
+#next span { margin-left: 10px; }
+.icon {
+  min-width: 45px;
+  min-height: 45px;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  border-color: transparent;
+  font-size: 22px;
+}
+.icon:hover { background: #ecdac0; }
+dialog {
+  max-width: 550px;
+  width: calc(100% - 32px);
+  border: 2px solid var(--ink);
+  border-radius: 26px;
+  padding: 28px;
+  background: #fff5e5;
+  color: var(--ink);
+}
+dialog::backdrop { background: #3d2f2688; }
+dialog h2 { line-height: 1.2; }
+.answer-enter { animation: answer-in 240ms var(--spring); }
+@keyframes answer-in {
+  from { opacity: 0.4; transform: translateY(7px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+#sheet { display: contents; }
+#replay { display: none; }
+/* gate r8 nit: a bare play triangle taught nothing. Whenever Next is out of the
+   bar (the question zone), the replay keeps its words; it only collapses to the
+   icon when it shares the bar with Next/Begin again (r6/r7 overflow history). */
+#workshop.settled:has(#next.gone) #replay { width: auto; min-width: 0; padding: 8px 14px; border-radius: 999px; }
+#workshop.settled:has(#next.gone) #replay span { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; }
+#workshop.settled:has(#next.gone) #replay::before { content: none; }
+#workshop.settled #replay { display: inline-block; margin: 0; min-height: 44px; padding: 8px 14px; font-size: 15px; border: 1.5px dashed var(--copper); color: var(--copper); background: transparent; border-radius: 999px; flex: none; box-shadow: none; }
+
+@media (max-width: 760px) {
+  html, body { height: 100%; overflow: hidden; }
+  header { height: 88px; padding: 12px 18px; align-items: flex-start; }
+  header a { font-size: clamp(14px, 4.2vw, 20px); white-space: nowrap; }
+  #workshop {
+    --stageH: max(calc(42svh - 37px), 230px); /* same stage geometry as the flex layout: 42% of (100svh - 88px header) */
+    --strip: 180px; /* r11 Gate 4 item A: the settled stage strip that stays visible above the sheet */
+    display: block;
+    position: relative;
+    min-height: 0;
+    gap: 0;
+    padding: 0;
+    height: calc(100svh - 88px);
+    overflow: hidden;
+  }
+  #model-stage { position: absolute; top: 0; left: 14px; right: 14px; height: var(--stageH); min-height: 0; border-radius: 27px; z-index: 2; }
+  #step-copy.settled { display: none; }
+  #guide { position: absolute; inset: 0; overflow: hidden; justify-content: flex-start; padding: 0; }
+  /* v4 (Batteries r3 / SS r2.7 port): the scrollport sits BETWEEN the stage card and
+     the pinned bar - nothing renders behind the card or beside/behind the bar.
+     JS sets --sheetB to end the port in clear space after the last wholly-fitting row. */
+  #sheet { display: block; position: absolute; left: 0; right: 0; top: calc(var(--stageH) + var(--peek, 12px)); bottom: var(--sheetB, 130px); padding: 0 10px max(12px, env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; transition: top 0.35s var(--out); } /* the settle motion: the port's top edge slides from below the stage up to the strip */
+  /* r11 Gate 4 item A: the settled sheet no longer covers the stage - the
+     stage shrinks to a pinned strip (180px / 160px tight) and the sheet's
+     scrollport starts below it, so the toy stays visible while he picks and
+     scrolling can never cover it. The port still ends 34px above the bar:
+     the cue gutter (SRD gate-4 port) - scroll furniture never over feedback. */
+  #workshop.settled #model-stage { height: var(--strip); }
+  #workshop.settled #sheet { top: var(--strip); bottom: var(--settledB, calc(var(--barH, 182px) + 34px)); padding-top: 0; }
+  /* r12 Gate 4: pre-guess the toy is not needed (question FIRST, the guess
+     unlocks it) - the stage naps as a 96px strip so all three chips fit above
+     the bar; it springs back to full height the moment the guess commits. */
+  /* r13 Gate 4: the strip grows with the viewport (152px at 390x844, where
+     ~190px sat empty under the controls); 96-102px at 320x568 keeps all
+     chips on screen. Scenes draw their simple form below 130px (main.js). */
+  #workshop.preguess #model-stage { height: clamp(96px, 18svh, 170px); }
+  #workshop.preguess #sheet { top: calc(clamp(96px, 18svh, 170px) + var(--peek, 12px)); }
+  /* settled hides the dock with the full stage - the bar's replay pill
+     carries 'Show it again'; an enabled-but-covered control is a defect. */
+  #workshop.settled:not(.replay) #scene-dock { display: none; }
+  #guide-content { transition: transform 0.35s var(--out); padding: 6px 7px calc(var(--barH, 182px) + 24px) 0; overflow: visible; } /* track the live bar height + 24px air: the fixed 182 let a tall answered bar (Begin-again two-line label, 199px) clip the feedback's last line mid-glyph (scl rollout, transfer 390x844) */
+  #workshop.settled #guide-content { transform: none; position: relative; z-index: 3; background: var(--paper); min-height: 100%; } /* paper fills the port below the strip; no cover translate (r11 item A) */
+  /* replay r2 (gate fix): full-scale replay - the sheet hides completely (no text
+     over art, no clipped answers), the stage takes the whole space down to the bar,
+     and the canvas message/caption lanes carry the narration. */
+  #workshop.settled.replay #sheet { display: none; }
+  #workshop.settled.replay #model-stage { height: calc(100% - var(--barH, 140px)); }
+  /* full-width opaque bar (Batteries r3 port): scrolling sheet content can never
+     show glyph fragments in side gutters. Controls keep the 24px inset as padding. */
+  #journey-controls { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; background: var(--paper); padding: 8px 24px max(12px, env(safe-area-inset-bottom)); } /* r12 Gate 4: the 66px publish-badge reserve was stale (no badge element ships) - it starved the chip port by ~54px on every phone */
+  #progress { margin-bottom: 12px; }
+  h1 { font-size: 27px; margin: 0 0 4px; }
+  #step-copy { font-size: 17px; margin: 0 0 5px; }
+  p.question { margin: 2px 0 6px; }
+  #answers { gap: 7px; }
+  #answers button, #answers .choice-settled { font-size: 16px; padding: 10px 12px; min-height: 48px; }
+  #next { min-height: 52px; font-size: 17px; padding: 10px 8px; }
+  #feedback { font-size: 19px; }
+  .actions { gap: 7px; }
+  #scene-dock { bottom: 10px; gap: 8px; }
+  #scene-dock button { font-size: 15px; min-height: 46px; padding: 8px 11px; }
+}
+@media (max-width: 360px) {
+  #ground { width: 64px; border-radius: 12px; }
+  header { padding: 10px; gap: 8px; }
+  header a { font-size: 15px; }
+  header a span { display: none; }
+  h1 { font-size: 22px; line-height: 1.15; margin-bottom: 14px; }
+  .actions { gap: 4px; }
+  .icon { width: 44px; min-width: 44px; padding: 0; }
+  #next { font-size: 14px; line-height: 1.2; padding: 8px 4px; }
+  #next span { display: none; }
+  #guide { padding-top: 12px; }
+  #journey-controls { margin-top: 10px; }
+  #progress { margin-bottom: 8px; }
+  #answers { gap: 8px; }
+  #answers button, #answers .choice-settled { font-size: 16px; padding: 8px 10px; }
+  #scene-dock button { font-size: 14px; min-height: 44px; padding: 7px 9px; }
+  #workshop.settled #replay { width: 44px; min-width: 44px; padding: 0; border-radius: 50%; }
+  #workshop.settled #replay span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } /* label clipped, not font-size:0 (gate r5: measured 0px) */
+  #workshop.settled #replay::before { content: '\25B6'; font-size: 15px; } /* gate nit: play-again glyph, distinct from reset's \21BA at icon-only widths */
+}
+@media (max-width: 760px) and (max-height: 650px) {
+  #workshop { --stageH: max(calc(34svh - 30px), 300px); } /* 34% of (100svh - 88px), unchanged */
+}
+
+/* small phones, short screens: keep the instruction fully visible */
+@media (max-width: 420px) and (max-height: 640px) {
+  header { height: 52px; }
+  #workshop { height: calc(100svh - 52px); --stageH: max(calc(34svh - 18px), 220px); --peek: 3px; } /* v4: floor 220 so the port can hold heading + question + answer 1 */
+  #workshop.settled #guide-content { min-height: calc(100svh - 52px); }
+  #workshop { --strip: 160px; } /* tight tiers: the 160px floor of the gate's 160-220 strip */
+  #journey-controls { padding-top: 1px; }
+  #progress-name { display: none; } /* tight tier: the track alone carries position; names stay in the aria tree */
+  #progress .seg { height: 3px; }
+  #progress .seg.current { height: 6px; }
+  h1 { font-size: 18px; margin-bottom: 2px; }
+  #step-copy { font-size: 14px; line-height: 1.3; margin-bottom: 6px; }
+  #progress { margin-bottom: 2px; }
+  #journey-controls { margin-top: 6px; }
+  #next { min-height: 44px; }
+  #answers .question { font-size: 14px; line-height: 1.25; margin: 1px 0 3px; }
+  #answers { gap: 5px; } /* r15: longer coach-voice questions wrap to 3 lines; recover ~13px so all 3 chips still rest fully in the port without scrolling */
+  #answers button, #answers .choice-settled { font-size: 14px; padding: 6px 10px; min-height: 44px; }
+  #progress { min-height: 8px; }
+}
+
+@media (max-width: 420px) and (max-height: 600px) {
+  /* 320x568 band (v4 port): the scene card carries the instruction; the pre-tap
+     sheet copy yields its space so title + question + answer 1 rest fully visible. */
+  #workshop { --stageH: max(calc(34svh - 18px), 204px); }
+  #workshop:not(.settled) #step-copy { display: none; }
+}
+@media (min-width: 421px) and (max-width: 760px) and (max-height: 650px) {
+  /* 430-short band (v4 port): same trade. */
+  #workshop { --stageH: max(calc(34svh - 18px), 204px); }
+  #workshop:not(.settled) #step-copy { display: none; }
+  #answers .question { font-size: 15px; line-height: 1.25; margin: 2px 0 5px; }
+  #answers button, #answers .choice-settled { font-size: 14px; padding: 7px 10px; min-height: 44px; }
+  #progress { min-height: 8px; }
+  #progress-name { display: none; }
+  #progress .seg { height: 3px; }
+  #progress .seg.current { height: 6px; }
+  #next { min-height: 44px; }
+}
+
+/* r15: the cover greeting stays visible in the tight bands above. */
+#workshop.step-cover:not(.settled) #step-copy { display: block; }
+
+@media (max-width: 1100px) {
+  /* narrow + tablet bands (gate r6 BLOCKER): on the final step the widened
+     'Begin again' pushed the replay label off the right edge (900-1100) and
+     overflowed the bar at 390/430 portrait too - replay is icon-only up to
+     1100px, same pattern as the <=360 and short-landscape bands */
+  #workshop.settled #replay { width: 44px; min-width: 44px; padding: 0; border-radius: 50%; flex: none; }
+  #workshop.settled #replay span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  #workshop.settled #replay::before { content: '\25B6'; font-size: 15px; }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  #next { font-size: 15px; padding: 8px 10px; } /* 'Begin again' fits beside three icons in the 350px guide column */
+}
+
+@media (min-width: 761px) {
+  /* Gate 4 r11 item C: at 1280x800 the centred guide column parked chips 2-3
+     under the fold with a full-width bar above them. Top-align the column so
+     the bar takes the slack at the bottom instead, hide the duplicate
+     'What do you think?' copy (the question row itself asks it), and ease the
+     heading so all three chips sit above the fold. */
+  #workshop.settled #guide { justify-content: flex-start; }
+  #workshop.settled #step-copy { display: none; }
+  #workshop.settled h1 { font-size: clamp(28px, 2.6vw, 40px); margin-bottom: 14px; }
+  /* desktop app-shell: the port scrolls, the page does not - answering must
+     never push the journey controls below the fold */
+  html, body { height: 100%; overflow: hidden; }
+  #workshop { height: calc(100svh - 91px); padding-bottom: 12px; } /* r12 Gate 4: the 66px publish-badge reserve was stale (no badge element ships); the port gains the 54px */
+  #model-stage { min-height: 0; }
+  #guide { min-height: 0; }
+  #guide-content { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 0 7px 12px 0; scrollbar-width: thin; } /* 12px bottom: 8px feedback floor + slack */
+  #journey-controls { flex: none; }
+  /* r12 Gate 4: pre-guess chips go 2-up at desktop widths - step 4's long
+     question parked chip 3 below the fold with a 1-up stack (1280x800) */
+  #workshop.preguess #answers { grid-template-columns: 1fr 1fr; }
+  #workshop.preguess #answers .question { grid-column: 1 / -1; }
+}
+
+@media (min-width: 761px) and (max-height: 600px) {
+  header { padding: 10px 24px; }
+  #workshop { height: calc(100svh - 82px); min-height: 290px; padding: 0 24px 12px; gap: 24px; grid-template-columns: minmax(0, 1.1fr) minmax(330px, 1fr); }
+  #model-stage { min-height: 0; }
+  #guide { min-height: 0; padding: 8px 0 0; justify-content: flex-start; }
+  #guide-content { min-height: 0; overflow: auto; padding: 0 7px 4px 0; scrollbar-width: thin; }
+  h1 { font-size: 26px; margin-bottom: 12px; }
+  #step-copy, #feedback { font-size: 18px; }
+  #journey-controls { margin-top: 12px; flex: none; }
+  #progress { margin-bottom: 10px; }
+  #next { padding: 10px; font-size: 17px; }
+  #scene-dock { bottom: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+:root[data-theme="dark"] { --paper: #232221; --stage: #26241f; --ink: #f1e4d0; --clay: #514238; --coral: #ed9979; --coral-ink: #ed9979; --sky: #9ccce4; color-scheme: dark; }
+:root[data-theme="dark"] body::after { opacity: 0.1; }
+:root[data-theme="dark"] button { border-color: #bca48b; background: #514238; box-shadow: 2px 3px 0 #151310; }
+:root[data-theme="dark"] button:hover { background: #655040; }
+:root[data-theme="dark"] .icon { background: transparent; box-shadow: none; border-color: transparent; }
+:root[data-theme="dark"] #next { background: #eaa07d; color: #2f221c; border-color: #eaa07d; }
+:root[data-theme="dark"] #next:hover { background: #f2b798; }
+:root[data-theme="dark"] summary { color: #d8bea0; }
+:root[data-theme="dark"] dialog { background: #39312b; color: #f1e4d0; }
+:root[data-theme="dark"] #progress-name { color: #d8bea0; }
+:root[data-theme="dark"] #progress .seg { box-shadow: inset 0 0 0 1.5px #80705e; }
+:root[data-theme="dark"] #progress .seg.done { background: #80705e; }
+:root[data-theme="dark"] #progress .seg.current { background: #eaa07d; }
+:root[data-theme="dark"] #ground { background: #2c2925; border-color: #bca48b; box-shadow: 2px 3px 0 #151310; }
+:root[data-theme="dark"] #scene-dock button { background: #39312b; color: #f1e4d0; }
+:root[data-theme="dark"] #scene-dock button[aria-pressed="true"] { background: #a5422c; color: #fff4e8; }
+:root[data-theme="dark"] #answers button[aria-pressed="true"] { background: #a5422c; color: #fff4e8; }
+:root[data-theme="dark"] header a span { color: #ed9979; }
+
+h1:focus { outline: none; }
+#model-stage { touch-action: pan-y; }
+@media (max-width: 760px) {
+  #scene-dock { gap: 6px; bottom: 8px; }
+  #scene-dock button { font-size: 14px; min-height: 44px; padding: 7px 10px; }
+}
+
+.answer-enter { animation: none; }
+
+/* narrow phones: keep the wordmark and tools inside the viewport */
+@media (max-width: 420px) {
+  header a { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .header-tools { flex: none; }
+  header { padding-left: 12px; padding-right: 12px; }
+  header a { font-size: 13px; }
+  .header-tools { gap: 4px; }
+  .header-tools .icon { width: 44px; min-width: 44px; min-height: 44px; font-size: 18px; }
+}
+
+/* <=360: keep the full wordmark beside the tools */
+@media (max-width: 360px) {
+  header { padding-left: 10px; padding-right: 10px; }
+  header a { font-size: 13px; } /* 13px floor everywhere (gate r5: 12px at 320) */
+}
+
+/* short-landscape tier (gate r4 BLOCKER): a phone in landscape (568x320, 667x375,
+   740x360, 844x390) got the portrait phone shell - absolute stage with a 300px
+   floor inside a ~230px workshop, so the pinned bar sat over the scene dock and
+   the only action ("Send the ticks") was unreachable. Landscape + short means
+   two columns like the desktop shell: stage left with nothing pinned over it,
+   guide right with the bar in flow. */
+@media (orientation: landscape) and (max-height: 540px) and (max-width: 900px) {
+  html, body { height: 100%; overflow: hidden; }
+  /* explicit slim header: the <=760px block's fixed 88px header otherwise
+     stays in force at 568-900px landscape widths and the workshop's
+     calc(100svh - 52px) then ends 36px below the fold - at 568x320 that put
+     the settled bar (and Next) off-viewport (r10 real-tap audit). */
+  header { height: 52px; padding: 4px 16px; }
+  header a { font-size: 15px; }
+  #workshop {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(255px, 1fr); /* stage share tuned so the scene message fits its 9px caption floor without ellipsizing (568x320) */
+    gap: 12px;
+    height: calc(100svh - 52px);
+    min-height: 0;
+    padding: 0 12px 12px; /* r12 Gate 4: the 56px publish-badge clearance was stale (no badge element ships) */
+    overflow: hidden;
+  }
+  #model-stage { position: relative; top: auto; left: auto; right: auto; height: auto; min-height: 0; border-radius: 22px; z-index: 1; }
+  #guide { position: relative; inset: auto; display: flex; flex-direction: column; min-height: 0; overflow: hidden; justify-content: flex-start; padding: 0; }
+  #workshop:not(.settled) #sheet,
+  #workshop.settled:not(.replay) #sheet { display: contents; }
+  #guide-content { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 2px 7px 8px 0; transform: none; background: transparent;
+    margin-bottom: 34px; } /* the cue gutter (same as the wrapped shell's sheet bottom): without it the port ran to 6px above the bar and the cue fade + chevron painted ON the last text row (gate r8 'stray marks') */
+  #workshop.settled #guide-content { transform: none; min-height: 0; position: static; }
+  #workshop.settled.replay #model-stage { height: auto; }
+  /* r12: margin-top auto pins the bar to the guide's bottom edge - when the
+     fold caps the port's max-height the bar no longer rides up with the cap
+     and leaves dead space under it (568x320 fast/both questions). */
+  #journey-controls { position: static; flex: none; margin-top: auto; padding: 4px 0 0; background: transparent; }
+  #progress { margin-bottom: 6px; min-height: 8px; }
+  #progress-name { display: none; }
+  #progress .seg { height: 3px; }
+  #progress .seg.current { height: 6px; }
+  h1 { font-size: 19px; line-height: 1.15; margin: 0 0 6px; }
+  #workshop:not(.settled) #step-copy { display: none; } /* the scene card carries the instruction (short-band trade) */
+  #step-copy.settled { display: none; }
+  #step-copy { font-size: 14px; line-height: 1.3; margin: 0 0 4px; }
+  #answers .question, p.question { font-size: 14px; line-height: 1.25; margin: 2px 0 5px; }
+  #answers { gap: 6px; }
+  #answers button, #answers .choice-settled { font-size: 14px; padding: 7px 10px; min-height: 44px; }
+  #feedback { font-size: 15px; line-height: 1.4; margin: 10px 0 0; }
+  #gate-note { font-size: 13px; line-height: 1.25; margin: 4px 0; }
+  .actions { gap: 4px; } /* gate r7: 4px + the tighter next below keep the final-step bar inside the 255px guide column (was 11px over at 568x320) */
+  #next { min-height: 44px; font-size: 13px; padding: 8px 6px; } /* 13px keeps the >=13px label floor; 'Begin again' + 3 icons = 254px of 255 */
+  #next span { display: none; } /* the 255px guide column fits back+next+reset+replay only icon-only (gate r5: replay clipped to 'Shov' at 740x360) */
+  #workshop.settled #replay { width: 44px; min-width: 44px; padding: 0; border-radius: 50%; }
+  #workshop.settled #replay span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  #workshop.settled #replay::before { content: '\25B6'; font-size: 15px; }
+  #scene-dock { bottom: 8px; gap: 6px; }
+  #scene-dock button { font-size: 14px; min-height: 44px; padding: 7px 10px; }
+  /* the stage is too short to host a locked two-row dock: the bar's gate-note
+     already carries the why, so the locked dock collapses entirely and the art
+     keeps its height budget (availH feeds the scene scale) */
+  #scene-dock.locked .dock-label { display: none; }
+  #scene-dock.locked button:disabled { display: none; }
+
+  /* r10 Gate-4 BLOCKER fix: the 255px column can never fit title + question +
+     3 chips (needs ~250px; the port had 91-179px), so a real tap could not
+     reach the answers at 568x320 and chips crowded the fold at 667x375/844x390.
+     SETTLED states (predict/question/verdict/done) switch to a full-width
+     paper sheet over the stage (the same shape the 390-portrait question
+     state already had), chips in a 2-column grid; the bar overlays the badge
+     strip (its controls sit left, the badge's 194px tucks under the empty
+     right end), and replay still shows the stage full-bleed. The scene
+     (watching) state keeps the two-column layout - it has no chips. */
+  /* r11 Gate 4 item A: the settled full-cover sheet is gone - the scene
+     state's own two-column layout (live stage left, sheet column right,
+     in-flow bar) extends to question/verdict/done, so the toy stays on
+     screen while he picks. The column scrolls with the cue when the chips
+     outgrow it (568x320); a 160px strip above the chips cannot exist at
+     320px of height, so the picture keeps company from the left instead. */
+  #workshop.settled #answers { grid-template-columns: 1fr; }
+  /* r12 Gate 4: pre-guess the toy has not run, so the sheet covers the napping
+     stage (the r10 shape) and the chips go 2-up - all three stay in view even
+     at 568x320. On the guess the stage springs back for the act. Answered
+     settled states keep the r11 two-column live-stage layout. */
+  /* r13 Gate 4: the covering sheet needs the workshop's 12px side padding -
+     without it the heading and chips sat flush at the left edge with their
+     shadows clipped (568x320, 740x360). */
+  #workshop.preguess:not(.replay) #guide { position: absolute; inset: 0; z-index: 3; background: var(--paper); padding: 0 12px; }
+  #workshop.preguess #answers { grid-template-columns: 1fr 1fr; }
+  #workshop.preguess #answers .question { grid-column: 1 / -1; }
+  #workshop.settled.preguess #step-title { display: block; } /* full width again: the title fits (needs the extra .settled: the tier's settled hide is later in the file) */
+  /* r13: the teach-back reveal rests at the top and the title returns for it
+     (no live chips in the answered state) - orientation for a reading state */
+  #workshop.settled.reveal #step-title { display: block; }
+  /* r14 Gate 4 polish (approach C, docs/r14-approaches.md): the reveal becomes
+     a FINALE page - the stage strips to an 84px napping ribbon on top (the
+     r12 preguess nap shape; the r13 tiny-stage form covers label collapse
+     under 130px) and the sheet reads full-width below. The 255px column gave
+     the answer a 31-58px window at 568x320/667x375; the finale gives ~3-4x.
+     The question + settled chip rows hide: the reveal text recaps the guess
+     itself. Replay still takes the full stage, so the finale yields. */
+  #workshop.settled.finale:not(.replay) #model-stage { position: absolute; top: 0; left: 0; right: 0; height: 72px; z-index: 1; border-radius: 0 0 22px 22px; } /* .settled in the selector: the tier's later settled stage-height:auto rule otherwise flattens the ribbon to 0 */
+  #workshop.settled.finale:not(.replay) #guide { position: absolute; left: 0; right: 0; top: 78px; bottom: 0; z-index: 3; background: var(--paper); padding: 4px 12px 0; }
+  #workshop.settled.finale:not(.replay) #answers .question,
+  #workshop.settled.finale:not(.replay) #answers .choice-settled { display: none; }
+  #workshop.settled.finale:not(.replay) #progress { display: none; } /* the journey is done - the dots' ~15px goes to the reading window */
+  #workshop.preguess:not(.replay) #scene-dock { display: none; } /* locked and covered: an enabled-but-covered control is a defect (the dock is disabled pre-guess; keep it off the covered stage) */
+  /* the <=760 block's settled strip also matches here (568x320 is <=760 wide):
+     at this tier the stage is a column, not a strip - let it fill the column */
+  #workshop.settled:not(.replay) #model-stage { height: auto; }
+  /* the title costs ~50px the chips need; the dots + question carry position */
+  #workshop.settled #step-title { display: none; }
+  /* r11 item A: the settled sheet is a column now - the two-line gate-note
+     costs the port a whole chip. The question row + chips + the feedback line
+     carry the ask ('Make your guess first' / 'pick once more'). */
+  #workshop.settled #gate-note { display: none; }
+  #workshop.settled.replay #guide { position: absolute; inset: 0; overflow: hidden; }
+  #workshop.settled.replay #sheet { display: none; }
+  #workshop.settled.replay #model-stage { position: absolute; left: 0; right: 0; top: 0; bottom: var(--barH, 100px); height: auto; z-index: 2; }
+  #workshop.settled.replay #journey-controls { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; background: var(--paper); margin-top: 0; padding: 4px 16px 6px; }
+  /* settled hides the stage behind the paper sheet, so the dock would be an
+     enabled control off-viewport (real-tap audit caught it at y=-16): collapse
+     it like the locked dock; the bar's replay pill carries 'Show it again'. */
+  #workshop.settled:not(.replay) #scene-dock { display: none; }
+}
+
+@media (orientation: landscape) and (max-height: 340px) and (max-width: 600px) {
+  /* 568x320 tier (iPhone SE 1st gen): the full 34px gutter + 81px bar starved
+     the port to 91px, and the stage-3 question (4 lines at the 255px column)
+     sliced at the fold (r9 fold probe). Reclaim 21px here only: a 24px gutter
+     still clears the cue (the 30px fade's transparent top overlaps the port's
+     8px bottom padding, never a glyph); tighter bar margins keep every tap
+     target at its 44px floor. 740x360 and up keep the roomy 34px gutter. */
+  #guide-content { margin-bottom: 24px; }
+  #journey-controls { margin-top: auto; }
+  #progress { margin-bottom: 3px; }
+  #gate-note { margin: 2px 0; }
+  /* tight-tier settled extras: the question sheet needs every pixel - the
+     header slims to 44px (the icon buttons' tap floor; the scene port gains
+     the same 8px) and the progress dots hide while a question is on (replay
+     lives in the dock once the toy has run; pre-guess there is nothing to
+     replay). */
+  header { height: 44px; padding: 0 12px; }
+  #workshop { height: calc(100svh - 44px); }
+  #workshop.settled #progress { display: none; }
+  /* the settled bar lives in the 255px column now (r11 two-column): 12px side
+     padding + 4px gaps put Begin-again + 3 icons 18px over; 6px + 2px keeps
+     every tap target at its 44px floor and fits exactly */
+  #workshop.settled #journey-controls { padding: 2px 6px 4px; }
+  #workshop.settled #journey-controls .actions { gap: 2px; }
+}

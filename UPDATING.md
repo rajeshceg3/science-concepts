@@ -1,0 +1,45 @@
+# Updating an app in this repo
+
+Fleet rule: edit the app folder in this category repo first. This repo's main always equals what is live. Never edit a live site directly.
+
+Update loop for any app:
+
+1. Pull this repo. Re-verify the folder still equals live before editing: `scripts/verify-live.sh <folder> <live-url>` (catches drift if someone touched the live site or a bound mirror repo).
+2. Edit the folder. Gate the change (the fleet's two independent design gates).
+3. Deploy from the folder by the app's binding (table below).
+4. Verify live bytes match the folder: `scripts/verify-live.sh <folder> <live-url>`. If anything mismatches, redeploy; do not commit until live == folder.
+5. Commit and push this repo.
+
+## Deploy bindings
+
+| Folder | App | Live URL | Host | Project | Deploy method |
+| --- | --- | --- | --- | --- | --- |
+| fallingsatellite/ | Falling Satellite | https://fallingsatellite.pages.dev/ | Cloudflare Pages (main account) | fallingsatellite | git-bound: sync folder into rajeshceg3/FallingSatellite main, push |
+| skyclockdetective/ | Sky Clock Detective | https://skyclockdetective.pages.dev/ | Cloudflare Pages (main) | skyclockdetective | git-bound: sync into rajeshceg3/SkyClockDetective |
+| blackholeobservatory/ | Black-Hole Observatory | https://blackholeobservatory.pages.dev/ | Cloudflare Pages (main) | blackholeobservatory | git-bound: sync into rajeshceg3/BlackHoleObservatory |
+| lightmessenger/ | The Light Messenger | https://lightmessenger.pages.dev/ | Cloudflare Pages (main) | lightmessenger | git-bound: sync into rajeshceg3/LightMessenger |
+| moonstwoviews/ | Moon's Two Views | https://moonstwoviews.pages.dev/ | Cloudflare Pages (main) | moonstwoviews | git-bound: sync into rajeshceg3/MoonsTwoViews |
+| rocketpushesback/ | The Rocket That Pushes Back | https://rocketpushesback.pages.dev/ | Cloudflare Pages (main) | rocketpushesback | git-bound: sync into rajeshceg3/RocketPushesBack |
+| curvedpathlab/ | The Curved-Path Lab | https://curvedpathlab.pages.dev/ | Cloudflare Pages (main) | curvedpathlab | git-bound: sync into rajeshceg3/CurvedPathLab |
+| hiddenplanetobservatory/ | The Hidden-Planet Observatory | https://hiddenplanetobservatory.pages.dev/ | Cloudflare Pages (main) | hiddenplanetobservatory | git-bound: sync into rajeshceg3/HiddenPlanetObservatory |
+| movingclocklab/ | The Moving-Clock Lab | https://movingclocklab.pages.dev/ | Cloudflare Pages (main) | movingclocklab | git-bound: sync into rajeshceg3/MovingClockLab |
+| satelliteclocklab/ | The Satellite-Clock Lab | https://satelliteclocklab.pages.dev/ | Cloudflare Pages (main) | satelliteclocklab | git-bound: sync into rajeshceg3/SatelliteClockLab |
+| spacerippledetector/ | The Space Ripple Detector | https://spacerippledetector.pages.dev/ | Cloudflare Pages (main) | spacerippledetector | git-bound: sync into rajeshceg3/SpaceRippleDetector |
+| capacitor-lab/ | Capacitor | https://capacitor-lab.pages.dev/ | Cloudflare Pages (Overflow account) | capacitor-lab | direct upload via dashboard |
+| generator-lab/ | Generator | https://generator-lab.pages.dev/ | Cloudflare Pages (Overflow) | generator-lab | direct upload via dashboard |
+| static-spark-lab/ | Static Spark | https://static-spark-lab.pages.dev/ | Cloudflare Pages (Overflow) | static-spark-lab | direct upload via dashboard |
+| solar-cell-lab/ | Solar Cell | https://solar-cell-lab.pages.dev/ | Cloudflare Pages (Overflow) | solar-cell-lab | direct upload via dashboard |
+| led-lab-4x2/ | LED Lab | https://led-lab-4x2.pages.dev/ | Cloudflare Pages (Overflow) | led-lab-4x2 | direct upload via dashboard |
+| sound-string-lab/ | Seeing Sound | https://sound-string-lab.netlify.app/ | Netlify | sound-string-lab | upload only (Netlify drop of the folder) |
+| stored-energy-lab/ | The Stored-Energy Lab | https://stored-energy-lab.netlify.app/ | Netlify | stored-energy-lab | upload only (Netlify drop) |
+| tallest-mountain-lab/ | The Tallest Mountain? | https://tallest-mountain-lab.netlify.app/ | Netlify | tallest-mountain-lab | upload only (Netlify drop) |
+
+## Method details
+
+Git-bound Pages projects (the 11 older apps): the Pages project rebuilds from its bound repo on every push to main. Copy the updated folder's files into the bound repo's root (the bound repo also holds docs/tests; only the served files get replaced), push, wait for the Pages build (about a minute), then verify-live. The bound repos stay unarchived for this reason; this repo remains the code home where edits start.
+
+Direct-upload Pages projects (main account): `npx wrangler pages deploy <folder> --project-name=<project> --branch=main` with the fleet Cloudflare token, then verify-live. Proven 2026-11-28 on bundle-shop (math-workshop): deploy took seconds, 7/7 live files identical to the folder.
+
+Direct-upload Pages projects (Overflow account): the current token cannot see the Overflow account, so deploy through the Cloudflare dashboard (Workers and Pages, pick the project, Create deployment, upload a zip of the folder's contents). Proven daily by the release flow.
+
+Netlify projects: upload-only sites, not linked to any repo. Zip the folder's contents and drop it on the site's Deploys page, then verify-live.

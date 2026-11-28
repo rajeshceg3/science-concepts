@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>The Solar Cell Lab</title>
+    <meta name="description" content="how sunlight makes a fan spin with no battery, for ages 7 to 8, with a ball and pins beside it." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='9' y='5' width='4' height='22' fill='%23d6402f'/%3E%3Crect x='19' y='5' width='4' height='22' fill='%232b7fd4'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header>
+      <span class="brand">Solar Cell Lab</span>
+      <div id="progress" role="img" aria-label="Journey progress"></div>
+      <span class="tools">
+        <button id="mute" class="icon" type="button" aria-pressed="false" aria-label="Sound is on, tap to mute" title="Sound">&#9835;</button>
+        <button id="theme" class="icon" type="button" aria-pressed="false" aria-label="Switch to dark" title="Switch to dark">&#9790;</button>
+      </span>
+    </header>
+    <main id="lab" data-screen="intro">
+      <section id="stage" aria-label="Lab bench">
+        <canvas id="scene" role="img" aria-label="Ball and pins beside a solar panel and fan"></canvas>
+        <div id="side">
+          <p id="caption" aria-live="polite"></p>
+          <div id="dock"><button id="act" type="button"></button></div>
+        </div>
+      </section>
+      <section id="guide" aria-label="Coach">
+        <div id="sheet" aria-live="polite">
+          <h1 id="title" tabindex="-1"></h1>
+          <p id="copy"></p>
+          <div id="answers"></div>
+          <p id="feedback"></p>
+        </div>
+        <div id="controls">
+          <button id="next" type="button"></button>
+          <button id="replay" type="button">Show it again</button>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>

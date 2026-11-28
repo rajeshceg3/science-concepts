@@ -1,0 +1,509 @@
+:root {
+  --ink: #3d2f26;
+  --paper: #f7eedd;
+  --stage: #f1e3cc;
+  --clay: #ffdbac;
+  --coral: #e8735a;
+  --coral-ink: #a5422c;
+  --sky: #2c6c91;
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 17px/1.5 system-ui, -apple-system, sans-serif;
+}
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 90;
+  opacity: 0.16;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .45 0 0 0 0 .35 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+header {
+  max-width: 1600px;
+  margin: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 22px 32px;
+  gap: 16px;
+}
+header a {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  color: var(--ink);
+  text-decoration: none;
+}
+header a span { color: #a5422c; margin-left: 8px; }
+.header-tools { display: flex; gap: 8px; align-items: center; }
+button, summary { font: inherit; color: inherit; }
+button {
+  cursor: pointer;
+  border: 2px solid var(--ink);
+  border-radius: 17px;
+  padding: 12px 18px;
+  min-height: 48px;
+  background: var(--clay);
+  box-shadow: 3px 4px 0 var(--ink);
+  transition: transform 120ms var(--spring), box-shadow 120ms var(--out), background 180ms var(--out);
+  touch-action: manipulation;
+}
+button:hover { background: #ffe4c3; }
+button:active { transform: translate(2px, 3px) scale(0.97); box-shadow: 1px 1px 0 var(--ink); }
+button:disabled { opacity: 0.4; cursor: default; box-shadow: none; pointer-events: none; } /* dead-tap guard */
+/* hide-not-disable (Nov 26 rollout, SCL r6 port): gated controls leave the click
+   path and tab order instead of disabling; the gate-note carries the why. */
+.gone { visibility: hidden !important; }
+#next.gone { display: none !important; } /* the full-width note replaces it in the bar */
+#gate-note { margin: 0 0 6px; font-size: 15px; line-height: 1.25; }
+#gate-note[hidden] { display: none; }
+/* approach C: the primary morphs between identities (scene verb -> Next) as ONE
+   button changing its mind - the Water Cycle morph feel (his reference bar). */
+@media (prefers-reduced-motion: no-preference) {
+  #next.morph { animation: primary-morph 240ms var(--spring); }
+  @keyframes primary-morph { 0% { opacity: 0.35; transform: translateY(3px); } 100% { opacity: 1; transform: none; } }
+}
+#answers .choice-settled { border: 2px solid var(--ink); border-radius: 17px; min-height: 48px;
+  display: flex; align-items: center; text-align: left; font-size: 18px; line-height: 1.3; padding: 15px 17px; margin: 0; }
+#answers .choice-settled.chosen.right { background: var(--coral-ink); color: #fff9ef; font-weight: 700; }
+#answers .choice-settled.chosen.right::before { content: '\2713'; margin-right: 10px; }
+#answers .choice-settled.chosen.wrong { background: transparent; color: var(--ink); border: 2px dashed var(--coral-ink); font-weight: 700; }
+#answers .choice-settled.chosen.wrong::before { content: '\2715'; margin-right: 10px; color: var(--coral-ink); }
+button:focus-visible, summary:focus-visible, a:focus-visible {
+  outline: 3px solid var(--sky);
+  outline-offset: 5px;
+}
+[hidden] { display: none !important; }
+#workshop {
+  max-width: 1600px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(350px, 1fr);
+  min-height: calc(100svh - 145px);
+  padding: 0 32px;
+  gap: clamp(24px, 4vw, 64px);
+}
+#workshop { position: relative; }
+#cue {
+  position: absolute;
+  pointer-events: none;
+  z-index: 30;
+}
+#cue path {
+  stroke: var(--ink);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+.zone-label { font-size: 14px; opacity: 0.72; margin: 0 0 10px; }
+#scene-dock.locked button { visibility: hidden; } /* slot kept: dock height feeds scene geometry (SCL r6 port) */
+.dock-label { flex-basis: 100%; text-align: center; font-size: 13px; opacity: 1; color: var(--coral-ink); font-weight: 600; } /* gate Nov 26: was low-contrast 0.72 ink */
+#model-stage {
+  position: relative;
+  min-width: 0;
+  min-height: 520px;
+  border-radius: 36px;
+  background: var(--stage);
+  overflow: hidden;
+  align-self: stretch;
+}
+#scene { display: block; width: 100%; height: 100%; position: absolute; inset: 0; }
+#ground {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  width: clamp(96px, 26%, 180px);
+  aspect-ratio: 1;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 18px;
+  box-shadow: 2px 3px 0 var(--ink);
+  box-shadow: 2px 3px 0 var(--ink);
+}
+#scene-dock {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  max-width: calc(100% - 20px);
+}
+#scene-dock button {
+  min-height: 46px;
+  padding: 9px 14px;
+  font-size: 16px;
+  background: #fff8ed;
+  box-shadow: 2px 3px 0 var(--ink);
+  white-space: nowrap; /* r18 (gate 3): the replay chip must hold one line at 568x320 - a wrapping pill grows tall and crowds the scene */
+}
+#scene-dock button[aria-pressed="true"] { background: var(--coral-ink); color: #fff9ef; }
+#guide {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 28px 4px;
+  min-width: 0;
+}
+h1 { font-size: clamp(28px, 3vw, 46px); line-height: 1.14; letter-spacing: -0.035em; margin: 0 0 22px; font-weight: 780; }
+#step-copy { font-size: clamp(18px, 1.65vw, 23px); line-height: 1.5; margin: 0 0 22px; }
+#answers { display: grid; gap: 12px; }
+#answers button { text-align: left; font-size: 18px; line-height: 1.3; padding: 15px 17px; }
+#answers button[aria-pressed="true"] { background: var(--coral-ink); color: #fff9ef; }
+#answers button.correct { border-color: #3f7d46; }
+#feedback { font-size: 20px; line-height: 1.5; margin: 20px 0 0; }
+#feedback:empty { display: none; }
+/* scroll cue: the port says when more sits below its edge (gate Nov 26) */
+#guide { position: relative; }
+#guide.cue-below::before {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 30px;
+  background: linear-gradient(transparent, var(--paper) 78%); z-index: 5; pointer-events: none;
+}
+#guide.cue-below::after {
+  content: '\25BE'; position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%);
+  font-size: 18px; line-height: 1; color: var(--coral-ink); z-index: 6; pointer-events: none;
+  animation: cue-bob 1.3s ease-in-out infinite;
+}
+@keyframes cue-bob { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, 3px); } }
+@media (max-width: 760px) {
+  /* the sheet port ends at the pinned bar's top, not the viewport bottom */
+  /* --cueB (set live by updateScrollCue from the port rect) hangs the fade +
+     chevron in the gutter BELOW the port's content edge: no text under the
+     cue (gate 4, Nov 26). Where no gutter exists it clamps back to the port
+     bottom - the pre-gate behaviour. */
+  #guide.cue-below::before { bottom: var(--cueB, var(--sheetB, 130px)); }
+  #guide.cue-below::after { bottom: calc(var(--cueB, var(--sheetB, 130px)) + 8px); }
+}
+@media (prefers-reduced-motion: reduce) { #guide.cue-below::after { animation: none; } }
+/* short desktop ports (1024x768 find, gate Nov 26): compact chips so the set fits */
+@media (min-width: 761px) and (max-height: 800px) {
+  #guide { padding: 16px 4px; }
+  h1 { margin-bottom: 12px; }
+  #step-copy { margin-bottom: 12px; }
+  #answers { gap: 9px; }
+  #answers button { font-size: 16px; padding: 11px 14px; }
+  #feedback { font-size: 17px; margin-top: 14px; }
+  details { margin-top: 12px; }
+  #journey-controls { margin-top: 16px; }
+}
+details { margin-top: 22px; }
+summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  color: #6d5545;
+}
+details p { font-size: 18px; line-height: 1.55; }
+#journey-controls { margin-top: 32px; }
+#progress { display: flex; gap: 9px; align-items: center; margin-bottom: 20px; height: 12px; }
+#progress span { display: block; width: 9px; height: 9px; background: #cbbba4; border-radius: 50%; }
+#progress span.here { background: #a94a34; width: 26px; border-radius: 8px; }
+.actions { display: flex; align-items: center; gap: 12px; }
+#next {
+  background: #a5422c;
+  color: #fffaf0;
+  font-size: 20px;
+  font-weight: 700;
+  min-height: 58px;
+  flex: 1;
+  max-width: 290px;
+}
+#next:hover { background: #8c3625; }
+#next span { margin-left: 10px; }
+.icon {
+  min-width: 45px;
+  min-height: 45px;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  border-color: transparent;
+  font-size: 22px;
+}
+.icon:hover { background: #ecdac0; }
+dialog {
+  max-width: 550px;
+  width: calc(100% - 32px);
+  border: 2px solid var(--ink);
+  border-radius: 26px;
+  padding: 28px;
+  background: #fff5e5;
+  color: var(--ink);
+}
+dialog::backdrop { background: #3d2f2688; }
+dialog h2 { line-height: 1.2; }
+.answer-enter { animation: answer-in 240ms var(--spring); }
+@keyframes answer-in {
+  from { opacity: 0.4; transform: translateY(7px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@media (max-width: 760px) {
+  html, body { height: 100%; overflow: hidden; }
+  header { height: 88px; padding: 12px 18px; align-items: flex-start; }
+  header a { font-size: clamp(14px, 4.2vw, 20px); white-space: nowrap; }
+  #workshop {
+    --stageH: max(calc(42svh - 37px), 230px); /* same stage geometry as the old flex layout: 42% of (100svh - 88px header) */
+    display: block;
+    position: relative;
+    min-height: 0;
+    gap: 0;
+    padding: 0;
+    height: calc(100svh - 88px);
+    overflow: hidden;
+  }
+  #model-stage { position: absolute; top: 0; left: 14px; right: 14px; height: var(--stageH); min-height: 0; border-radius: 27px; z-index: 2; }
+  #step-copy.settled { display: none; }
+  #guide { position: absolute; inset: 0; overflow: hidden; justify-content: flex-start; padding: 0; }
+  /* v4 (SatelliteClock r1 / Batteries r3 / SS r2.7): the scrollport sits BETWEEN the
+     stage card and the pinned bar; JS sets --sheetB to end it in clear space. */
+  #sheet { display: block; position: absolute; left: 0; right: 0; top: calc(var(--stageH) + var(--peek, 12px)); bottom: var(--sheetB, 130px); padding: 0 10px max(12px, env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  /* settled: the sheet covers the stage as a full paper surface; its scrollport
+     ends at the pinned bar's top edge (ruling Nov 20): no chip can EVER render
+     under the bar, mid-slide or at rest - the column is a real scroller above it */
+  #workshop.settled #sheet { top: 0; bottom: calc(var(--barH, 140px) + 34px); padding-top: calc(var(--stageH) + var(--peek, 12px)); } /* +34: cue gutter between the port and the bar (gate 4) */
+  /* cover (gate ruling Nov 21): the first-principles opener must be readable on the
+     first screen, so the mobile cover uses the proven series layout (stage card +
+     sheet with title + opener + Start), like SatelliteClockLab - no hidden sheet */
+  #guide-content { transition: transform 0.35s var(--out, ease-out); padding: 6px 7px 120px 0; overflow: visible; } /* bottom pad: answers must clear the absolute bar */
+  #workshop.settled #guide-content { transform: translateY(calc(-1 * (var(--stageH) + var(--peek, 12px)))); position: relative; z-index: 3; background: var(--paper); min-height: calc(100svh - 88px); padding-bottom: 24px; }
+  /* settle slide lasts 350ms; keep the chips hidden until it lands so no frame
+     ever shows an answer sliced by the pinned bar (ruling Nov 20). Reduced
+     motion kills this animation globally, and there the settle is instant. */
+  #workshop.settled #answers { animation: answers-in 160ms ease-out 420ms backwards; }
+  @keyframes answers-in { from { opacity: 0; } to { opacity: 1; } }
+  /* full-width opaque bar: scrolling sheet content can never show glyph fragments in side gutters.
+     Phone redesign (owner ask Nov 21): the 66px publish-badge floor is gone - the live site ships
+     no badge (checked the served DOM), and the strip read as dead space under Start learning. */
+  #journey-controls { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; background: var(--paper); padding: 8px 24px max(14px, env(safe-area-inset-bottom)); }
+  /* one breath per screen: the cover offers exactly one way forward - no dots, no back, no reset */
+  #workshop.covering #progress,
+  #workshop.covering #back,
+  #workshop.covering #reset { display: none; }
+  #workshop.covering #next { max-width: none; }
+  /* restart lives on the last step (Begin again); the always-on reset was a wrong-tap away from wiping progress */
+  #reset { display: none; }
+  /* progressive disclosure: before the action, the scene card + its button are the whole lesson -
+     the copy and the question sleep until the learner earns them by acting. */
+  #workshop[data-zone="scene"] #step-copy,
+  #workshop[data-zone="scene"] #answers,
+  #workshop[data-zone="review"] #step-copy,
+  #workshop[data-zone="review"] #answers { display: none; }
+  /* answered: the two paths not taken are never rendered; your pick stays as the
+     receipt marker above the feedback (Nov 26 rollout) */
+  #answers .choice-settled.chosen.right { animation: pick-pop 420ms var(--spring); }
+  #answers .choice-settled.chosen.wrong { animation: pick-shake 360ms var(--out); }
+  @keyframes pick-pop { 0% { transform: scale(0.96); } 55% { transform: scale(1.045); } 100% { transform: scale(1); } }
+  @keyframes pick-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 60% { transform: translateX(4px); } 85% { transform: translateX(-2px); } }
+  /* cover: title + opener hang in the middle of the band - generous even space, no void */
+  #workshop.covering #sheet { display: flex; flex-direction: column; justify-content: center; }
+  #workshop.covering #guide-content { padding-bottom: 24px; }
+  /* settled: the step title steps back to a quiet kicker - the question is the read */
+  #workshop.settled h1 { font-size: 15px; line-height: 1.3; font-weight: 700; letter-spacing: 0.01em; opacity: 0.6; margin: 0 0 8px; }
+  /* watch moment: the toy is the lesson - the stage grows into the space the
+     sleeping sheet left behind, instead of leaving a paper void under the card */
+  #workshop[data-zone="scene"], #workshop[data-zone="review"] { --stageH: min(max(calc(100svh - 176px - var(--barH, 120px)), 230px), 470px); }
+  /* r16 (gate 5): the 470px cap left ~100px of paper void between the title
+     and the dots on tall portrait phones - in portrait the stage claims the
+     column so the title drops to just above the dots (landscape unchanged) */
+  @media (orientation: portrait) {
+    #workshop[data-zone="scene"], #workshop[data-zone="review"] { --stageH: min(max(calc(100svh - 176px - var(--barH, 120px)), 230px), 620px); }
+  }
+  #progress { margin-bottom: 12px; }
+  h1 { font-size: 27px; margin: 0 0 4px; }
+  #step-copy { font-size: 17px; margin: 0 0 5px; }
+  p.question { margin: 2px 0 6px; }
+  #answers { gap: 7px; }
+  #answers button { font-size: 16px; padding: 10px 12px; min-height: 48px; }
+  #next { min-height: 52px; font-size: 17px; padding: 10px 8px; }
+  #feedback { font-size: 19px; }
+  .actions { gap: 7px; }
+  #scene-dock { bottom: 10px; gap: 8px; }
+  #scene-dock button { font-size: 15px; min-height: 46px; padding: 8px 11px; }
+}
+@media (max-width: 360px) {
+  header { padding-left: 10px; padding-right: 10px; }
+  header a { font-size: 13px; } /* 13px floor (gate Nov 26): the wordmark never renders under 13px */
+  header { padding: 10px; gap: 8px; }
+  header a { font-size: 15px; }
+  header a span { display: none; }
+  h1 { font-size: 22px; line-height: 1.15; margin-bottom: 14px; }
+  .actions { gap: 6px; }
+  .icon { width: 44px; min-width: 44px; padding: 0; }
+  #next { font-size: 16px; line-height: 1.2; padding: 8px 6px; }
+  #next span { display: none; }
+  #guide { padding-top: 12px; }
+  #journey-controls { margin-top: 10px; }
+  #progress { margin-bottom: 8px; }
+  #answers { gap: 8px; }
+  #answers button { font-size: 16px; padding: 8px 10px; }
+  #scene-dock button { font-size: 14px; padding: 7px 9px; }
+}
+
+/* small phones, short screens: shrink the stage so the instruction is fully visible */
+@media (max-width: 420px) and (max-height: 640px) {
+  /* cover at short heights (gate ruling Nov 21): floor the cover stage so the
+     full lesson - crash, the L-shaped ear, and the caption - fits the scene card */
+  #workshop.covering { --stageH: 306px; }
+  header { height: 52px; }
+  #workshop { height: calc(100svh - 52px); --stageH: max(calc(34svh - 18px), 220px); --peek: 3px; } /* v4: floor 220 so the port can hold heading + question + answer 1 */
+  #guide { padding-top: 6px; padding-bottom: 4px; }
+  h1 { font-size: 20px; margin-bottom: 8px; }
+  #step-copy { font-size: 15px; line-height: 1.35; margin-bottom: 10px; }
+  #progress { margin-bottom: 2px; }
+  #journey-controls { margin-top: 6px; }
+  #next { min-height: 44px; }
+  #answers .question { font-size: 14px; line-height: 1.25; margin: 2px 0 5px; }
+  #answers button { font-size: 14px; padding: 7px 10px; min-height: 44px; }
+  #answers .choice-settled { font-size: 14px; padding: 7px 10px; min-height: 44px; }
+  #progress { height: 6px; }
+}
+
+@media (max-width: 420px) and (max-height: 600px) {
+  /* 320x568 band (v4): the scene card carries the instruction; the pre-tap sheet
+     copy yields its space so title + question + answer 1 rest fully visible. */
+  #workshop { --stageH: max(calc(34svh - 18px), 204px); }
+  #workshop:not(.settled):not(.covering) #step-copy { display: none; }
+  /* r1 fit: long steps (3, 6) put title + question + answer 1 over the port's
+     capacity; the title yields pre-tap too (the scene card carries the step
+     context) so the question and answer 1 always rest fully visible at 320. */
+  #workshop:not(.settled) #step-title { display: none; }
+}
+@media (min-width: 421px) and (max-width: 760px) and (max-height: 650px) {
+  /* 430-short band (v4): same trade. */
+  #workshop { --stageH: max(calc(34svh - 18px), 204px); }
+  #workshop:not(.settled):not(.covering) #step-copy { display: none; }
+  #answers .question { font-size: 15px; line-height: 1.25; margin: 2px 0 5px; }
+  #answers button { font-size: 14px; padding: 7px 10px; min-height: 44px; }
+  #progress { height: 6px; }
+  #next { min-height: 44px; }
+}
+
+@media (min-width: 761px) {
+  /* desktop app-shell: the port scrolls, the page does not - answering must
+     never push the journey controls below the fold */
+  html, body { height: 100%; overflow: hidden; }
+  /* #sheet unwraps on desktop: #guide-content is the flex child + scroller again.
+     Without this the sheet is a static block, the column overflows upward when
+     feedback arrives, and the step title slides under the header (cur 1280 find, Nov 20). */
+  #sheet { display: contents; }
+  #workshop { height: calc(100svh - 145px); padding-bottom: 66px; } /* 66px: publish badge (194x64 bottom-right) clearance for the primary controls */
+  #model-stage { min-height: 0; }
+  #guide { min-height: 0; }
+  #guide-content { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 0 7px 12px 0; scrollbar-width: thin; } /* 12px bottom: 8px feedback floor + slack */
+  #journey-controls { flex: none; }
+}
+
+@media (min-width: 761px) and (max-height: 600px) {
+  header { padding: 10px 24px; }
+  #workshop { height: calc(100svh - 82px); min-height: 290px; padding: 0 24px 12px; gap: 24px; grid-template-columns: minmax(0, 1.1fr) minmax(330px, 1fr); }
+  #model-stage { min-height: 0; }
+  #guide { min-height: 0; padding: 8px 0 0; justify-content: flex-start; }
+  #guide-content { min-height: 0; overflow: auto; padding: 0 7px 4px 0; scrollbar-width: thin; }
+  h1 { font-size: 26px; margin-bottom: 12px; }
+  #step-copy, #feedback { font-size: 18px; }
+  #journey-controls { margin-top: 12px; flex: none; }
+  #progress { margin-bottom: 10px; }
+  #next { padding: 10px; font-size: 17px; }
+  #scene-dock { bottom: 10px; }
+}
+@media (min-width: 421px) and (max-width: 900px) and (max-height: 460px) {
+  /* short landscape phones (568x320 find, gate Nov 26): side-by-side - the
+     stacked phone layout leaves a ~100px art strip with the title buried under
+     the fold here. The horizontal room carries stage + sheet at once. */
+  header { height: 46px; padding: 6px 16px; align-items: center; }
+  header a { font-size: 15px; }
+  #workshop { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(250px, 1fr); gap: 12px; height: calc(100svh - 46px); min-height: 0; padding: 0 12px 4px; position: relative; overflow: hidden; }
+  #model-stage { position: relative; inset: auto; height: auto; min-height: 0; border-radius: 20px; }
+  #guide { position: relative; inset: auto; overflow: visible; display: flex; flex-direction: column; min-height: 0; padding: 0; } /* padding: 0 beats the 761w short-desktop 16px - in the band every px is port room (gate 4 r11) */
+  #sheet { display: contents; }
+  /* covering: the phone rule above re-wraps the sheet as a centring flex overlay
+     (equal specificity, earlier), slicing the opener under Start at 568x320
+     (gate 4). The band keeps the sheet unwrapped; the copy scrolls in the
+     right column above the static bar. */
+  #workshop.covering #sheet { display: contents; }
+  #guide-content { transform: none !important; transition: none; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 2px 6px 6px 0; background: transparent; scrollbar-width: thin; } /* 6px bottom: chip shadows never cut flat at the port edge (gate 4 r14) */
+  #workshop.settled #guide-content { transform: none !important; position: static; z-index: auto; background: transparent; min-height: 0; }
+  #workshop.settled #answers { animation: none; }
+  h1 { font-size: 19px; margin: 0 0 4px; }
+  #step-copy { font-size: 14px; margin-bottom: 4px; }
+  #feedback { font-size: 15px; }
+  #answers { gap: 6px; } /* fold margin is 4: gaps must exceed it or the fold lands on the previous row's bottom edge */
+  #answers button { font-size: 14px; padding: 7px 10px; min-height: 44px; }
+  #answers .choice-settled { font-size: 14px; padding: 7px 10px; min-height: 44px; }
+  /* gate 4 r12: dots and buttons are real in-flow rows (dots are a
+     journey-controls child), the block pinned to the guide's bottom - an
+     absolute dots overlay landed ON the third chip's edge at 844x390 and the
+     cue chevron touched a dot at 568x320. The cue lane between port and dots
+     is reserved by snapBandFold only when content actually overflows. */
+  #progress { margin: 0 0 2px; }
+  #journey-controls { position: static; padding: 2px 0 0; margin-top: auto; flex: none; background: transparent; }
+  #next { min-height: 44px; font-size: 15px; padding: 8px 6px; }
+  #scene-dock { bottom: 8px; }
+  #scene-dock button { font-size: 13px; padding: 6px 9px; min-height: 44px; }
+  #workshop.covering #progress, #workshop.covering #back, #workshop.covering #reset { display: none; }
+  /* cue anchored to the PORT's bottom edge via the live --cueB measure - the
+     base rule anchors to #guide's bottom, which at 844x390 floats the chevron
+     ~70px below the port edge (gate 4 r10 HOLD). This block must sit AFTER the
+     desktop blocks: at 761-900w x <=460h they also match, and the band is the
+     layout designed for short landscape. */
+  #guide.cue-below::before { bottom: var(--cueB, 0px); }
+  #guide.cue-below::after { bottom: calc(var(--cueB, 0px) + 8px); }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+:root[data-theme="dark"] { --paper: #232221; --stage: #26241f; --ink: #f1e4d0; --clay: #514238; --coral: #ed9979; --coral-ink: #ed9979; --sky: #9ccce4; color-scheme: dark; }
+:root[data-theme="dark"] body::after { opacity: 0.1; }
+:root[data-theme="dark"] button { border-color: #bca48b; background: #514238; box-shadow: 2px 3px 0 #151310; }
+:root[data-theme="dark"] button:hover { background: #655040; }
+:root[data-theme="dark"] .icon { background: transparent; box-shadow: none; border-color: transparent; }
+:root[data-theme="dark"] #next { background: #eaa07d; color: #2f221c; border-color: #eaa07d; }
+:root[data-theme="dark"] #next:hover { background: #f2b798; }
+:root[data-theme="dark"] summary { color: #d8bea0; }
+:root[data-theme="dark"] dialog { background: #39312b; color: #f1e4d0; }
+:root[data-theme="dark"] #progress span { background: #80705e; }
+:root[data-theme="dark"] #progress span.here { background: #eaa07d; }
+:root[data-theme="dark"] #ground { background: #2c2925; border-color: #bca48b; box-shadow: 2px 3px 0 #151310; }
+:root[data-theme="dark"] #scene-dock button { background: #39312b; color: #f1e4d0; }
+:root[data-theme="dark"] #scene-dock button[aria-pressed="true"] { background: #a5422c; color: #fff4e8; }
+:root[data-theme="dark"] #answers button[aria-pressed="true"] { background: #a5422c; color: #fff4e8; }
+:root[data-theme="dark"] header a span { color: #ed9979; }
+
+h1:focus { outline: none; }
+#model-stage { touch-action: pan-y; }
+@media (max-width: 760px) {
+  #scene-dock { gap: 6px; bottom: 8px; }
+  #scene-dock button { font-size: 14px; min-height: 44px; padding: 7px 10px; }
+}
+
+.answer-enter { animation: none; }
+
+/* narrow phones: keep the wordmark and tools inside the viewport */
+@media (max-width: 420px) {
+  header a { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .header-tools { flex: none; }
+  header { padding-left: 12px; padding-right: 12px; }
+  header a { font-size: 13px; }
+  .header-tools { gap: 4px; }
+  .header-tools .icon { width: 44px; min-width: 44px; min-height: 44px; font-size: 18px; }
+}
+
+/* <=360: keep the full wordmark beside the tools */
+@media (max-width: 360px) {
+  header { padding-left: 10px; padding-right: 10px; }
+  header a { font-size: 13px; } /* 13px floor (gate Nov 26): the wordmark never renders under 13px */
+}

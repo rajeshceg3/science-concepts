@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=fa1f1aa9-d5da-4286-99a0-4313544ecba9
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>The Tallest Mountain?</title>
+<meta name="description" content="Everest is the tallest mountain above the sea - but measure from the center of the Earth and a quiet volcano in Ecuador wins, and measure from base to peak and a third mountain wins. Three honest rulers, three champions.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230C1420'/%3E%3Cpath d='M4 24 L12 10 L16 16 L20 8 L28 24 Z' fill='%23F3EFE4'/%3E%3Ccircle cx='20' cy='8' r='2.4' fill='%23E09A54'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <h1>The Tallest Mountain?</h1>
+  <button id="infoBtn" class="info-btn" aria-label="About this page" aria-haspopup="dialog">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="8.1" r="1.3" fill="currentColor"/><path d="M12 11v5.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+  </button>
+  <p class="lede" id="lede">Ask for the tallest mountain on Earth and everyone agrees - until you ask where the tape measure starts. Three honest rulers, three different champions. Here is how that works.</p>
+</header>
+
+<main id="steps">
+
+  <section class="step" id="the-champion">
+    <div class="art" id="art1"><div class="slider-wrap"></div><div class="slider-labels"></div><div class="art-canvas"></div></div>
+    <p class="big">Mount Everest, 8,848.86 meters above the sea. Nepal and China each sent surveyors to the summit, and in 2020 they agreed on that number together. <strong>Raise the tape.</strong></p>
+    <p id="champCap">The tallest mountain above mean sea level.</p>
+  </section>
+
+  <section class="step" id="where-the-tape-starts" hidden>
+    <div class="art" id="art2"><div class="art-canvas"></div></div>
+    <p class="big">That tape starts at mean sea level - the average surface of the ocean. The water rises and falls with waves and tides; the starting line does not move. <strong>Rock the sea.</strong></p>
+    <p id="seaCap">The average stays put.</p>
+  </section>
+
+  <section class="step" id="not-a-ball" hidden>
+    <div class="art" id="art3"><div class="slider-wrap"></div><div class="slider-labels"></div><div class="art-canvas"></div></div>
+    <p class="big">The Earth spins, and the spin pulls its middle outward: the planet is thicker at the Equator than pole to pole. It is not a ball - it is a slightly squashed one. <strong>Spin it.</strong></p>
+    <p id="spinCap">NASA's radii: 6,378.137 km to the Equator, 6,356.752 km to the poles.</p>
+  </section>
+
+  <section class="step" id="a-second-tape" hidden>
+    <div class="art" id="art4"><div class="art-canvas"></div></div>
+    <p class="big">Measure from the center of the planet instead, and the starting line moves. The Equator stands about 21 kilometers farther out than the poles. <strong>Walk the surface.</strong></p>
+    <p id="walkCap">The tape grows as you near the Equator.</p>
+  </section>
+
+  <section class="step" id="the-volcano-on-the-bulge" hidden>
+    <div class="art" id="art5"><div class="slider-wrap"></div><div class="slider-labels"></div><div class="art-canvas"></div></div>
+    <p class="big">On the bulge, one degree south of the Equator, sits Chimborazo: a sleeping volcano, 6,268 meters above the sea - only the 39th tallest in the Andes. Measure from the center, and its summit beats Everest's by over 2,072 meters. <strong>Switch the tape.</strong></p>
+    <p id="crownCap">From the sea, Everest leads by 2,581 meters.</p>
+  </section>
+
+  <section class="step" id="the-third-tape" hidden>
+    <div class="art" id="art6"><div class="art-canvas"></div></div>
+    <p class="big">There is one more honest ruler: base to peak. Mauna Kea rises over 10,210 meters from the floor of the Pacific - more than Everest - but most of it hides underwater. <strong>Measure it.</strong></p>
+    <p id="maunaCap">The tallest mountain on Earth, if the ocean did not hide it.</p>
+  </section>
+
+  <section class="step" id="three-champions" hidden>
+    <div class="art" id="art7"><div class="slider-wrap"></div><div class="slider-labels"></div><div class="art-canvas"></div></div>
+    <p class="big">So which is the tallest mountain on Earth? All three - it depends where the tape starts. <strong>Pick a tape.</strong></p>
+    <p id="tapesCap">Everest from the sea. Chimborazo from the center. Mauna Kea from its base.</p>
+  </section>
+
+</main>
+
+<nav class="dock" aria-label="Steps">
+  <div class="status-row">
+    <span id="dots" class="dots" aria-hidden="true"></span>
+    <span id="hint" class="hint"></span>
+    <button id="playBtn" class="quiet play" type="button" aria-label="Play journey" title="Autoplay">
+      <svg id="playIco" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+      <svg id="pauseIco" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="display:none"><path d="M7 5h4v14H7zM13 5h4v14H7z"/></svg>
+    </button>
+  </div>
+  <div class="dock-row">
+    <span class="dock-side">
+      <button id="backBtn" class="quiet" type="button">Back</button>
+      <button id="resetBtn" class="quiet" type="button">Reset</button>
+    </span>
+  </div>
+  <button id="nextBtn" class="next" type="button">Next</button>
+</nav>
+
+<dialog id="infoDlg" aria-labelledby="dlgTitle">
+  <form method="dialog"><button class="dlg-x" aria-label="Close">
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </button></form>
+  <h2 id="dlgTitle">About this page</h2>
+  <p>"Highest mountain" depends on where the tape starts. Mount Everest's summit is the highest point above mean sea level, the average surface of the ocean. But the Earth bulges at the Equator because of its rotation, so the summit of Chimborazo - a volcano in Ecuador, one degree south of the Equator - is the farthest point on land from the Earth's center. And Mauna Kea, measured from its base on the Pacific floor, is the tallest of all.</p>
+  <p>The bulge was confirmed by the French Geodesic Mission to Ecuador in 1746. Humboldt and his companions reached 19,286 feet on Chimborazo on 23 June 1802 - higher than any European had then climbed - and Edward Whymper made the first recorded summit in 1880.</p>
+  <h3>Sources</h3>
+  <ul class="src">
+    <li><a href="https://oceanservice.noaa.gov/facts/highestpoint.html" target="_blank" rel="noopener">NOAA Ocean Service: What is the highest point on Earth as measured from Earth's center? - Everest 8,848 m above mean sea level; Chimborazo 6,268 m, one degree south of the Equator, over 2,072 m farther from the center; Mauna Kea over 10,210 m base to peak; "the closest point on Earth to the stars"</a></li>
+    <li><a href="https://www.reuters.com/world/china/mount-everest-is-higher-than-we-thought-say-nepal-china-2020-12-08/" target="_blank" rel="noopener">Reuters, 8 December 2020: Mount Everest is higher than we thought, say Nepal and China - the agreed official height of 8,848.86 m, and the 1954 Survey of India figure of 8,848 m it replaced</a></li>
+    <li><a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html" target="_blank" rel="noopener">NASA NSSDC: Earth Fact Sheet - equatorial radius 6,378.137 km, polar radius 6,356.752 km, flattening 0.003353</a></li>
+    <li><a href="https://blogs.loc.gov/maps/2020/11/extremities-of-the-earth-farthest-point-from-the-center-of-the-earth/" target="_blank" rel="noopener">Library of Congress, Worlds Revealed: Extremities of the Earth - the oblate spheroid, Chimborazo as only the 39th tallest in the Andes, the French Geodesic Mission of 1746, Humboldt's 1802 ascent, Whymper's 1880 summit</a></li>
+    <li><a href="https://www.guinnessworldrecords.com/world-records/66663-mountain-with-peak-farthest-from-earths-centre" target="_blank" rel="noopener">Guinness World Records: Mountain with peak farthest from Earth's centre - Chimborazo's summit approximately 6,384 km from the center, 158 km south of the Equator</a></li>
+  </ul>
+  <h3>Limits</h3>
+  <p>Numbers are exactly as each source states them. Everest's height is the official 2020 figure; NOAA rounds it to 8,848 m. Chimborazo's height is NOAA's 6,268 m; Guinness says 6,270 m. The center-gap is NOAA's "over 2,072 m"; the Library of Congress says 2,163 m and Guinness says "more than 2 km" - the exact gap depends on the reference model. The 21 km bulge is derived from NASA's equatorial and polar radii; Everest's distance from the center (about 6,382 km) is derived from Guinness's Chimborazo figure minus the gap. The bulge is drawn exaggerated: the real flattening is 0.34%, invisible at this scale.</p>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>

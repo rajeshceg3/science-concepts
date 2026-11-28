@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=0733e5f1-5029-421a-98a0-080918c0ee4b
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>The Stored-Energy Lab</title>
+    <meta
+      name="description"
+      content="A copper-and-ink journey about batteries for ages 7 to 10: a battery is a store of energy with two different ends - close a circuit and the push travels at nearly light speed while each charge creeps slower than a snail, until the store runs flat."
+    />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='6' y='11' width='17' height='10' rx='2' fill='%238d949c'/%3E%3Crect x='17' y='11' width='6' height='10' fill='%23dd9450'/%3E%3Crect x='23' y='14' width='3' height='4' fill='%23dd9450'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header>
+      <a href="./" aria-label="The Stored-Energy Lab home">The Stored-Energy Lab<span aria-hidden="true">✦</span></a>
+      <div class="header-tools">
+        <button id="theme" class="icon" aria-label="Use paper theme" aria-pressed="false" title="Change theme">☀</button>
+        <button id="about-open" class="icon" aria-label="About this model" title="About this model">ℹ</button>
+      </div>
+    </header>
+    <main id="workshop">
+      <section id="model-stage" aria-label="Lab scene">
+        <canvas id="scene" aria-label=""></canvas>
+        <div id="scene-dock" aria-label="Scene controls"></div>
+      </section>
+      <section id="guide" aria-label="Guided journey">
+        <div id="sheet">
+        <div id="guide-content" aria-live="polite">
+          <h1 id="step-title" tabindex="-1"></h1>
+          <p id="step-copy"></p>
+          <div id="answers"></div>
+          <p id="feedback"></p>
+        </div>
+        </div>
+        <div id="journey-controls">
+          <div id="progress" aria-label="Journey progress"></div>
+          <div class="actions">
+            <button id="back" class="icon" aria-label="Previous step" title="Previous step">←</button>
+            <button id="next">Start learning <span aria-hidden="true">→</span></button>
+            <button id="reset" class="icon" aria-label="Restart journey" title="Restart journey">↺</button>
+            <button id="replay" type="button" aria-label="Show it again">Show it again</button>
+          </div>
+        </div>
+      </section>
+      <svg id="cue" viewBox="0 0 46 60" width="46" height="60" hidden aria-hidden="true">
+        <path d="M23 5 C 19 20, 27 32, 23 46" />
+        <path d="M13 37 L 23 50 L 33 37" />
+      </svg>
+    </main>
+    <dialog id="about">
+      <h2>About this toy</h2>
+      <div id="about-step" hidden>
+        <h3>About this step</h3>
+        <p id="about-step-more"></p>
+      </div>
+      <p>
+        This is a labelled toy model, not a real battery. One honest
+        idea runs everything: a battery is a store of energy with two
+        different ends, and the store pushes charge around a full path
+        until the store runs empty.
+      </p>
+      <p>
+        What is real: one AA cell holds roughly 15,000 joules (about 4
+        watt-hours) of chemical energy; the charges in a working copper
+        wire drift at a fraction of a millimetre per second - slower
+        than a snail - while the push travels down the wire at a good
+        fraction of light speed, so a lamp lights at once; flipping a
+        battery reverses the flow; and the first battery was Alessandro
+        Volta's 1800 pile of zinc and copper discs, which gave the volt
+        its name. What is drawn: the charge dots, the store gauge and
+        the speeds are all cartoons (the screen says so) - you could
+        never watch real charge this way. The sources below are the
+        audit trail for every number on screen. No journeys or personal
+        details are used; nothing about you leaves this page.
+      </p>
+      <p>
+        Sources: Energizer AA alkaline datasheet (capacity), HyperPhysics
+        drift-velocity worked example, and the National MagLab's history
+        of Volta's 1800 pile. The links are in the project readme.
+      </p>
+      <button id="about-close">Back to the journey</button>
+    </dialog>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>
