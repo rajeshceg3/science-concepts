@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>The Flash Bucket: where a giant flash comes from</title>
-<meta name="description" content="An interactive bench circuit for ages 7 to 8: fill a capacitor slowly, then let all the saved charge pour out in one bright flash.">
+<title>The Giant Flash: where a giant flash comes from</title>
+<meta name="description" content="An interactive bench circuit for ages 7 to 8: fill a blue part slowly, then let all the saved electricity pour out in one bright flash.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='10' y='6' width='12' height='20' rx='3' fill='%232057c9'/%3E%3Crect x='13' y='2' width='2' height='5' fill='%23b4691e'/%3E%3Crect x='17' y='2' width='2' height='5' fill='%23b4691e'/%3E%3C/svg%3E">
 <style>
 :root{--ease-cam:cubic-bezier(.65,0,.35,1);--ease-ui:cubic-bezier(.16,1,.3,1);--ease-tap:cubic-bezier(.34,1.56,.64,1);
 --display:"Avenir Next Condensed","DIN Alternate","Bahnschrift","Arial Narrow",system-ui,sans-serif;
 --body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
 --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
-html[data-theme=light]{--ground:#e9e4da;--surface:#f7f3ea;--ink:#242a30;--muted:#5d6670;--flame:#b4691e;--frost:#2057c9;--line:#1a202633;--okc:#1e7a4c}
+html[data-theme=light]{--ground:#dbe7ef;--surface:#f4f8fb;--ink:#242a30;--muted:#5d6670;--flame:#b4691e;--frost:#2057c9;--line:#1a202633;--okc:#1e7a4c}
 html[data-theme=dark]{--ground:#10141a;--surface:#1a212b;--ink:#ece7db;--muted:#a4adb8;--flame:#e09a4e;--frost:#7fa8f5;--line:#ebe6db33;--okc:#63d19a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--ground);color:var(--ink);font-family:var(--body);font-size:16px}
@@ -22,24 +22,24 @@ button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,summary:focus-visible{outline:3px solid var(--frost);outline-offset:3px}
 .icon{position:absolute;top:calc(8px + env(safe-area-inset-top));right:8px;width:48px;height:48px;border-radius:24px;border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 88%,transparent);display:grid;place-items:center;z-index:6}
 #explore-x{right:64px}
-#rail{position:absolute;top:calc(8px + env(safe-area-inset-top));left:8px;right:120px;height:48px;z-index:5;display:flex;align-items:center;justify-content:space-between;pointer-events:none;opacity:0;transition:opacity .5s var(--ease-ui)}
+#rail{position:absolute;top:calc(8px + env(safe-area-inset-top));left:8px;right:120px;height:48px;z-index:5;display:flex;align-items:center;justify-content:space-between;pointer-events:none;opacity:0;transition:opacity .25s var(--ease-out)}
 #rail.on{opacity:1}
 #rail .mk{pointer-events:auto;position:relative;width:46px;height:46px;border:0;background:none;padding:0;display:grid;place-items:center;z-index:2}
 #rail .mk svg{width:34px;height:34px;overflow:visible}
-#rail .mk .disc{fill:var(--surface);stroke:var(--ink);stroke-width:1.6;transition:fill .3s,stroke .3s}
-#rail .mk .gl{fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:stroke .3s}
+#rail .mk .disc{fill:var(--surface);stroke:var(--ink);stroke-width:1.6;transition:fill .2s var(--ease-out),stroke .2s var(--ease-out)}
+#rail .mk .gl{fill:none;stroke:var(--muted);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:stroke .2s var(--ease-out)}
 #rail .mk.reached .disc{fill:var(--ink)}
 #rail .mk.reached .gl{stroke:var(--surface)}
 #rail .mk.here .disc{stroke:var(--flame);stroke-width:3}
-#rail .mk.here{animation:pop .5s var(--ease-tap)}
+#rail .mk.here{animation:pop .26s var(--ease-out)}
 @keyframes pop{0%{transform:scale(.8)}100%{transform:scale(1)}}
 #rail .trk{position:absolute;left:23px;right:23px;top:50%;height:3px;margin-top:-1.5px;background:var(--line);border-radius:2px;z-index:1}
-#rail .fill{position:absolute;left:23px;top:50%;height:3px;margin-top:-1.5px;background:var(--flame);border-radius:2px;z-index:1;width:0;transition:width .9s var(--ease-cam)}
-#title{position:absolute;left:0;right:0;bottom:0;padding:20px 20px calc(22px + env(safe-area-inset-bottom));z-index:4;display:grid;gap:10px;justify-items:start;transition:opacity .5s var(--ease-ui),transform .6s var(--ease-ui)}
+#rail .fill{position:absolute;left:23px;top:50%;height:3px;margin-top:-1.5px;background:var(--flame);border-radius:2px;z-index:1;width:0;transition:width .28s var(--ease-out)}
+#title{position:absolute;left:0;right:0;bottom:0;padding:20px 20px calc(22px + env(safe-area-inset-bottom));z-index:4;display:grid;gap:10px;justify-items:start;transition:opacity .25s var(--ease-out),transform .28s var(--ease-out)}
 #title.gone{opacity:0;transform:translateY(20px);pointer-events:none}
 #title h1{margin:0;font-family:var(--display);font-weight:700;font-size:clamp(34px,9vw,60px);line-height:1;letter-spacing:.005em;max-width:15ch}
 #title p{margin:0;font-size:17px;line-height:1.4;max-width:34ch;color:var(--muted)}
-#begin{position:relative;min-height:52px;padding:0 28px 0 18px;border-radius:26px;border:2px solid var(--ink);background:var(--ink);color:var(--ground);display:inline-flex;align-items:center;gap:12px;font-family:var(--display);font-weight:700;font-size:20px;letter-spacing:.02em;transition:transform .25s var(--ease-tap),box-shadow .3s;animation:pulse 2.4s ease-in-out infinite}
+#begin{position:relative;min-height:52px;padding:0 28px 0 18px;border-radius:26px;border:2px solid var(--ink);background:var(--ink);color:var(--ground);display:inline-flex;align-items:center;gap:12px;font-family:var(--display);font-weight:700;font-size:20px;letter-spacing:.02em;transition:transform .2s var(--ease-out),box-shadow .25s var(--ease-out);animation:pulse 2.4s ease-in-out infinite}
 #begin .bg{width:14px;height:14px;border-radius:50%;background:var(--flame);box-shadow:0 0 0 0 var(--flame);animation:ring 1.8s infinite}
 #begin:active{transform:scale(.96)}
 @keyframes ring{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--flame) 70%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
@@ -52,21 +52,21 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--frost);outlin
 html[data-theme=light] #ask{color:#8a4d12}
 #result{margin:0;font-size:16px;line-height:1.42;padding:8px 10px;border-left:4px solid var(--okc);background:color-mix(in srgb,var(--okc) 10%,transparent);border-radius:2px}
 #result.bad{border-left-color:var(--flame);background:color-mix(in srgb,var(--flame) 10%,transparent)}
-#hint{margin:0;font-size:14px;line-height:1.35;color:var(--muted);transition:opacity .5s}
+#hint{margin:0;font-size:14px;line-height:1.35;color:var(--muted);transition:opacity .2s var(--ease-out)}
 #hint.soft{opacity:.55}
 #simple{margin:0;font-size:14px;line-height:1.35;color:var(--muted);font-style:italic}
 #controls{display:flex;gap:10px;align-items:center}
 .ctl{min-height:48px;min-width:48px;border-radius:24px;border:1.5px solid var(--line);background:transparent;display:grid;place-items:center;padding:0 14px;font-weight:600}
 .ctl.wide{padding:0 18px}
 .ctl[hidden]{display:none}
-#next{flex:1;min-height:52px;border-radius:26px;border:2px solid var(--line);background:transparent;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;gap:8px;font-family:var(--display);font-weight:700;font-size:20px;letter-spacing:.02em;transition:background .35s var(--ease-ui),color .35s,border-color .35s,transform .25s var(--ease-tap)}
-#next.lit{background:var(--flame);border-color:var(--flame);color:#14100a;animation:ignite .6s var(--ease-tap)}
+#next{flex:1;min-height:52px;border-radius:26px;border:2px solid var(--line);background:transparent;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;gap:8px;font-family:var(--display);font-weight:700;font-size:20px;letter-spacing:.02em;transition:background .25s var(--ease-out),color .25s,border-color .25s,transform .25s var(--ease-tap)}
+#next.lit{background:var(--flame);border-color:var(--flame);color:#14100a;animation:ignite .28s var(--ease-out)}
 html[data-theme=light] #next.lit{color:#fff;background:#a05c15;border-color:#a05c15}
 #next:active{transform:scale(.97)}
-#next.nudge{animation:nudge .5s var(--ease-tap)}
-@keyframes ignite{0%{transform:scale(.94)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+#next.nudge{animation:nudge .28s var(--ease-out)}
+@keyframes ignite{0%{filter:brightness(1.3)}100%{filter:brightness(1)}}
 @keyframes nudge{0%,100%{transform:translateX(0)}30%{transform:translateX(-5px)}60%{transform:translateX(5px)}}
-#kbd{position:absolute;right:18px;bottom:18px;margin:0;font-size:14px;color:var(--muted);background:var(--surface);padding:6px 12px;border-radius:14px;border:1px solid var(--line);opacity:0;pointer-events:none;z-index:5;transition:opacity .6s}
+#kbd{position:absolute;right:18px;bottom:18px;margin:0;font-size:14px;color:var(--muted);background:var(--surface);padding:6px 12px;border-radius:14px;border:1px solid var(--line);opacity:0;pointer-events:none;z-index:5;transition:opacity .25s var(--ease-out)}
 #kbd.show{opacity:.92}
 @media (min-width:900px) and (min-height:560px){
  #sheet{left:24px;right:auto;bottom:24px;width:400px;max-height:calc(100vh - 100px);border:1px solid var(--line);border-radius:18px;padding:16px 18px 14px;box-shadow:0 14px 40px #0004}
@@ -82,10 +82,10 @@ html[data-theme=light] #next.lit{color:#fff;background:#a05c15;border-color:#a05
  #rail{right:auto;width:min(52vw,320px)}
 }
 @media (max-height:460px) and (orientation:landscape) and (max-width:700px){#rail{display:none}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-property:opacity,color,background-color,border-color!important}}
 #sw{display:flex;flex-wrap:wrap;gap:8px}
 #sw[hidden]{display:none}
-.swb{min-height:48px;padding:0 16px;border-radius:24px;border:2px solid var(--line);background:transparent;font-weight:600;font-size:15px;transition:transform .25s var(--ease-tap),background .25s}
+.swb{min-height:48px;padding:0 16px;border-radius:24px;border:2px solid var(--line);background:transparent;font-weight:600;font-size:15px;transition:transform .2s var(--ease-out),background .2s var(--ease-out)}
 .swb.on{background:var(--ink);color:var(--ground);border-color:var(--ink)}
 .swb:active{transform:scale(.95)}
 .icon[hidden]{display:none}
@@ -98,7 +98,7 @@ html[data-theme=light] #next.lit{color:#fff;background:#a05c15;border-color:#a05
 #title p{color:var(--ink)}
 @media (min-width:900px) and (min-height:560px){#title{background:none}#sheet{max-height:calc(100vh - 100px)}#controls{bottom:-10px}#rail{right:auto}}
 @media (max-height:460px) and (orientation:landscape){#title{background:linear-gradient(to right,color-mix(in srgb,var(--surface) 94%,transparent) 60%,transparent)}#sheet{max-height:none}#rail{right:auto}}
-#again.glow{border-color:var(--flame);color:var(--flame);animation:glowp 2s ease-in-out infinite}
+#again.glow{border-color:var(--flame);color:var(--flame);animation:glowp 2s var(--ease-out) infinite}
 @keyframes glowp{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--flame) 50%,transparent)}50%{box-shadow:0 0 14px 4px color-mix(in srgb,var(--flame) 45%,transparent)}}
 #sw{gap:6px}.swb{padding:0 12px}
 /* removed: no hidden copy */
@@ -109,7 +109,7 @@ html[data-theme=light] #next.lit{color:#fff;background:#a05c15;border-color:#a05
 #controls{position:static;margin:0;padding:8px 0 0;background:none;flex:0 0 auto}
 #next[aria-disabled=true]{display:none}
 #next{border-radius:10px;font-size:18px;white-space:nowrap}
-#next.lit{animation:ignite .6s var(--ease-tap)}
+#next.lit{animation:ignite .28s var(--ease-out)}
 .ctl{border-radius:10px}.ctl.wide{border-radius:10px}
 .icon{border-radius:12px}
 .swb{border-radius:10px;min-height:44px;font-size:14px;padding:0 8px;flex:1 1 auto}
@@ -194,8 +194,8 @@ html[data-theme=light] #next.lit{color:#fff;background:#a05c15;border-color:#a05
 #explore-x{top:auto!important;bottom:8px;left:calc(100vw - min(52vw,420px) - 106px)!important;right:auto!important;width:44px;height:44px}
 }
 @media (max-height:460px) and (orientation:landscape) and (max-width:700px){
-#theme{top:8px!important;bottom:auto!important;left:8px!important}
-#explore-x{top:8px!important;bottom:auto!important;left:60px!important}
+#theme{top:auto!important;bottom:14px!important;left:14px!important}
+#explore-x{top:auto!important;bottom:14px!important;left:70px!important}
 }
 /* r14 compact portrait sheet: more stage for short/narrow phones */
 @media (max-height:700px) and (orientation:portrait){
@@ -215,7 +215,7 @@ html[data-theme=light] #next.lit{color:#fff;background:#a05c15;border-color:#a05
 #title p{color:var(--muted)!important}
 #begin{white-space:nowrap}
 #begin.nodot .bg{display:none}
-#restart{background:none;border:0;color:var(--muted);font:600 15px inherit;min-height:44px;padding:0 6px;text-decoration:underline;text-underline-offset:3px;justify-self:start}
+#restart{background:none;border:2px solid var(--line);border-radius:24px;color:var(--ink);font:600 15px inherit;min-height:48px;padding:0 22px;justify-self:start}
 body:has(#title:not(.gone)) #rail{display:none}
 #title.fin h1{font-size:30px}
 @media (min-width:900px) and (min-height:560px){#title.fin h1{font-size:44px}#title.fin p{max-width:56ch}}
@@ -230,14 +230,66 @@ body:has(#title:not(.gone)) #explore-x{top:8px!important;bottom:auto!important;l
 @media (max-height:340px) and (orientation:landscape){#result{font-size:13.5px!important;line-height:1.3!important;padding:4px 8px!important}#body{font-size:13.5px!important;line-height:1.25!important}#copy h2{font-size:16px!important;line-height:1.15!important}#sbody{gap:3px!important}#hint,#simple{font-size:13px!important;line-height:1.2!important}#controls{padding-top:4px!important}}
 @media (max-height:340px) and (orientation:landscape){#next,.ctl,#again,#back{min-height:44px!important}#sheet{padding-top:6px!important;padding-bottom:6px!important;gap:3px!important}#sbody{padding-bottom:2px!important}#result{margin:0!important}.swb{min-height:44px!important}}
 #simple:empty,#hint:empty,#ask:empty{display:none!important}
+
+/* elevate: soft rounded shapes + Kowalski motion (ease-out <300ms, scale from .95, transform/opacity only) */
+:root{--ease-out:cubic-bezier(.23,1,.32,1)}
+html body #sheet{border-radius:24px 24px 0 0;box-shadow:0 -8px 32px rgba(20,30,50,.14),0 -1px 0 var(--line)}
+html body #next,html body .ctl,html body .ctl.wide{border-radius:22px}
+html body .swb{border-radius:22px}
+html body .icon{border-radius:24px}
+html body #result{border-radius:16px;border-left-width:0;padding:10px 14px}
+html body #begin{border-radius:28px;transition:transform .16s var(--ease-out),opacity .2s var(--ease-out)}
+html body #begin:active,html body #next:active,html body .ctl:active,html body .swb:active,html body .icon:active{transform:scale(.95)}
+html body #next,html body .ctl,html body .swb,html body .icon{transition:transform .16s var(--ease-out),background-color .2s var(--ease-out),color .2s var(--ease-out),border-color .2s var(--ease-out)}
+html body #result{animation:rin .22s var(--ease-out)}
+@keyframes rin{from{opacity:0;transform:translateY(6px) scale(.97)}to{opacity:1;transform:none}}
+html body #next.lit{animation:ignite .28s var(--ease-out)}
+@keyframes ignite{0%{filter:brightness(1.3)}100%{filter:brightness(1)}}
+html body #title{transition:opacity .25s var(--ease-out),transform .28s var(--ease-out)}
+html body #title h1{letter-spacing:0}
+@media (min-width:900px) and (min-height:560px){html body #sheet{border-radius:24px}}
+@media (max-height:460px) and (orientation:landscape){html body #sheet{border-radius:24px 0 0 24px}}
+@media (hover:hover) and (pointer:fine){html body #next:hover,html body .swb:hover{filter:brightness(1.06)}}
+
+html body #hint,html body #kbd{transition:opacity .2s var(--ease-out)}
+html body #rail .mk .disc,html body #rail .mk .gl{transition:fill .2s var(--ease-out),stroke .2s var(--ease-out)}
+html body #rail{transition:opacity .25s var(--ease-out)}
+html body #rail .fill{transition:width .28s var(--ease-out)}
+html body #sheet:not([hidden]){animation:sin .26s var(--ease-out)}
+@keyframes sin{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){html body #sheet:not([hidden]){animation:sinr .2s linear}@keyframes sinr{from{opacity:0}to{opacity:1}}html body #result{animation:sinr .2s linear}}
+html body #hint{order:9;font-size:14px;font-weight:400;color:var(--muted);margin-top:2px}
+html body #controls{min-height:56px}
+html[data-theme=dark] body{--ground:#0d141f;--surface:#18212d}
+html body #again{display:grid!important;padding:0!important;min-width:48px!important;width:48px;position:relative}
+html body #again .at{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+html body #again .ai{display:block!important}
+html body #next[aria-disabled=true]{display:inline-flex!important;visibility:hidden}
+html body #title.fin #begin{opacity:1;background:var(--ink);color:var(--surface);border-color:var(--ink)}
+html body #sheet #cnt{position:static!important;height:auto!important;line-height:1.2!important;left:auto!important;top:auto!important;margin:0 0 4px;font:600 13px system-ui,sans-serif;color:var(--muted)}
+html body #explore-x{display:none!important}
+html body #title #restart[hidden]{display:none}
+@media (max-width:620px) and (orientation:portrait){html body #title:not(.fin) h1{font-size:clamp(26px,7.6vw,34px);max-width:none;white-space:nowrap}}
+@media (min-width:900px) and (min-height:560px){html body #title.fin{left:0;right:0;margin:0 auto;width:min(820px,calc(100% - 48px));bottom:32px;padding:22px 26px}}
+html body #title #restart{box-sizing:border-box;height:52px;min-height:52px;display:block;width:100%;border:2px solid var(--line);border-radius:24px;text-decoration:none}
+@media (max-width:620px) and (orientation:portrait){body:has(#title.fin) #theme{top:calc(8px + env(safe-area-inset-top))!important;bottom:auto!important;right:8px!important}body:has(#title.fin) #rail{right:64px!important}}
 </style>
-<style>@media (max-height:460px) and (orientation:landscape){#sheet{bottom:12px!important;right:12px!important;border-radius:18px!important;border:1px solid var(--line)!important}}</style><style>#cnt{display:none}@media (max-height:460px) and (orientation:landscape){#cnt{display:block;position:absolute;top:calc(8px + env(safe-area-inset-top));left:64px;height:44px;line-height:44px;z-index:5;font:600 14px system-ui,sans-serif;color:var(--ink);pointer-events:none}}</style><style>@media (min-width:701px){#cnt{display:none!important}}</style><style>@media (max-height:460px) and (orientation:landscape) and (min-width:701px){#theme{top:8px!important;bottom:auto!important;left:auto!important;right:12px!important}}@media (max-height:460px) and (orientation:landscape){#sheet{bottom:16px!important}}</style><style>@media (orientation:portrait){#sheet{padding-bottom:calc(16px + env(safe-area-inset-bottom))!important}}</style><style>@media (min-width:1200px) and (min-height:700px){#sheet{width:480px!important;padding:20px 24px 18px!important}#copy h2{font-size:30px!important}#copy p,#result{font-size:19px!important}#hint,#simple{font-size:16px!important}#next{font-size:20px!important}}</style><style>@media (orientation:portrait){#sw{margin-bottom:8px}}</style><style>@media (max-width:620px) and (orientation:portrait){body:has(#title:not(.gone)) #explore-x{top:calc(8px + env(safe-area-inset-top))!important;right:60px!important}}</style><style>#again .ai{display:none}@media (max-width:620px),(max-height:460px) and (orientation:landscape){#again .at{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}#again .ai{display:block}#controls #again{padding:0;min-width:48px;position:relative}}</style><style>#title.gone #begin,#title.gone #restart{visibility:hidden;transition:visibility 0s .5s}</style><style>@media (max-width:420px) and (orientation:portrait){#rail{left:6px!important;right:6px!important;width:auto!important;transform:none!important}#theme{top:auto!important;bottom:calc(16px + env(safe-area-inset-bottom))!important;right:12px!important}#controls{margin-right:58px}}</style><style>#restart{padding:0 18px!important}</style><style>@media (max-width:620px) and (orientation:portrait){#title.fin #begin{justify-self:stretch;justify-content:center}#title.fin #restart{justify-self:stretch;text-align:center}}</style><style>@media (max-height:460px) and (orientation:landscape){#title.fin #begin{justify-self:stretch;justify-content:center}#title.fin #restart{justify-self:stretch;text-align:center}}</style></head>
+<style>@media (max-height:460px) and (orientation:landscape){#sheet{bottom:12px!important;right:12px!important;border-radius:18px!important;border:1px solid var(--line)!important}}</style><style>#cnt{display:none}@media (max-height:460px) and (orientation:landscape){#cnt{display:block;position:absolute;top:calc(8px + env(safe-area-inset-top));left:64px;height:44px;line-height:44px;z-index:5;font:600 14px system-ui,sans-serif;color:var(--ink);pointer-events:none}}</style><style>@media (min-width:701px){#cnt{display:none!important}}</style><style>@media (max-height:460px) and (orientation:landscape) and (min-width:701px){#theme{top:8px!important;bottom:auto!important;left:auto!important;right:12px!important}}@media (max-height:460px) and (orientation:landscape){#sheet{bottom:16px!important}}</style><style>@media (orientation:portrait){#sheet{padding-bottom:calc(16px + env(safe-area-inset-bottom))!important}}</style><style>@media (min-width:1200px) and (min-height:700px){#sheet{width:480px!important;padding:20px 24px 18px!important}#copy h2{font-size:30px!important}#copy p,#result{font-size:19px!important}#hint,#simple{font-size:16px!important}#next{font-size:20px!important}}</style><style>@media (orientation:portrait){#sw{margin-bottom:8px}}</style><style>@media (max-width:620px) and (orientation:portrait){body:has(#title:not(.gone)) #explore-x{top:calc(8px + env(safe-area-inset-top))!important;right:60px!important}}</style><style>#again .ai{display:none}@media (max-width:620px),(max-height:460px) and (orientation:landscape){#again .at{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}#again .ai{display:block}#controls #again{padding:0;min-width:48px;position:relative}}</style><style>#title.gone #begin,#title.gone #restart{visibility:hidden;transition:visibility 0s .25s}</style><style>@media (max-width:420px) and (orientation:portrait){#rail{left:6px!important;right:6px!important;width:auto!important;transform:none!important}#theme{top:auto!important;bottom:calc(16px + env(safe-area-inset-bottom))!important;right:12px!important}#controls{margin-right:58px}}</style><style>#restart{padding:0 18px!important}</style><style>@media (max-width:620px) and (orientation:portrait){#title.fin #begin{justify-self:stretch;justify-content:center}#title.fin #restart{justify-self:stretch;text-align:center}}</style><style>@media (max-height:460px) and (orientation:landscape){#title.fin #begin{justify-self:stretch;justify-content:center}#title.fin #restart{justify-self:stretch;text-align:center}}</style><style>html body #rail{transition:opacity .25s var(--ease-out)}html body #rail .mk.here{animation:pop .26s var(--ease-out)}html body #title{transition:opacity .25s var(--ease-out),transform .28s var(--ease-out)}html body #hint{transition:opacity .2s var(--ease-out)}html body #kbd{transition:opacity .25s var(--ease-out)}html body #next{transition:background-color .25s var(--ease-out),color .25s var(--ease-out),border-color .25s var(--ease-out),transform .16s var(--ease-out)}html body #next.lit{animation:ignite .28s var(--ease-out)}html body #next.nudge{animation:nudge .28s var(--ease-out)}html body #title.gone #begin,html body #title.gone #restart{transition:visibility 0s .25s}html body,html body #sheet,html body #title{transition-duration:.25s}</style>
+<style>html body .swb{min-height:48px!important}
+@media (min-width:900px) and (min-height:560px){html body #sheet{box-sizing:border-box;left:calc(50% - 240px)!important;right:auto!important;width:480px!important;max-width:calc(100vw - 48px)}}</style>
+<style>html body #rail .mk svg{width:44px;height:44px}</style>
+<style>@media (max-height:460px) and (orientation:landscape) and (max-width:700px){html body #title{width:min(39vw,380px)!important;padding-left:14px!important;padding-right:12px!important}}</style>
+<style>html body #sheet #cnt{display:block!important}
+@media (max-height:460px) and (orientation:landscape) and (max-width:700px){html body #sheet{width:min(44vw,380px)!important}html body #theme,html body #explore-x{width:48px!important;height:48px!important}}
+@media (min-width:900px) and (min-height:560px){html body #title.fin h1{grid-column:1;grid-row:1;align-self:end}html body #title.fin p{grid-column:1;grid-row:2;align-self:start}html body #title.fin #begin{grid-column:2;grid-row:1;align-self:center}html body #title.fin #restart{grid-column:2;grid-row:2;align-self:center}}</style>
+<style>html body #title.fin #begin{padding:0 24px;letter-spacing:0;font-weight:600;-webkit-font-smoothing:antialiased}</style>
+<style>@media (max-height:460px) and (orientation:landscape) and (max-width:700px){html body #title{width:min(44vw,380px)!important}}</style>
+</head>
 <body>
 <div id="app">
-  <canvas id="hero" role="img" aria-label="A workbench circuit: a battery, a little blue bucket, a bigger blue bucket, a lamp and a switch, wired together with copper wire."></canvas>
+  <canvas id="hero" role="img" aria-label="A workbench circuit: a battery, a small blue part, a bigger blue part, a lamp and a round button, wired together with wire."></canvas>
   <p id="alt" class="sr" aria-live="polite"></p>
 
-  <div id="cnt" aria-live="polite"></div>
   <nav id="rail" aria-label="Journey progress"></nav>
   <button id="theme" class="icon" type="button" role="switch" aria-checked="false" aria-label="Dark theme">
     <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path id="thicon" d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/></svg>
@@ -247,14 +299,14 @@ body:has(#title:not(.gone)) #explore-x{top:8px!important;bottom:auto!important;l
   </button>
 
   <section id="title" aria-label="Title">
-    <h1 id="t-h">The Flash Bucket</h1>
+    <h1 id="t-h">The Giant Flash</h1>
     <p id="t-s">A bench, a battery and a lamp. Come and see where a giant flash comes from.</p>
     <button id="begin" type="button"><span class="bg"></span><span class="bl">Take a look</span></button>
-    <button id="restart" type="button" hidden>Start again</button>
+    <button id="restart" type="button" hidden>Play again</button>
   </section>
 
   <section id="sheet" aria-label="Question" hidden>
-    <div id="sbody"><p id="hint"></p><div id="copy" aria-live="polite" aria-atomic="true">
+    <div id="cnt" aria-live="polite"></div><div id="sbody"><p id="hint"></p><div id="copy" aria-live="polite" aria-atomic="true">
       <h2 id="q"></h2>
       <p id="body"></p>
       <p id="ask"></p>
@@ -280,25 +332,31 @@ function rgb(a, al) { return "rgba(" + (a[0] | 0) + "," + (a[1] | 0) + "," + (a[
 var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ---------- world: millimetres on a workbench, y up, bench surface at y = 0 ---------- */
-var BAT_X = -440, BAT_R = 26, BAT_H = 96;
-var CAP_X = -60, CAP_R = 34, CAP_H = 110;          /* the little bucket */
-var BIG_X = 170, BIG_R = 46, BIG_H = 136;          /* the bigger bucket */
-var LAMP_X = 440, LAMP_R = 44, LAMP_Y = 84;        /* bulb centre height */
-var FILL_PAD = [-332, 0], FLASH_PAD = [352, 0], PAD_R = 30;
-var COMPACT = false, LB = 0, RET_X = 350;
-function setCompact(on) { if (on === COMPACT) return; COMPACT = on; if (on) { BAT_X = -230; FILL_PAD = [-150, 0]; LAMP_X = 290; LB = -300; } else { BAT_X = -440; FILL_PAD = [-260, 0]; LAMP_X = 440; LB = 0; } }
+var BAT_X = -340, BAT_R = 26, BAT_H = 96;
+var CAP_X = -40, CAP_R = 34, CAP_H = 110;          /* the small capacitor */
+var BIG_X = 150, BIG_R = 46, BIG_H = 136;          /* the bigger capacitor */
+var LAMP_X = 370, LAMP_R = 44, LAMP_Y = 84;        /* bulb centre height */
+var FILL_PAD = [-195, 0], FLASH_PAD = [352, 0], PAD_R = 30;
+var STG7 = null, COMPACT = false, PORT = false, LB = 0, RET_X = 350;
+function setCompact(on, port) { port = !!port && on; if (on === COMPACT && port === PORT) return; COMPACT = on; PORT = port; if (port) { BAT_X = -140; FILL_PAD = [-85, 0]; LAMP_X = 140; LB = -235; CAP_X = -20; BIG_X = 80; } else if (on) { BAT_X = -230; FILL_PAD = [-150, 0]; LAMP_X = 290; LB = -300; CAP_X = -60; BIG_X = 170; } else { BAT_X = -380; FILL_PAD = [-230, 0]; LAMP_X = 390; LB = 0; CAP_X = -40; BIG_X = 150; } }
 var WALL_Y = 230;                                   /* pegboard wall starts above the bench back edge */
 function terminals() {
   var k = smooth(ST.wireK);
-  return { t1: [lerp(-74, 154, k), lerp(CAP_H, BIG_H, k)], t2: [lerp(-46, 186, k), lerp(CAP_H, BIG_H, k)] };
+  return { t1: [lerp(CAP_X - 20, BIG_X - 28, k), lerp(CAP_H, BIG_H, k)], t2: [lerp(CAP_X + 20, BIG_X + 28, k), lerp(CAP_H, BIG_H, k)] };
 }
 function wirePts() {
-  var t = terminals(), t1 = t.t1, t2 = t.t2;
+  var t = terminals(), t1 = t.t1, t2 = t.t2, kk = smooth(ST.wireK), lx = lerp(CAP_X - CAP_R - 26, BIG_X - BIG_R - 26, kk), ty = lerp(CAP_H, BIG_H, kk) + 34;
+  if (PORT) { var tx = t1[0], ux = t2[0], yr = LB - 40; return {
+    fillOut: [[BAT_X, BAT_H], [BAT_X, 214], [tx, 214], t1],
+    fillRet: [t2, [ux, -70], [BAT_X, -70], [BAT_X, 6]],
+    flashOut: [t2, [ux, 168], [LAMP_X, 168], [LAMP_X, LB + LAMP_Y + LAMP_R]],
+    flashRet: [[LAMP_X + LAMP_R, LB + LAMP_Y], [LAMP_X + LAMP_R + 12, LB + LAMP_Y], [LAMP_X + LAMP_R + 12, 191], [tx + 20, 191], [tx + 20, t1[1]]]
+  }; }
   return {
-    fillOut: [[BAT_X, BAT_H], [BAT_X, 195], [t1[0], 195], t1],
-    fillRet: [t2, [t2[0], 30], [BAT_X, 30], [BAT_X, 6]],
+    fillOut: [[BAT_X, BAT_H], [BAT_X, 214], [t1[0], 214], t1],
+    fillRet: [t2, [t2[0], -62], [BAT_X, -62], [BAT_X, 6]],
     flashOut: [t2, [t2[0], 168], [LAMP_X, 168], [LAMP_X, LB + LAMP_Y + LAMP_R]],
-    flashRet: COMPACT ? [[LAMP_X, LB + LAMP_Y - LAMP_R], [LAMP_X, LB + 30], [RET_X, LB + 30], [RET_X, 30], [t1[0], 30], t1] : [[LAMP_X, LAMP_Y - LAMP_R], [LAMP_X, 30], [t1[0], 30], t1]
+    flashRet: COMPACT ? [[LAMP_X + LAMP_R, LB + LAMP_Y], [RET_X, LB + LAMP_Y], [RET_X, 191], [t1[0] + 20, 191], [t1[0] + 20, t1[1]]] : [[LAMP_X + LAMP_R, LAMP_Y], [LAMP_X + LAMP_R + 28, LAMP_Y], [LAMP_X + LAMP_R + 28, 191], [t1[0] + 20, 191], [t1[0] + 20, t1[1]]]
   };
 }
 function pathLen(pts) { var L = 0, i; for (i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i-1][0], pts[i][1] - pts[i-1][1]); return L; }
@@ -310,57 +368,57 @@ function pathPt(pts, d) {
 
 /* ---------- stops: one declarative chain of questions ---------- */
 var STOPS = [
-  { id: "button", glyph: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3", region: { c: [10, 15], w: 980, h: 420 }, regionP: { c: [235, 100], w: 700, h: 300 }, regionC: { c: [45, -28], w: 690, h: 520 }, regionCP: { c: [40, -28], w: 640, h: 480 }, view: 0,
+  { id: "button", glyph: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3", region: { c: [28, 77], w: 810, h: 285 }, regionP: { c: [235, 100], w: 700, h: 300 }, regionC: { c: [45, -70], w: 640, h: 470 }, regionCP: { c: [15, -20], w: 392, h: 480 }, view: 0,
     q: "Where does a giant flash come from?",
-    body: "Press the round button.",
+    body: "Press the red button.",
     ask: "",
     hint: "",
     simple: "",
-    alt: "The whole bench circuit. The lamp, the little blue bucket and the battery sit quietly. Nothing is inside the bucket." },
-  { id: "fill", glyph: "M4 9h13v8H4zM17 11h3v4h-3M7 11v4", region: { c: [10, 15], w: 980, h: 420 }, regionP: { c: [-286, 110], w: 560, h: 300 }, regionC: { c: [25, 95], w: 780, h: 440 }, view: 0,
-    q: "Can we save up sparks first?",
-    body: "Hold the fill pad. Sparks from the battery flow into the bucket.",
+    alt: "The whole bench circuit. The lamp, the small blue part and the battery sit quietly. Nothing is stored in the blue part." },
+  { id: "fill", glyph: "M4 9h13v8H4zM17 11h3v4h-3M7 11v4", region: { c: [28, 77], w: 810, h: 285 }, regionP: { c: [-286, 110], w: 560, h: 300 }, regionCP: { c: [15, -20], w: 392, h: 480 }, regionC: { c: [25, 95], w: 780, h: 440 }, view: 0,
+    q: "Can we save up electricity first?",
+    body: "Hold the glowing brown disc.",
     ask: "",
     hint: "",
     simple: "",
-    alt: "Sparks stream from the battery along the wire and gather inside the little blue bucket. A stripe on the bucket shows how full it is." },
-  { id: "inside", glyph: "M12 12a2 2 0 0 1 2 2 4 4 0 0 1-4 4 6 6 0 0 1-6-6 8 8 0 0 1 8-8", region: { c: [-46, 100], w: 380, h: 220 }, regionC: { c: [-68, 78], w: 215, h: 200 }, regionCP: { c: [-36, 92], w: 230, h: 250 }, view: 1,
-    q: "Where do the saved sparks wait?",
-    body: "Drag the loose end outward. Look at what is inside the bucket.",
+    alt: "Electricity streams from the battery along the wire and gathers inside the small blue part. A stripe shows how full it is." },
+  { id: "inside", glyph: "M12 12a2 2 0 0 1 2 2 4 4 0 0 1-4 4 6 6 0 0 1-6-6 8 8 0 0 1 8-8", region: { c: [-30, 96], w: 250, h: 160 }, regionC: { c: [-68, 78], w: 215, h: 200 }, regionCP: { c: [-36, 92], w: 230, h: 250 }, view: 1,
+    q: "Where does the saved electricity wait?",
+    body: "Drag the glowing dot outward.",
     ask: "",
     hint: "",
     simple: "",
-    alt: "Seen from above, the bucket opens and the rolled metal unwinds into two flat sheets facing each other, covered in little sparks." },
+    alt: "Seen from above, the blue part opens and the rolled plates unwind into two flat plates facing each other, covered in little glowing dots." },
   { id: "gap", glyph: "M7 4v16M17 4v16M11 7l2 2-2 2 2 2-2 2", region: { c: [-46, 100], w: 380, h: 220 }, regionL: { c: [-100, 88], w: 320, h: 320 }, regionC: { c: [-68, 76], w: 215, h: 200 }, regionCP: { c: [-22, 88], w: 230, h: 260 }, view: 1,
-    q: "Why don't the sparks jump across?",
-    body: "Drag the glowing spark to the other sheet. The paper layer between the sheets pushes it back.",
+    q: "Why does it not jump across?",
+    body: "Drag the glowing dot from one plate to the other.",
     ask: "",
     hint: "",
     simple: "",
-    alt: "A close view from above of the gap between the two sheets. A dragged spark is pushed back to the sheet it started on." },
-  { id: "flash", glyph: "M13 3 6 14h5l-1 7 7-11h-5l1-7z", region: { c: [10, 15], w: 980, h: 420 }, regionP: { c: [235, 105], w: 700, h: 300 }, regionL: { c: [470, 105], w: 300, h: 300 }, regionC: { c: [45, -28], w: 690, h: 520 }, regionCP: { c: [40, -28], w: 640, h: 480 }, view: 0,
+    alt: "A close view from above of the gap between the two plates. A dragged dot is pushed back to the plate it started on." },
+  { id: "flash", glyph: "M13 3 6 14h5l-1 7 7-11h-5l1-7z", region: { c: [28, 77], w: 810, h: 285 }, regionP: { c: [235, 105], w: 700, h: 300 }, regionL: { c: [470, 105], w: 300, h: 300 }, regionC: { c: [45, -28], w: 690, h: 520 }, regionCP: { c: [15, -20], w: 392, h: 480 }, view: 0,
     q: "How does the flash happen?",
-    body: "Fill the bucket, then press the button.",
+    body: "Hold the brown disc to fill it, then press the red button.",
     ask: "",
     hint: "",
     simple: "",
-    alt: "Sparks rush from the bucket along the wire to the lamp. The lamp flashes brightly, then fades." },
-  { id: "bigger", glyph: "M3 9v10M3 9a3 2 0 0 1 6 0M3 9a3 2 0 0 0 6 0M6 19a3 2 0 0 1-6 0M13 6v13M13 6a4 2.4 0 0 1 8 0M13 6a4 2.4 0 0 0 8 0M17 19a4 2.4 0 0 1-8 0", region: { c: [10, 15], w: 980, h: 420 }, regionP: { c: [235, 90], w: 700, h: 320 }, regionC: { c: [45, -28], w: 690, h: 520 }, regionCP: { c: [40, -28], w: 640, h: 480 }, view: 0,
-    q: "What if the bucket were bigger?",
-    body: "Drag the clip onto a bucket, fill it, then press the button.",
+    alt: "Charge rushes from the capacitor along the wire to the lamp. The lamp flashes brightly, then fades." },
+  { id: "bigger", glyph: "M3 9v10M3 9a3 2 0 0 1 6 0M3 9a3 2 0 0 0 6 0M6 19a3 2 0 0 1-6 0M13 6v13M13 6a4 2.4 0 0 1 8 0M13 6a4 2.4 0 0 0 8 0M17 19a4 2.4 0 0 1-8 0", region: { c: [28, 77], w: 810, h: 285 }, regionP: { c: [235, 90], w: 700, h: 320 }, regionC: { c: [45, -28], w: 690, h: 520 }, regionCP: { c: [15, -20], w: 392, h: 480 }, view: 0,
+    q: "What if it were bigger?",
+    body: "Drag the ring onto one capacitor, then press the red button.",
     ask: "",
     hint: "",
     simple: "",
-    alt: "The little bucket and a bigger bucket side by side. A wire clip connects one of them to the lamp." },
-  { id: "replay", glyph: "M5 12a7 7 0 1 1 3 5.7M5 18v-5h5", region: { c: [10, 15], w: 980, h: 420 }, regionP: { c: [31, 75], w: 1180, h: 340 }, regionL: { c: [9, 170], w: 1240, h: 340 }, regionC: { c: [45, -28], w: 690, h: 520 }, regionCP: { c: [40, -28], w: 640, h: 480 }, view: 0,
+    alt: "The small capacitor and a bigger capacitor side by side. A wire clip connects one of them to the lamp." },
+  { id: "replay", glyph: "M5 12a7 7 0 1 1 3 5.7M5 18v-5h5", region: { c: [28, 77], w: 810, h: 285 }, regionP: { c: [31, 75], w: 1180, h: 340 }, regionL: { c: [9, 170], w: 1240, h: 340 }, regionC: { c: [45, -28], w: 690, h: 520 }, regionCP: { c: [15, -20], w: 392, h: 480 }, view: 0,
     q: "What does each part do?",
-    body: "Tap a part below to take it away. The glowing path shows where the sparks go.",
+    body: "Tap a part to take it away.",
     ask: "",
     hint: "",
     simple: "",
-    alt: "A glowing replay of the sparks filling the bucket and flowing into the lamp. Three buttons below switch one part off each." }
+    alt: "A glowing replay of the charge filling the capacitor and flowing into the lamp. Three buttons below switch one part off each." }
 ];
-var TAKEAWAY = "A capacitor is a little bucket for electricity: it fills with sparks, then lets them all go at once, and that is the flash.";
+var TAKEAWAY = "A capacitor stores charge, then lets it all go at once. That is the flash.";
 
 /* ---------- drawing: canvas 2D, world millimetres, y up ---------- */
 var cv = document.getElementById("hero"), c = cv.getContext("2d"), W = 0, H = 0, DPR = 1;
@@ -368,13 +426,13 @@ var cam = { x: 0, y: 105, z: 0.3 };
 var TH = null;
 var THEMES = {
   light: { ink: "#242a30", muted: "#5d6670", spark: "#2057c9", copper: "#b4691e", ok: "#1e7a4c", halo: "247,243,234",
-    wallA: "#e9e4da", wallB: "#dcd4c3", peg: "#cfc5b0", benchA: "#cdbfa2", benchB: "#b3a283", benchEdge: "#8f7f63", shadow: "70,58,38",
+    cardBg: "rgba(244,248,251,.96)", slab: "#f0d58a", plateHi: "#e8eef5", plateLo: "#8d9db0", wallA: "#e3edf4", wallB: "#c4d6e3", peg: "#b3c7d6", benchA: "#2f7a73", benchB: "#1f5752", benchEdge: "#8fd0c6", shadow: "6,34,32",
     wireLo: "#7a4a16", wireHi: "#c98236", wireGlint: "#eec27f", canHi: "#4b86e8", canLo: "#1b49a8", canInk: "#dce7fb",
     foilEdge: "#7e8894", foilFill: "#c3ccd6", paper: "#e4d8ba", lampGlass: "#fdf6e6", lampWarm: "255,196,110", batt: ["#3a4046", "#585f66"] },
   dark: { ink: "#ece7db", muted: "#a4adb8", spark: "#7fa8f5", copper: "#e09a4e", ok: "#63d19a", halo: "16,20,26",
-    wallA: "#181e26", wallB: "#11161d", peg: "#232b35", benchA: "#3b342a", benchB: "#2c2620", benchEdge: "#4a4034", shadow: "0,0,0",
-    wireLo: "#6e4416", wireHi: "#b97c34", wireGlint: "#e0b26a", canHi: "#3a72d0", canLo: "#142f66", canInk: "#c4d6f5",
-    foilEdge: "#4d565f", foilFill: "#7d8894", paper: "#6e6350", lampGlass: "#3a3626", lampWarm: "255,214,150", batt: ["#22262b", "#3c4249"] }
+    cardBg: "rgba(26,33,43,.96)", slab: "#8a7338", plateHi: "#b9c6d6", plateLo: "#5f7088", wallA: "#141c28", wallB: "#0d141f", peg: "#1d2837", benchA: "#17504b", benchB: "#0d3330", benchEdge: "#4aa89b", shadow: "0,10,10",
+    wireLo: "#6e4416", wireHi: "#b97c34", wireGlint: "#e0b26a", canHi: "#6aa2ff", canLo: "#2a56b0", canInk: "#c4d6f5",
+    foilEdge: "#4d565f", foilFill: "#7d8894", paper: "#6e6350", lampGlass: "#d3dcdf", lampWarm: "255,214,150", batt: ["#22262b", "#3c4249"] }
 };
 function setTheme(n) { TH = THEMES[n]; TH.sparkRgb = hexRgb(TH.spark).join(","); }
 setTheme("light");
@@ -393,7 +451,7 @@ function monoLabel(txt, x, y, al, col, raw) {
 /* ---------- label registry: register per frame, resolve collisions, then draw ---------- */
 var LBL = [], ROBS = [];
 window.__labelBoxes = [];
-function regLabel(txt, sx, sy, col, prio, keep, tx, ty) { LBL.push({ txt: txt, x: sx, y: sy, col: col, prio: prio || 5, keep: !!keep, tx: tx == null ? sx : tx, ty: ty == null ? sy : ty }); }
+function regLabel(txt, sx, sy, col, prio, keep, tx, ty) { return; LBL.push({ txt: txt, x: sx, y: sy, col: col, prio: prio || 5, keep: !!keep, tx: tx == null ? sx : tx, ty: ty == null ? sy : ty }); }
 function regRing(sx, sy, r) { ROBS.push({ t: 0, x: sx, y: sy, r: r }); }
 function regRect(x0, y0, x1, y1) { ROBS.push({ t: 1, x0: x0, y0: y0, x1: x1, y1: y1 }); }
 function chipBlocked(bx, by, hw, hh, kept) {
@@ -415,10 +473,10 @@ function flushLabels() {
   c.font = "600 14px system-ui,-apple-system,'Segoe UI',Roboto,sans-serif";
   var kept = [], i, j;
   var cr = cv.getBoundingClientRect(); ["theme", "explore-x"].forEach(function (id) { var el = document.getElementById(id); if (!el || el.hidden) return; var er = el.getBoundingClientRect(); if (er.width > 0) ROBS.push({ t: 1, x0: er.left - cr.left, y0: er.top - cr.top, x1: er.right - cr.left, y1: er.bottom - cr.top }); });
-  if (COMPACT && cur >= 0) { var AL = [["lamp", "button", "bucket"], ["pad"], ["metal roll", "loose tab"], ["metal sheet", "paper layer"], ["lamp", "button"], ["clip", "big bucket"], ["battery", "lamp"]][cur] || []; LBL = LBL.filter(function (l) { return l.keep && false || AL.indexOf(l.txt) >= 0 || /^(saved sparks|still dark)/.test(l.txt); }); }
+  if (COMPACT && cur >= 0) { var AL = [["lamp", "button", "capacitor"], ["pad"], ["rolled plates", "plates", "plate end"], ["plate", "insulator"], ["lamp", "button"], ["clip", "big capacitor"], ["battery", "lamp"]][cur] || []; LBL = LBL.filter(function (l) { return l.keep && false || AL.indexOf(l.txt) >= 0 || /^(stored charge|still dark)/.test(l.txt); }); }
   if (cur === 0 && LBL.some(function (l) { return l.txt === "still dark"; })) LBL = LBL.filter(function (l) { return l.txt !== "lamp" && l.txt !== "flash lamp"; });
-  if (!COMPACT && cur >= 0) { var AD = [["flash button", "flash lamp", "bucket"], ["fill pad"], ["metal roll", "loose tab"], ["metal sheet", "paper layer"], ["flash button", "flash lamp"], ["clip", "big bucket"], ["battery", "flash lamp"]][cur] || []; LBL = LBL.filter(function (l) { return AD.indexOf(l.txt) >= 0; }); }
-  if (COMPACT && cur === 2 && STG.x1 - STG.x0 < 340 && MODE === "phone") LBL = LBL.filter(function (l) { return l.txt === "loose tab"; });
+  if (!COMPACT && cur >= 0) { var AD = [["flash button", "flash lamp", "capacitor"], ["charge pad"], ["rolled plates", "plates", "plate end"], ["plate", "insulator"], ["flash button", "flash lamp"], ["clip", "big capacitor"], ["battery", "flash lamp"]][cur] || []; LBL = LBL.filter(function (l) { return AD.indexOf(l.txt) >= 0; }); }
+  if (COMPACT && cur === 2 && STG.x1 - STG.x0 < 340 && MODE === "phone") LBL = LBL.filter(function (l) { return l.txt === "plate end"; });
   if (COMPACT && cur === 4 && STG.x1 - STG.x0 < 340) LBL = LBL.filter(function (l) { return l.txt === "button"; });
   window.__labelWanted = LBL.map(function (l) { return l.txt; });
   LBL.sort(function (a, b2) { return b2.prio - a.prio; });
@@ -428,11 +486,11 @@ function flushLabels() {
     var x0 = STG.x0 + (COMPACT ? 20 : 9) + hw, x1 = STG.x1 - 9 - hw, y0 = STG.y0 + (MODE === "land" ? 60 : 14) + hh, y1 = STG.y1 - (COMPACT ? (MODE === "land" ? (cur === 6 ? 22 : 14) : 12) : 16) - hh;
     if (x1 < x0 || y1 < y0) continue;
     var offs = [[0, 0], [0, -30], [0, 30], [-36, -22], [36, -22], [-36, 22], [36, 22], [0, -58], [0, 58], [-62, 0], [62, 0], [-62, -40], [62, -40], [0, -84], [0, 84], [-110, -20], [110, -20], [-110, 20], [110, 20], [-150, 0], [150, 0], [-150, -40], [150, -40], [-150, 40], [150, 40]];
-    if (l.txt === "bucket") offs = [[0, -40], [0, -64], [-70, -6], [-70, 20]].concat(offs);
+    if (l.txt === "capacitor") offs = [[0, -40], [0, -64], [-70, -6], [-70, 20]].concat(offs);
     if (COMPACT && l.txt === "clip") offs = [[-50, -4], [-50, 18], [-44, -26]].concat(offs);
-    if (COMPACT && l.txt === "big bucket") offs = [[84, -8], [84, 12], [40, -12], [56, -4], [0, -30]].concat(offs);
-    if (COMPACT && MODE === "phone" && l.txt === "metal roll") offs = [[0, 0], [58, 0], [66, 8]].concat(offs);
-    if (COMPACT && l.txt === "loose tab") offs = [[-40, 30], [-52, 30], [-58, 26], [-46, 22], [0, 34], [-44, -26]].concat(offs);
+    if (COMPACT && l.txt === "big capacitor") offs = [[84, -8], [84, 12], [40, -12], [56, -4], [0, -30]].concat(offs);
+    if (COMPACT && MODE === "phone" && l.txt === "rolled plates") offs = [[0, 0], [58, 0], [66, 8]].concat(offs);
+    if (COMPACT && l.txt === "plate end") offs = [[-40, 30], [-52, 30], [-58, 26], [-46, 22], [0, 34], [-44, -26]].concat(offs);
     if (COMPACT && l.txt === "lamp" && MODE === "land" && cur === 6) offs = [[-84, -44], [-84, -30], [-96, -44], [-96, -30]].concat(offs);
     if (COMPACT && l.txt === "lamp" && MODE === "phone") offs = [[0, 0], [-56, -104], [-62, -96], [-50, -112], [-56, -128]].concat(offs);
     var placed = false;
@@ -448,7 +506,7 @@ function flushLabels() {
       if (best) kept.push({ txt: l.txt, x: best[0], y: best[1], col: l.col, hw: hw, hh: hh, ax: l.tx, ay: l.ty });
     }
   }
-  (function () { var cp = null, bp = null, q; for (q = 0; q < kept.length; q++) { if (kept[q].txt === "clip") cp = kept[q]; if (kept[q].txt === "big bucket") bp = kept[q]; }
+  (function () { var cp = null, bp = null, q; for (q = 0; q < kept.length; q++) { if (kept[q].txt === "clip") cp = kept[q]; if (kept[q].txt === "big capacitor") bp = kept[q]; }
     if (!cp || !bp) return;
     function clr(x, y) { return Math.abs(x - cp.x) >= cp.hw + bp.hw + 24 || Math.abs(y - cp.y) >= cp.hh + bp.hh + 24; }
     if (clr(bp.x, bp.y)) return;
@@ -484,43 +542,48 @@ function rr(x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); c.beginPath(); c.mov
 function font(px) { return "600 " + Math.max(13, px * cam.z) + "px system-ui,-apple-system,'Segoe UI',Roboto,sans-serif"; }
 function activeCan() { var k = smooth(ST.wireK); return { x: lerp(CAP_X, BIG_X, k), r: lerp(CAP_R, BIG_R, k), h: lerp(CAP_H, BIG_H, k) }; }
 function tau() { return 0.5 + 0.9 * ST.wireK; }
-function flashLevel() { var dt = (nowT - ST.flashT) / 1000; if (dt < 0 || dt > 2.2) return 0; return Math.exp(-dt * 3.6 / Math.max(0.3, tau())) * clamp(ST.fillAtFlash, 0.08, 1); }
+function flashLevel() { if (cur < 0 && ST.explore) return 0.32; var dt = (nowT - ST.flashT) / 1000; if (dt < 0 || dt > 2.2) return 0; return Math.exp(-dt * 3.6 / Math.max(0.3, tau())) * clamp(ST.fillAtFlash, 0.08, 1); }
 
 /* ---------- camera engine (van Wijk, from the booster app) ---------- */
 var fly = null;
 function layout() {
   MODE = (W < 620 && H > W) ? "phone" : (H < 480 && W > H) ? "land" : "desk";
-  setCompact(MODE !== "desk");
+  setCompact(MODE !== "desk", MODE === "phone" || (MODE === "land" && W <= 700));
   var m = MODE === "land" ? Math.min(240, W * 0.3) : 0; F = { x0: 0, y0: 0, x1: W - m, y1: H };
   STG = { x0: 0, y0: 0, x1: W, y1: H, cx: W / 2, cy: H / 2 };
   var sh = document.getElementById("sheet");
   if (sh && !sh.hidden && cur >= 0) {
     var r = sh.getBoundingClientRect();
-    if (MODE === "phone") { STG.y0 = 62; STG.y1 = Math.max(220, r.top - 84 - (cur === 0 && W < 340 ? 10 : 0)); }
+    var rtop = Math.min(r.top, r.bottom - (NEEDS[cur] || 0));
+    if (MODE === "phone") { STG.y0 = 62; STG.y1 = Math.max(220, rtop - 28 - (cur === 0 && W < 340 ? 10 : 0)); }
     else if (MODE === "land" || H < 480) { STG.y0 = 8; STG.x1 = Math.max(260, r.left - 10); }
+    else if (MODE === "desk") { STG.y0 = 56; STG.y1 = Math.max(260, rtop - 8); }
   }
   var tt = document.getElementById("title");
   if (tt && !tt.classList.contains("gone") && tt.offsetHeight > 0 && MODE === "land") { STG.x0 = 0; STG.y0 = 8; STG.y1 = H; STG.x1 = Math.max(200, tt.offsetLeft - 10); }
+  else if (tt && tt.classList.contains("fin") && MODE === "phone" && !tt.classList.contains("gone")) { STG.x0 = 0; STG.x1 = W; STG.y0 = 62; STG.y1 = Math.max(220, H - (NEEDS[6] || 289) - 28); }
+  else if (tt && tt.classList.contains("fin") && MODE === "desk" && !tt.classList.contains("gone")) { STG.x0 = 0; STG.x1 = W; STG.y0 = 56; STG.y1 = Math.max(260, H - 24 - (NEEDS[6] || 300) - 16); }
   else if (tt && !tt.classList.contains("gone") && tt.offsetHeight > 0) { STG.x0 = 0; STG.x1 = W; STG.y0 = MODE === "phone" ? 62 : 8; STG.y1 = Math.max(STG.y0 + 100, tt.offsetTop - 16); }
+  if (cur === 6) STG7 = [STG.y0, STG.y1]; else if (cur < 0 && STG7 && $("title").classList.contains("fin") && (MODE === "desk" || MODE === "phone")) { STG.y0 = STG7[0]; STG.y1 = STG7[1]; }
   STG.cx = (STG.x0 + STG.x1) / 2; STG.cy = (STG.y0 + STG.y1) / 2;
   window.__stage = STG;
 }
 var LANDR = { c: [-60, 4], w: 940, h: 790 };
 var LANDRR = { c: [-60, 67], w: 356, h: 200 };
-function regionOf(s) { if (MODE === "desk") return s.region; if (MODE === "land" && STG.x1 - STG.x0 >= 380) return (s.id === "inside" || s.id === "gap") ? LANDRR : LANDR; if (MODE === "phone" && s.regionCP) return s.regionCP; if (s.regionC) return s.regionC; if (MODE === "land") return s.regionL || s.region; return s.regionP || s.region; }
+function regionOf(s) { if (MODE === "desk") return s.region; if (MODE === "land" && STG.x1 - STG.x0 >= 380) return (s.id === "inside" || s.id === "gap") ? LANDRR : LANDR; if ((MODE === "phone" || PORT) && s.regionCP) return s.regionCP; if (s.regionC) return s.regionC; if (MODE === "land") return s.regionL || s.region; return s.regionP || s.region; }
 function regionTarget() {
   var s = STOPS[Math.max(0, ST.stop)], r = s ? regionOf(s) : { c: [0, 110], w: 1240, h: 360 };
-  var z = Math.min((STG.x1 - STG.x0) / r.w, (STG.y1 - STG.y0) / r.h) * 0.97;
+  var z = Math.min((STG.x1 - STG.x0) / r.w, (STG.y1 - STG.y0) / r.h) * (PORT && MODE === "land" ? 0.995 : 0.97);
   return { x: r.c[0], y: r.c[1], z: Math.max(z, 0.2) };
 }
 function vwAt(a, b, u) { var w0 = 1 / a.z, w1 = 1 / b.z; return { x: lerp(a.x, b.x, u), y: lerp(a.y, b.y, u), z: 1 / lerp(w0, w1, u) }; }
 function flyTo(t, dur, done) { fly = { a: { x: cam.x, y: cam.y, z: cam.z }, b: t, t0: nowT, dur: dur || 1300, done: done || null }; }
-function tickCam() { if (!fly) return; var u = clamp((nowT - fly.t0) / fly.dur, 0, 1), e = u * u * (3 - 2 * u); var p = vwAt(fly.a, fly.b, e); cam.x = p.x; cam.y = p.y; cam.z = p.z; if (u >= 1) { var d = fly.done; fly = null; if (d) d(); } }
+function tickCam() { if (!fly) return; var u = clamp((nowT - fly.t0) / fly.dur, 0, 1), e = 1 - Math.pow(1 - u, 3); var p = vwAt(fly.a, fly.b, e); cam.x = p.x; cam.y = p.y; cam.z = p.z; if (u >= 1) { var d = fly.done; fly = null; if (d) d(); } }
 
 /* ---------- backdrop: pegboard wall, shelf, bench ---------- */
 var MOTES = (function () { var m = [], i, r = 4242; function rnd() { r = (r * 16807) % 2147483647; return r / 2147483647; } for (i = 0; i < 14; i++) m.push([-640 + rnd() * 1330, 20 + rnd() * 250, rnd() * 6.28, 0.4 + rnd() * 0.8]); return m; })();
 function drawWallBench() {
-  var yw = Y(WALL_Y);
+  var yw = Y(WALL_Y); if (ST.explore) yw = Math.min(yw, 0);
   var g = c.createLinearGradient(0, 0, 0, Math.max(1, yw)); g.addColorStop(0, TH.wallA); g.addColorStop(1, TH.wallB); c.fillStyle = g; c.fillRect(0, 0, W, Math.max(0, yw));
   if (cam.z < 2.2) { c.fillStyle = TH.peg; var sx = 26 * cam.z; if (sx > 3.4) { var px, py, ox = X(0) % sx, oy = Y(WALL_Y) % sx; for (px = ox; px < W; px += sx) for (py = oy; py < yw; py += sx) c.fillRect(px, py, Math.max(1, 2 * cam.z), Math.max(1, 2 * cam.z)); } }
   var shy = Y(330); if (shy > -40 && shy < H + 40) { c.save(); c.globalAlpha = 0.45; c.fillStyle = TH.peg; c.fillRect(0, shy - 3 * cam.z, W, 3 * cam.z); for (var i = 0; i < 7; i++) { var bw = 56 * cam.z, bh = (22 + (i % 3) * 9) * cam.z, bx = X(-460 + i * 155); c.fillRect(bx - bw / 2, shy - 3 * cam.z - bh, bw, bh); } c.restore(); }
@@ -533,12 +596,13 @@ function drawWallBench() {
 function softShadow(wx, wr, al, by) { by = by || 0; c.save(); c.globalAlpha = al; var g = c.createRadialGradient(X(wx), Y(by) + 3, 0, X(wx), Y(by) + 3, wr * cam.z); g.addColorStop(0, "rgba(" + TH.shadow + ",.30)"); g.addColorStop(1, "rgba(" + TH.shadow + ",0)"); c.fillStyle = g; c.beginPath(); c.ellipse(X(wx), Y(by) + 3, wr * cam.z, wr * cam.z * 0.2, 0, 0, 6.283); c.fill(); c.restore(); }
 
 /* ---------- wires ---------- */
-function drawWire(pts, flow, col) {
-  var i; c.save(); c.lineJoin = "round"; c.lineCap = "round";
-  c.strokeStyle = TH.wireLo; c.lineWidth = 5.2; c.beginPath(); for (i = 0; i < pts.length; i++) { var x = X(pts[i][0]), y = Y(pts[i][1]); if (!i) c.moveTo(x, y); else c.lineTo(x, y); } c.stroke();
-  c.strokeStyle = TH.wireHi; c.lineWidth = 3; c.beginPath(); for (i = 0; i < pts.length; i++) { var x2 = X(pts[i][0]), y2 = Y(pts[i][1]); if (!i) c.moveTo(x2, y2); else c.lineTo(x2, y2); } c.stroke();
-  if (cam.z > 0.4) { c.strokeStyle = TH.wireGlint; c.globalAlpha = 0.5; c.lineWidth = 1; c.beginPath(); for (i = 0; i < pts.length; i++) { var x3 = X(pts[i][0]), y3 = Y(pts[i][1]) - 1; if (!i) c.moveTo(x3, y3); else c.lineTo(x3, y3); } c.stroke(); }
-  if (flow > 0.01) { c.strokeStyle = col || TH.spark; c.globalAlpha = 0.95 * clamp(flow, 0, 1); c.lineWidth = 6.4; c.setLineDash([3, 30]); c.lineDashOffset = -nowT / 14; c.beginPath(); for (i = 0; i < pts.length; i++) { var x4 = X(pts[i][0]), y4 = Y(pts[i][1]); if (!i) c.moveTo(x4, y4); else c.lineTo(x4, y4); } c.stroke(); c.setLineDash([]); }
+function wirePath(pts, dy) { var n = pts.length, i, P = []; for (i = 0; i < n; i++) P.push([X(pts[i][0]), Y(pts[i][1]) + (dy || 0)]); c.beginPath(); c.moveTo(P[0][0], P[0][1]); for (i = 1; i < n - 1; i++) { var r = Math.min(14 * cam.z + 4, Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]) / 2, Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]) / 2); c.arcTo(P[i][0], P[i][1], P[i + 1][0], P[i + 1][1], r); } c.lineTo(P[n - 1][0], P[n - 1][1]); }
+function drawWire(pts, flow, col, tint) {
+  var i; c.save(); var A0 = c.globalAlpha; c.lineJoin = "round"; c.lineCap = "round";
+  c.strokeStyle = tint ? tint[0] : TH.wireLo; c.lineWidth = 5.2; wirePath(pts); c.stroke();
+  c.strokeStyle = tint ? tint[1] : TH.wireHi; c.lineWidth = 3; wirePath(pts); c.stroke();
+  if (cam.z > 0.4) { c.strokeStyle = tint ? tint[2] : TH.wireGlint; c.globalAlpha = 0.5 * A0; c.lineWidth = 1; wirePath(pts, -1); c.stroke(); }
+  if (flow > 0.01) { c.strokeStyle = col || TH.spark; c.globalAlpha = A0 * 0.95 * clamp(flow, 0, 1); c.lineWidth = 4.6; c.setLineDash([2, 32]); c.lineDashOffset = -nowT / 14; wirePath(pts); c.stroke(); c.setLineDash([]); }
   c.restore();
   for (i = 0; i < pts.length - 1; i++) { if (pts[i][1] === pts[i + 1][1]) { var wy2 = Y(pts[i][1]); regRect(Math.min(X(pts[i][0]), X(pts[i + 1][0])), wy2 - 4, Math.max(X(pts[i][0]), X(pts[i + 1][0])), wy2 + 4); } else if (pts[i][0] === pts[i + 1][0]) { var wx2 = X(pts[i][0]); regRect(wx2 - 4, Math.min(Y(pts[i][1]), Y(pts[i + 1][1])), wx2 + 4, Math.max(Y(pts[i][1]), Y(pts[i + 1][1]))); } }
 }
@@ -548,8 +612,8 @@ function drawSparksOn(pts, rate, al, col) { if (rate <= 0.02 || al <= 0.02) retu
 function drawBattery() {
   softShadow(BAT_X, 60, 1); var x = X(BAT_X), w = BAT_R * 2 * cam.z, h = BAT_H * cam.z, y = Y(0);
   var g = c.createLinearGradient(x - w / 2, 0, x + w / 2, 0); g.addColorStop(0, TH.batt[0]); g.addColorStop(0.5, TH.batt[1]); g.addColorStop(1, TH.batt[0]);
-  c.fillStyle = g; rr(x - w / 2, y - h, w, h, 6 * cam.z); c.fill(); c.strokeStyle = "rgba(" + TH.shadow + ",.5)"; c.lineWidth = 1.4; rr(x - w / 2, y - h, w, h, 6 * cam.z); c.stroke();
-  c.fillStyle = TH.wireHi; c.fillRect(x - 3 * cam.z, y - h - 8 * cam.z, 6 * cam.z, 8 * cam.z);
+  c.fillStyle = g; rr(x - w / 2, y - h, w, h, Math.min(w * 0.3, 14 * cam.z)); c.fill(); c.strokeStyle = "rgba(" + TH.shadow + ",.5)"; c.lineWidth = 1.4; rr(x - w / 2, y - h, w, h, Math.min(w * 0.3, 14 * cam.z)); c.stroke();
+  c.fillStyle = TH.wireHi; rr(x - 3.5 * cam.z, y - h - 8 * cam.z, 7 * cam.z, 10 * cam.z, 3 * cam.z); c.fill();
   c.fillStyle = TH.canInk; c.font = font(15); c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("+", x + w * 0.22, y - h * 0.55); c.fillText("\u2212", x - w * 0.22, y - h * 0.55);
   regRect(x - w / 2 - 2, y - h - 10 * cam.z, x + w / 2 + 2, y + 2);
   if (x > STG.x0 + 4 && x < STG.x1 - 4) regLabel("battery", x, y + 26 * cam.z + 10, TH.muted, 5, false, x, y - h * 0.5);
@@ -560,42 +624,82 @@ function drawCanAt(cx, R, HH, main, fillGlow, name) {
   if (view < 0.98) {
     c.save(); c.globalAlpha = 1 - view;
     var g = c.createLinearGradient(x - r, 0, x + r, 0); g.addColorStop(0, TH.canLo); g.addColorStop(0.45, TH.canHi); g.addColorStop(1, TH.canLo);
-    c.fillStyle = g; rr(x - r, y - h, r * 2, h, 9 * cam.z); c.fill(); c.strokeStyle = "rgba(" + TH.shadow + ",.55)"; c.lineWidth = 1.5; rr(x - r, y - h, r * 2, h, 9 * cam.z); c.stroke();
+    c.fillStyle = g; rr(x - r, y - h, r * 2, h, Math.min(r * 0.62, 22 * cam.z)); c.fill(); c.strokeStyle = "rgba(" + TH.shadow + ",.55)"; c.lineWidth = 1.5; rr(x - r, y - h, r * 2, h, Math.min(r * 0.62, 22 * cam.z)); c.stroke();
+    if (cur < 0 && ST.explore && ST.fill < 0.02) { c.fillStyle = "rgba(226,235,240,.74)"; rr(x - r, y - h, r * 2, h, Math.min(r * 0.62, 22 * cam.z)); c.fill(); }
     /* can name: ink pill off the art, never painted on the can */
     /* fill stripe */
-    if (main && fillGlow > 0.01) { c.globalAlpha = 1 - view; c.save(); rr(x - r, y - h, r * 2, h, 9 * cam.z); c.clip(); c.fillStyle = "rgba(" + TH.sparkRgb + ",.5)"; c.fillRect(x - r, y - h * fillGlow, r * 2, h * fillGlow); c.restore(); }
-    if (main && fillGlow > 0.02) { c.save(); c.globalAlpha = (1 - view) * 0.4 * fillGlow; c.shadowColor = TH.spark; c.shadowBlur = 26 * fillGlow; c.strokeStyle = TH.spark; c.lineWidth = 3; rr(x - r, y - h, r * 2, h, 9 * cam.z); c.stroke(); c.restore(); }
+    if (main && fillGlow > 0.01) { c.globalAlpha = 1 - view; c.save(); rr(x - r, y - h, r * 2, h, Math.min(r * 0.62, 22 * cam.z)); c.clip(); var fg2 = c.createLinearGradient(0, y - h, 0, y); fg2.addColorStop(0, "#bff3ff"); fg2.addColorStop(1, "#2aa0ff"); c.fillStyle = fg2; c.globalAlpha = 0.96; c.fillRect(x - r, y - h * fillGlow, r * 2, h * fillGlow); c.fillStyle = "#fff"; c.globalAlpha = 0.9; c.fillRect(x - r, y - h * fillGlow, r * 2, 3); c.restore(); }
+    if (main && fillGlow > 0.02) { c.save(); c.globalAlpha = (1 - view) * 0.4 * fillGlow; c.shadowColor = TH.spark; c.shadowBlur = 26 * fillGlow; c.strokeStyle = TH.spark; c.lineWidth = 3; rr(x - r, y - h, r * 2, h, Math.min(r * 0.62, 22 * cam.z)); c.stroke(); c.restore(); }
     c.restore();
     /* terminals on top */
-    c.save(); c.globalAlpha = 1 - view * 0.6; c.fillStyle = TH.wireHi; c.fillRect(x - r * 0.45, y - h - 10 * cam.z, 7 * cam.z, 10 * cam.z); c.fillRect(x + r * 0.3, y - h - 10 * cam.z, 7 * cam.z, 10 * cam.z); c.restore();
-    if (x > STG.x0 + r + 4 && x < STG.x1 - r - 4 && y - h > STG.y0 + 4 && y - h < STG.y1 - 24) { regRect(x - r - 2, y - h - 14 * cam.z, x + r + 2, y + 2); regLabel(name, x, y - h - 26 * cam.z - 8, TH.ink, name === "bucket" ? 10 : 4, true, x, COMPACT && name === "big bucket" ? y - h * 0.4 : y - h); }
+    c.save(); c.globalAlpha = 1 - view * 0.6; c.fillStyle = TH.wireHi; rr(x - r * 0.45, y - h - 10 * cam.z, 8 * cam.z, 13 * cam.z, 3.5 * cam.z); c.fill(); rr(x + r * 0.3, y - h - 10 * cam.z, 8 * cam.z, 13 * cam.z, 3.5 * cam.z); c.fill(); c.restore();
+    if (x > STG.x0 + r + 4 && x < STG.x1 - r - 4 && y - h > STG.y0 + 4 && y - h < STG.y1 - 24) { regRect(x - r - 2, y - h - 14 * cam.z, x + r + 2, y + 2); regLabel(name, x, y - h - 26 * cam.z - 8, TH.ink, name === "capacitor" ? 10 : 4, true, x, COMPACT && name === "big capacitor" ? y - h * 0.4 : y - h); }
   }
   if (view > 0.02 && (main || cur < 2 || cur > 3)) drawCanTop(cx, R, HH, main, fillGlow, view);
 }
+function drawStack(x, y, r, al, gs) {
+  var gp = r * 0.9 * gs, pw = Math.min(r * 1.6, HB ? HB.w * 0.42 : 150), ph = Math.max(12, r * 0.18), ty0 = y - gp / 2 - ph, by0 = y + gp / 2;
+  c.save(); c.globalAlpha = al; c.fillStyle = TH.cardBg; rr(x - pw - 14, ty0 - 16, pw * 2 + 28, gp + ph * 2 + 32, 22); c.fill();
+  c.fillStyle = TH.slab; rr(x - pw, y - gp / 2, pw * 2, gp, 6); c.fill();
+  var pg = c.createLinearGradient(0, ty0, 0, ty0 + ph); pg.addColorStop(0, TH.plateHi); pg.addColorStop(1, TH.plateLo); c.fillStyle = pg; rr(x - pw, ty0, pw * 2, ph, ph / 2); c.fill(); rr(x - pw, by0, pw * 2, ph, ph / 2); c.fill();
+  var nn = 9, qq; for (qq = 0; qq < nn; qq++) { var qx = x - pw + (qq + 0.5) * (pw * 2 / nn); sparkDot((qx - STG.cx) / cam.z + cam.x, (STG.cy - (ty0 + ph * 0.5)) / cam.z + cam.y, 3.2, TH.spark, 0.9 * al); sparkDot((qx - STG.cx) / cam.z + cam.x, (STG.cy - (by0 + ph * 0.5)) / cam.z + cam.y, 3.2, TH.spark, 0.5 * al); }
+  c.restore(); return { ty0: ty0, ph: ph, by0: by0, pw: pw };
+}
+function drawRoll(x, y, r, k, al) {
+  var turns = 3.2, th0 = 0, thMax = turns * 6.283 * (1 - 0.9 * k), pitch = (r * 0.8) / (turns * 6.283), i, n = 120, lw = Math.max(8, r * 0.075), pts = [];
+  for (i = 0; i <= n; i++) { var th = th0 + (thMax) * i / n, rad = r * 0.88 - pitch * (turns * 6.283 - thMax) * 0 - pitch * (th0 + thMax * (1 - i / n)) * 0 ; rad = r * 0.12 + pitch * th; pts.push([x + Math.cos(th) * rad, y + Math.sin(th) * rad]); }
+  var end = pts[pts.length - 1], tl = k * Math.max(0, Math.min(r * 1.6, HB ? HB.w * 0.42 : 150) - r * 0.9), ang = thMax + 1.5708; var tailEnd = [end[0] + Math.cos(ang) * tl * 0.0 + tl, end[1] + Math.sin(ang) * 0 - tl * 0.0];
+  c.save(); c.globalAlpha = al; c.lineCap = "round"; c.lineJoin = "round";
+  function path() { c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (var j = 1; j < pts.length; j++) c.lineTo(pts[j][0], pts[j][1]); if (k > 0.02) c.lineTo(end[0] + tl, end[1] + tl * 0.0); }
+  c.strokeStyle = TH.slab; c.lineWidth = lw * 1.9; path(); c.stroke();
+  c.strokeStyle = TH.plateLo; c.lineWidth = lw; path(); c.stroke();
+  c.strokeStyle = TH.plateHi; c.lineWidth = lw * 0.35; c.globalAlpha = al * 0.8; path(); c.stroke();
+  ST.tabPt = [end[0] + (k > 0.02 ? tl : 0), end[1]];
+  c.globalAlpha = al; c.fillStyle = TH.copper; c.beginPath(); c.arc(ST.tabPt[0], ST.tabPt[1], Math.max(9, r * 0.07), 0, 6.283); c.fill(); c.strokeStyle = "#fff"; c.lineWidth = 2; c.stroke();
+  c.restore(); if (!reduce && !ST.draggingTab && al > 0.5) handleRing(ST.tabPt[0], ST.tabPt[1], false); regRing(ST.tabPt[0], ST.tabPt[1], MODE === "phone" ? 6 : 8 * cam.z + 10);
+}
+var HB = null;
+function heroBox() {
+  var sh = $("sheet").getBoundingClientRect(), desk = innerWidth >= 900 && innerHeight >= 560, land = innerHeight <= 460 && innerWidth > innerHeight, l = 12, rgt = innerWidth - 12, t = 64, b = innerHeight - 16;
+  if (land) rgt = sh.left - 12; else b = Math.min(sh.top, sh.bottom - (NEEDS[cur] || 0)) - 10;
+  if (land) t = 16;
+  var w = rgt - l, h = b - t, R = Math.max(30, Math.min(w * 0.34, h * 0.4, 230));
+  return { cx: (l + rgt) / 2, cy: (t + b) / 2, R: R, w: w, h: h };
+}
+function heroC() { return (cur === 2 || cur === 3) && HB ? HB : null; }
 function drawCanTop(cx, R, HH, main, fillGlow, view) {
   /* top view: the roll, unrolling with ST.exploded */
   var x = X(cx), y = Y(HH * 0.55), r = R * cam.z, k = smooth(ST.exploded);
+  if (main && (cur === 2 || cur === 3)) { HB = heroBox(); var rcv = cv.getBoundingClientRect(); x = HB.cx - rcv.left; y = HB.cy - rcv.top; r = HB.R; }
   c.save(); c.globalAlpha = view;
   /* shell */
-  c.strokeStyle = TH.canLo; c.lineWidth = 5 * cam.z; c.beginPath(); c.arc(x, y, r, 0, 6.283); c.stroke();
-  c.strokeStyle = TH.canHi; c.lineWidth = 2.4; c.beginPath(); c.arc(x, y, r - 2, 0, 6.283); c.stroke();
+  if (cur !== 3 || !main) { c.save(); if (cur === 2 && main) c.globalAlpha = view * (1 - clamp((k - 0.3) / 0.4, 0, 1)); c.strokeStyle = TH.canLo; c.lineWidth = Math.max(5 * cam.z, r * 0.05); c.beginPath(); c.arc(x, y, r, 0, 6.283); c.stroke(); c.restore(); }
+  if (cur !== 3 || !main) { c.save(); if (cur === 2 && main) c.globalAlpha = view * (1 - clamp((k - 0.3) / 0.4, 0, 1)); c.strokeStyle = TH.canHi; c.lineWidth = 2.4; c.beginPath(); c.arc(x, y, r - 2, 0, 6.283); c.stroke(); c.restore(); }
   var layers = 4, i, spread = k * r * 0.85;
-  for (i = 0; i < layers; i++) {
+  if (main && cur === 2) drawRoll(x, y, r, k, view * (1 - clamp((k - 0.5) / 0.3, 0, 1)));
+  for (i = 0; i < ((cur === 3 || cur === 2) && main ? 0 : layers); i++) {
     var lr = r * (0.82 - i * 0.19);
-    c.strokeStyle = i % 2 ? TH.paper : TH.foilFill; c.lineWidth = (i % 2 ? 3 : 5.5) * cam.z * (1 - k * 0.35);
+    c.lineCap = "round"; c.globalAlpha = (cur === 2 && main ? 1 - k : 1) * view; c.strokeStyle = i % 2 ? TH.slab : TH.plateLo; c.lineWidth = (i % 2 ? 7 : 9) * cam.z * (1 - k * 0.35);
     c.beginPath();
     if (k < 0.02) { c.arc(x, y, Math.max(3, lr), 0, 6.283); }
     else { var yy = y + (i % 2 ? -1 : 1) * spread * (0.35 + i * 0.2), w2 = r * (0.9 + k * 1.1); c.moveTo(x - w2, yy); c.bezierCurveTo(x - w2 * 0.4, yy - lr * 0.35 * (1 - k), x + w2 * 0.4, yy + lr * 0.35 * (1 - k), x + w2, yy); }
     c.stroke();
     if (!(i % 2) && main) drawCrowdOnPath(x, y, lr, k, i, fillGlow);
   }
-  if (main && view > 0.5 && (cur === 2 || cur === 3)) {
+  if (main && view > 0.5 && cur === 2) {
     var hw2 = r * (1 + k * 1.1) + 6, hh2 = Math.max(r + 6, k * r * 0.85 * 0.95 + r * 0.4 * (1 - k) + 8);
     regRect(x - hw2, y - hh2, x + hw2, y + hh2);
-    if (cur === 2) regLabel("metal roll", x, y + hh2 + 16, TH.ink, 8, false, x, y + hh2); else { regLabel("metal sheet", x, y - hh2 - 16, TH.ink, 8, false, x, k > 0.3 ? y + k * r * 0.85 * 0.35 : y); regLabel("paper layer", x, y + hh2 + 16, TH.ink, 8, false, x, y + hh2); }
+    if (cur === 2) regLabel(k > 0.6 ? "plates" : "rolled plates", x, y + hh2 + 16, TH.ink, 8, false, x, y + hh2); 
   }
+
+  if (main && cur === 3 && view > 0.5) {
+    var gg0 = drawStack(x, y, r, view, 1); ST.gapTop = [x, gg0.ty0 + gg0.ph / 2]; ST.gapBot = gg0.by0; ST.gapBar = gg0.ty0 + gg0.ph + 2;
+    regRect(x - gg0.pw - 14, gg0.ty0 - 16, x + gg0.pw + 14, gg0.by0 + gg0.ph + 16);
+    regLabel("plate", x, gg0.ty0 - 34, TH.ink, 8, false, x, gg0.ty0 + gg0.ph / 2); regLabel("insulator", x, gg0.by0 + gg0.ph + 34, TH.ink, 8, false, x, y);
+  }
+  if (main && cur === 2 && k > 0.6) { drawStack(x, y, r, Math.min(1, (k - 0.6) / 0.3), 1); }
   /* the loose tab */
-  if (main) { var ta = -0.6 + k * 2.4, tx = x + Math.cos(ta) * (r * (0.9 + k * 0.5)), ty = y + Math.sin(ta) * (r * 0.9) + k * r * 0.6; c.fillStyle = TH.copper; c.beginPath(); c.arc(tx, ty, 6 * cam.z + 2, 0, 6.283); c.fill(); c.strokeStyle = "#fff"; c.lineWidth = 1.6; c.stroke(); ST.tabPt = [tx, ty]; if (cur === 2 && view > 0.5) { regRing(tx, ty, MODE === "phone" ? 6 : 6 * cam.z + 10); regLabel("loose tab", tx, ty - 24, TH.ink, 8, false, tx, ty); } }
+  if (main && cur !== 3 && cur !== 2) { var ta = -0.6 + k * 2.4, tx = x + Math.cos(ta) * (r * (0.9 + k * 0.5)), ty = y + Math.sin(ta) * (r * 0.9) + k * r * 0.6; c.fillStyle = TH.copper; c.beginPath(); c.arc(tx, ty, 6 * cam.z + 2, 0, 6.283); c.fill(); c.strokeStyle = "#fff"; c.lineWidth = 1.6; c.stroke(); ST.tabPt = [tx, ty]; if (cur === 2 && view > 0.5) { regRing(tx, ty, MODE === "phone" ? 6 : 6 * cam.z + 10); regLabel("plate end", tx, ty - 24, TH.ink, 8, false, tx, ty); } }
   c.restore();
 }
 function drawCrowdOnPath(x, y, lr, k, layer, fillGlow) {
@@ -608,16 +712,17 @@ function drawLamp() {
   var onScr = x > STG.x0 + 4 && x < STG.x1 - 4;
   softShadow(LAMP_X, 70, 1, LB);
   c.strokeStyle = TH.wireLo; c.lineWidth = 5 * cam.z; c.beginPath(); c.moveTo(x - 10 * cam.z, yb); c.lineTo(x - 6 * cam.z, y + r * 0.7); c.moveTo(x + 10 * cam.z, yb); c.lineTo(x + 6 * cam.z, y + r * 0.7); c.stroke();
-  c.fillStyle = TH.lampGlass; c.beginPath(); c.arc(x, y, r, 0, 6.283); c.fill(); c.strokeStyle = "rgba(" + TH.shadow + ",.5)"; c.lineWidth = 1.6; c.stroke();
+  c.fillStyle = TH.lampGlass; c.beginPath(); c.arc(x, y, r, 0, 6.283); c.fill(); if (fl > 0.02) { c.fillStyle = "rgba(255,248,222," + Math.min(1, fl * 3) + ")"; c.fill(); } c.strokeStyle = "rgba(" + TH.shadow + ",.5)"; c.lineWidth = 1.6; c.stroke();
   /* filament */
   c.strokeStyle = fl > 0.03 ? "#fff" : TH.copper; c.lineWidth = 2.4; c.beginPath(); c.moveTo(x - r * 0.4, y + r * 0.3); for (var i = 0; i < 6; i++) c.lineTo(x - r * 0.4 + (i + 0.5) * (r * 0.8 / 6), y + r * 0.3 + (i % 2 ? -1 : 1) * r * 0.16); c.lineTo(x + r * 0.4, y + r * 0.3); c.stroke();
   if (fl > 0.02) { c.save(); var g = c.createRadialGradient(x, y, 0, x, y, r * 4.4); g.addColorStop(0, "rgba(" + TH.lampWarm + "," + 0.95 * fl + ")"); g.addColorStop(0.35, "rgba(" + TH.lampWarm + "," + 0.5 * fl + ")"); g.addColorStop(1, "rgba(" + TH.lampWarm + ",0)"); c.fillStyle = g; c.beginPath(); c.arc(x, y, r * 4.4, 0, 6.283); c.fill(); c.fillStyle = "rgba(255,255,255," + 0.9 * fl + ")"; c.beginPath(); c.arc(x, y, r * (0.5 + 0.3 * fl), 0, 6.283); c.fill(); c.restore(); }
   if (onScr) { regRing(x, y, r + 10); regLabel(COMPACT ? "lamp" : "flash lamp", x, yb + 26 * cam.z + 10, TH.muted, 7, false, x, y); }
+  if (fl > 0.02) { c.save(); var gR = (MODE === "land" ? 0.8 * (STG.x1 - STG.x0) : Math.max(W, H)) * (0.4 + 0.4 * fl), gg = c.createRadialGradient(x, y, r * 0.5, x, y, gR); gg.addColorStop(0, "rgba(255,246,200," + (1 * fl) + ")"); gg.addColorStop(0.35, "rgba(255,220,120," + (0.7 * fl) + ")"); gg.addColorStop(1, "rgba(255,200,80,0)"); c.globalCompositeOperation = "lighter"; c.fillStyle = gg; c.fillRect(0, 0, W, H); c.globalCompositeOperation = "source-over"; if (themeName !== "dark") { c.fillStyle = "rgba(8,22,34," + (0.5 * fl) + ")"; c.fillRect(0, 0, W, H); c.globalCompositeOperation = "lighter"; c.fillStyle = gg; c.fillRect(0, 0, W, H); c.globalCompositeOperation = "source-over"; } else if (MODE !== "land") { c.fillStyle = "rgba(255,255,240," + (0.4 * fl) + ")"; c.fillRect(0, 0, W, H); } c.lineCap = "round"; c.strokeStyle = "rgba(255,206,80," + (0.9 * fl) + ")"; c.lineWidth = Math.max(2.5, 3.2 * cam.z); for (var rk = 0; rk < 14; rk++) { var ra = rk * 0.4488 + 0.2, r0 = r * 1.3, r1 = r * (1.3 + 1.1 * fl + 0.25), cs0 = Math.cos(ra); if (cs0 > 0.05) r1 = Math.min(r1, (STG.x1 - 18 - x) / cs0); if (r1 < r0 + 6) continue; c.beginPath(); c.moveTo(x + Math.cos(ra) * r0, y + Math.sin(ra) * r0); c.lineTo(x + Math.cos(ra) * r1, y + Math.sin(ra) * r1); c.stroke(); } c.fillStyle = "rgba(255,246,214,.96)"; c.beginPath(); c.arc(x, y, r, 0, 6.283); c.fill(); c.strokeStyle = "rgba(120,80,20,.7)"; c.lineWidth = 2; c.stroke(); c.strokeStyle = TH.copper; c.lineWidth = 2.6; c.beginPath(); c.moveTo(x - r * 0.4, y + r * 0.3); for (var i2 = 0; i2 < 6; i2++) c.lineTo(x - r * 0.4 + (i2 + 0.5) * (r * 0.8 / 6), y + r * 0.3 + (i2 % 2 ? -1 : 1) * r * 0.16); c.lineTo(x + r * 0.4, y + r * 0.3); c.stroke(); c.restore(); }
 }
 function drawPads() {
   if (cur === 6) regRect(X(-620), Y(34), X(660), Y(-8));
-  var holdOk = ST.holding && cur === 1;
-  padAt(FILL_PAD, "fill pad", TH.spark, holdOk ? 1 : 0, cur === 1);
+  var holdOk = ST.holding && (cur === 1 || cur === 4);
+  padAt(FILL_PAD, "charge pad", TH.spark, holdOk ? 1 : 0, cur === 1 || cur === 4);
 }
 function padAt(p, name, col, active, cue) {
   var x = X(p[0]), y = Y(p[1]), r = 16 * cam.z + 6;
@@ -626,11 +731,11 @@ function padAt(p, name, col, active, cue) {
   c.fillStyle = active ? col : TH.wireHi; c.beginPath(); c.arc(x, y, r * 0.62, 0, 6.283); c.fill();
   if (x < STG.x0 - 40 || x > STG.x1 + 40) return;
   if (cue && !reduce) handleRing(x, y, false);
-  if (name === "fill pad" && cur === 1) { var pr = r + 11 * Math.min(1.4, cam.z + 0.2) + 4; c.save(); c.lineCap = "round"; c.lineWidth = 6; c.strokeStyle = TH.wireLo; c.globalAlpha = 0.45; c.beginPath(); c.arc(x, y, pr, 0, 6.283); c.stroke(); if (ST.fill > 0.005) { c.globalAlpha = 1; c.strokeStyle = TH.ok; c.beginPath(); c.arc(x, y, pr, -1.5708, -1.5708 + 6.283 * Math.min(1, ST.fill)); c.stroke(); } c.restore(); regRing(x, y, pr + 4); }
+  if (name === "charge pad" && cur === 1) { var pr = r + 11 * Math.min(1.4, cam.z + 0.2) + 4; c.save(); c.lineCap = "round"; c.lineWidth = 6; c.strokeStyle = TH.wireLo; c.globalAlpha = 0.45; c.beginPath(); c.arc(x, y, pr, 0, 6.283); c.stroke(); if (ST.fill > 0.005) { c.globalAlpha = 1; c.strokeStyle = TH.ok; c.beginPath(); c.arc(x, y, pr, -1.5708, -1.5708 + 6.283 * Math.min(1, ST.fill)); c.stroke(); } c.restore(); regRing(x, y, pr + 4); }
   regRing(x, y, r + 8); regLabel(COMPACT ? "pad" : name, x, y + r + 16, TH.muted, 6, false, x, y);
 }
 /* big round flash button near the lamp */
-function buttonPt() { return [LAMP_X - 140, LB]; }
+function buttonPt() { return [LAMP_X - (PORT ? 150 : 140), LB]; }
 function drawButton() {
   var b = buttonPt(), x = X(b[0]), y = Y(b[1]), r = 15 * cam.z + 8, down = nowT - btnDown < 160;
   var dimB = cur === 1; if (dimB) { c.save(); c.globalAlpha = 0.3; }
@@ -649,8 +754,8 @@ function step(dt) {
   var vWant = (cur >= 0 && s && s.view) ? 1 : 0;
   ST.viewMix += clamp(vWant - ST.viewMix, -dt * 2.2, dt * 2.2);
   /* fill: hold the fill pad on stop 1; the bigger stop self-fills */
-  if (ST.holding && (cur === 1 || ST.explore)) ST.fill = clamp(ST.fill + dt * 0.42, 0, 1);
-  if (cur === 1 && ST.fill >= 0.95 && !ST.fillDone) { ST.fillDone = true; ST.holding = false; showResult("Full! The bucket is holding all the sparks you gave it."); unlockNext(); pulse.wx = CAP_X; pulse.wy = CAP_H; pulse.t = nowT; }
+  if (ST.holding && (cur === 1 || cur === 4 || ST.explore)) ST.fill = clamp(ST.fill + dt * 0.42, 0, 1);
+  if (cur === 1 && ST.fill >= 0.95 && !ST.fillDone) { ST.fillDone = true; ST.holding = false; showResult("Full! This blue part is a capacitor. It saves up electricity, called charge."); unlockNext(); pulse.wx = CAP_X; pulse.wy = CAP_H; pulse.t = nowT; }
   if (cur === 5 && ST.fill < 1 && ST.guess !== null) ST.fill = clamp(ST.fill + dt * 0.3, 0, 1);
   /* flash decay */
   var dtF = (nowT - ST.flashT) / 1000;
@@ -658,21 +763,22 @@ function step(dt) {
   /* slow leak, tiny, so the world feels physical */
   if (ST.flashT < 0 && !ST.holding && ST.fill > 0 && cur !== 5) ST.fill = Math.max(0, ST.fill - dt * 0.004);
   /* wire clip tween */
-  ST.wireK += clamp((wireKT - ST.wireK), -dt * 1.6, dt * 1.6);
+  ST.wireK += clamp((wireKT - ST.wireK), -dt * 4.5, dt * 4.5);
   annT = clamp(annT + dt * (ST.arrived ? 1.6 : -3), 0, 1);
 }
 function fireFlash() {
   btnDown = nowT;
-  if (cur === 0) { ST.flashT = nowT; ST.fillAtFlash = 0; showResult("Nothing happens. The bucket has nothing in it yet."); unlockNext(); pulse.wx = LAMP_X; pulse.wy = LB + LAMP_Y; pulse.t = nowT; return; }
-  if (ST.fill <= 0.02) { showResult("The bucket is empty. Fill it first, then press."); return; }
+  if (cur === 0) { ST.flashT = nowT; ST.fillAtFlash = 0; showResult("Nothing happens. The lamp has no stored electricity yet."); unlockNext(); pulse.wx = LAMP_X; pulse.wy = LB + LAMP_Y; pulse.t = nowT; return; }
+  if (ST.fill <= 0.02) { showResult("No flash yet. Fill the capacitor first, then press."); return; }
   ST.flashT = nowT; ST.fillAtFlash = ST.fill; pulse.wx = LAMP_X; pulse.wy = LB + LAMP_Y; pulse.t = nowT;
-  if (cur === 4) { showResult(ST.fillAtFlash > 0.6 ? "One bright flash! All the sparks left the bucket at once." : "A small flash."); unlockNext(); }
-  if (cur === 5) { var big = ST.wireK > 0.5; showResult(big ? "The big bucket keeps the lamp glowing longer. It held more sparks." : "The little bucket gives a short flash."); if (big || ST.triedBoth) unlockNext(); if (!big) ST.triedLittle = true; if (ST.triedLittle && big) ST.triedBoth = true; }
+  if (cur === 4) { showResult(ST.fillAtFlash > 0.6 ? "One bright flash! The capacitor let all its stored charge go at once." : "A small flash. Fill it more, then press."); unlockNext(); }
+  if (cur === 5) { var big = ST.guess ? ST.guess === "big" : ST.wireK > 0.5; showResult(big ? "The lamp glows longer! Bigger plates store more charge." : "The small capacitor gives a short flash."); if (big || ST.triedBoth) unlockNext(); if (!big) ST.triedLittle = true; if (ST.triedLittle && big) ST.triedBoth = true; }
   if (ST.explore) showResult("");
 }
 
 /* ---------- scene composer ---------- */
 var WF = 1;
+var PA = [1, 1, 1];
 function drawScene() {
   drawWallBench();
   var CLIPD = MODE === "land" && cur >= 0 && !ST.explore; if (CLIPD) { c.save(); c.beginPath(); c.rect(0, 0, STG.x1, H); c.clip(); }
@@ -683,31 +789,34 @@ function drawScene() {
   var ghost = (cur === 6) ? 0.5 + 0.5 * Math.sin(nowT / 900) : 0;
   var WT = (cur === 2 || cur === 3) ? 0 : 1; WF += (WT - WF) * 0.2; if (Math.abs(WT - WF) < 0.02) WF = WT; c.save(); c.globalAlpha = WF;
   if (WF > 0.02) {
-  drawWire(wp.fillOut, Math.max(fillFlow, ghost * (0.5 + 0.5 * Math.sin(nowT / 900))));
+  var PB = (cur === 6) ? ST.broken : -1; for (var pi = 0; pi < 3; pi++) PA[pi] += ((PB === pi ? 0 : 1) - PA[pi]) * 0.25;
+  var aB = PA[0], aC = PA[1], aL = PA[2], TL = themeName === "dark" ? ["#9c8a52", "#f0dc9a", "#fff6d2"] : ["#a38a3c", "#f3dc8a", "#fffbe2"], ga = c.globalAlpha;
+  c.globalAlpha = ga * Math.min(aB, aC); drawWire(wp.fillOut, Math.max(fillFlow, ghost * (0.5 + 0.5 * Math.sin(nowT / 900))));
   drawWire(wp.fillRet, Math.max(fillFlow * 0.8, ghost * 0.4));
-  drawWire(wp.flashOut, Math.max(flashFlow, ghost * (0.5 + 0.5 * Math.sin(nowT / 900 + 2))));
-  drawWire(wp.flashRet, Math.max(flashFlow * 0.8, ghost * 0.4));
+  c.globalAlpha = ga * Math.min(aC, aL); drawWire(wp.flashOut, Math.max(flashFlow, ghost * (0.5 + 0.5 * Math.sin(nowT / 900 + 2))), "#fffbe0", TL);
+  drawWire(wp.flashRet, Math.max(flashFlow * 0.8, ghost * 0.4), "#fffbe0", TL);
+  c.globalAlpha = ga;
   }
   c.restore();
-  drawSparksOn(wp.fillOut, Math.max(fillFlow, ghost), 0.95);
-  drawSparksOn(wp.flashOut, Math.max(flashFlow, ghost), 0.95);
-  if (MODE === "desk" || WF > 0.02) { c.save(); if (MODE !== "desk") c.globalAlpha = WF; drawBattery(); c.restore(); }
+  drawSparksOn(wp.fillOut, Math.max(fillFlow, ghost), 0.95 * Math.min(PA[0], PA[1]));
+  drawSparksOn(wp.flashOut, Math.max(flashFlow, ghost), 0.95 * Math.min(PA[1], PA[2]));
+  if (WF > 0.02) { c.save(); c.globalAlpha = WF * PA[0]; drawBattery(); c.restore(); }
   var a = activeCan();
-  drawCanAt(CAP_X, CAP_R, CAP_H, ST.wireK < 0.5, ST.fill, cur === 0 ? "bucket" : "little bucket");
-  drawCanAt(BIG_X, BIG_R, BIG_H, ST.wireK >= 0.5, ST.fill, "big bucket");
+  c.save(); c.globalAlpha = PA[1]; drawCanAt(CAP_X, CAP_R, CAP_H, ST.wireK < 0.5, ST.fill, cur === 0 ? "capacitor" : "small capacitor");
+  if (!((cur === 2 || cur === 3) && ST.wireK < 0.5)) drawCanAt(BIG_X, BIG_R, BIG_H, ST.wireK >= 0.5, ST.fill, "big capacitor"); c.restore();
   /* clip marker on the wired can */
-  if (cur === 5 || ST.explore) { var cx = a.x; c.save(); c.fillStyle = TH.ok; var cpx = X(cx + a.r + 14), cpy = Y(a.h); if (ST.draggingClip && ST.dragClip) { cpx = ST.dragClip[0]; cpy = ST.dragClip[1]; } c.beginPath(); c.arc(cpx, cpy, 6 * cam.z + 3, 0, 6.283); c.fill(); c.strokeStyle = "#fff"; c.lineWidth = 1.6; c.stroke(); regRing(cpx, cpy, 6 * cam.z + 12); regLabel("clip", cpx, cpy - 50, TH.muted, 9, false, cpx, cpy); if (!reduce && ST.guess === null && !ST.draggingClip) handleRing(cpx, cpy, false); c.restore(); }
-  drawLamp();
+  if (cur === 5 && (ST.guess === null || ST.draggingClip)) { var cx = a.x; c.save(); c.fillStyle = TH.ok; var cpx = X(cx + a.r + 30), cpy = Y(a.h * 0.5); if (ST.draggingClip && ST.dragClip) { cpx = ST.dragClip[0]; cpy = ST.dragClip[1]; } c.beginPath(); c.arc(cpx, cpy, 6 * cam.z + 3, 0, 6.283); c.fill(); c.strokeStyle = "#fff"; c.lineWidth = 1.6; c.stroke(); regRing(cpx, cpy, 6 * cam.z + 12); regLabel("clip", cpx, cpy - 50, TH.muted, 9, false, cpx, cpy); if (!reduce && ST.guess === null && !ST.draggingClip) handleRing(cpx, cpy, false); c.restore(); }
+  c.save(); c.globalAlpha = PA[2]; drawLamp(); c.restore();
   drawButton();
-  drawPads();
+  if (WF > 0.02) { c.save(); c.globalAlpha = WF; drawPads(); c.restore(); }
   /* dragged spark on the gap stop */
-  if (cur === 3 && ST.viewMix > 0.5) { var sp = ST.dragSpark || [X(CAP_X) , Y(CAP_H * 0.55)]; var sx = Array.isArray(sp) ? sp : [sp.x, sp.y]; sparkDot((sx[0] - STG.cx) / cam.z + cam.x, (STG.cy - sx[1]) / cam.z + cam.y, 4, TH.spark, 1); if (!reduce && !ST.draggingSpark) handleRing(sx[0], sx[1], false); }
+  if (cur === 3 && ST.viewMix > 0.5) { var sp = ST.dragSpark || ST.gapTop || [X(CAP_X) , Y(CAP_H * 0.55)]; if (!ST.dragSpark && ST.bounceFrom && ST.gapTop) { var bu = Math.min(1, (nowT - ST.bounceT) / 320), be = 1 - Math.pow(1 - bu, 3); sp = [ST.bounceFrom[0] + (ST.gapTop[0] - ST.bounceFrom[0]) * be, ST.bounceFrom[1] + (ST.gapTop[1] - ST.bounceFrom[1]) * be]; if (bu >= 1) ST.bounceFrom = null; } var sx = Array.isArray(sp) ? sp : [sp.x, sp.y]; sparkDot((sx[0] - STG.cx) / cam.z + cam.x, (STG.cy - sx[1]) / cam.z + cam.y, 4, TH.spark, 1); if (!reduce && !ST.draggingSpark) handleRing(sx[0], sx[1], false); }
   pulseDraw();
-  if (CLIPD) { c.restore(); var FW = cur === 0 ? 3 : 6; for (var fi = 0; fi < FW; fi++) { c.save(); c.beginPath(); c.rect(STG.x1 - FW * 6 + fi * 6, 0, 6.5, H); c.clip(); c.globalAlpha = (fi + 1) / FW; drawWallBench(); c.restore(); } }
+  if (CLIPD) { c.restore(); var FW = 2; for (var fi = 0; fi < FW; fi++) { c.save(); c.beginPath(); c.rect(STG.x1 - FW * 6 + fi * 6, 0, 6.5, H); c.clip(); c.globalAlpha = (fi + 1) / FW; drawWallBench(); c.restore(); } }
   flushLabels();
   /* state captions */
   if (cur >= 0 && ST.arrived) {
-    if (false) regLabel("saved sparks: " + Math.round(ST.fill * 100) + "%", X(CAP_X), Y(CAP_H) - 30 * cam.z - 16, TH.ink, 10, false, X(CAP_X), Y(CAP_H * 0.5));
+    if (false) regLabel("stored charge: " + Math.round(ST.fill * 100) + "%", X(CAP_X), Y(CAP_H) - 30 * cam.z - 16, TH.ink, 10, false, X(CAP_X), Y(CAP_H * 0.5));
     if (cur === 4 && dtF > 0 && dtF < 2) regLabel("all at once!", X(COMPACT ? LAMP_X : 320), Y(COMPACT ? LB + LAMP_Y + LAMP_R + 40 : 150), TH.ink, 9, false, X(LAMP_X), Y(LB + LAMP_Y));
     if (cur === 0 && ST.flashT > 0 && dtF < 2) regLabel("still dark", X(LAMP_X), Y(LB + LAMP_Y + LAMP_R + 34), TH.muted, 9, false, X(LAMP_X), Y(LB + LAMP_Y));
   }
@@ -716,31 +825,31 @@ function drawScene() {
 /* ---------- pointer instruments ---------- */
 function ptNear(wx, wy, e, rad) { var r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; return Math.hypot(mx - X(wx), my - Y(wy)) < (rad || 30); }
 function nearScreen(px, py, e, rad) { var r = cv.getBoundingClientRect(); return Math.hypot(e.clientX - r.left - px, e.clientY - r.top - py) < (rad || 30); }
-function pickCan(which) { if (which === "little") { ST.guess = "little"; wireKT = 0; showResult("Little bucket chosen. Fill it, then press the button."); } else { ST.guess = "big"; wireKT = 1; showResult("Big bucket chosen. Fill it, then press the button."); } }
+function pickCan(which) { ST.fill = 1; ST.flashT = -9e9; ST.fillAtFlash = 0; ST.holding = false; if (which === "little") { ST.guess = "little"; wireKT = 0; showResult("Small capacitor charged. Press the red button."); } else { ST.guess = "big"; wireKT = 1; showResult("Big capacitor charged. Press the red button."); } }
 cv.addEventListener("pointerdown", function (e) {
   if (cur < 0) return;
   cv.setPointerCapture(e.pointerId);
-  if (nearScreen(X(FILL_PAD[0]), Y(FILL_PAD[1]), e, 44) && (cur === 1 || ST.explore)) { ST.holding = true; return; }
+  if (nearScreen(X(FILL_PAD[0]), Y(FILL_PAD[1]), e, 44) && (cur === 1 || cur === 4 || ST.explore)) { ST.holding = true; if (cur === 4) showResult(""); return; }
   var b = buttonPt();
   if (nearScreen(X(b[0]), Y(b[1]), e, 48) && (cur === 0 || cur === 4 || cur === 5 || ST.explore)) { fireFlash(); return; }
-  if (cur === 2 && ((ST.tabPt && nearScreen(ST.tabPt[0], ST.tabPt[1], e, 64)) || nearScreen(X(activeCan().x), Y(activeCan().h * 0.55), e, activeCan().r * cam.z + 40))) { ST.draggingTab = true; return; }
+  if (cur === 2 && ((ST.tabPt && nearScreen(ST.tabPt[0], ST.tabPt[1], e, 64)) || nearScreen(heroC() ? heroC().cx - cv.getBoundingClientRect().left : X(activeCan().x), heroC() ? heroC().cy - cv.getBoundingClientRect().top : Y(activeCan().h * 0.55), e, heroC() ? heroC().R + 20 : activeCan().r * cam.z + 40))) { ST.draggingTab = true; return; }
   if (cur === 3 && ST.viewMix > 0.5) { ST.draggingSpark = true; ST.dragSpark = [e.clientX - cv.getBoundingClientRect().left, e.clientY - cv.getBoundingClientRect().top]; return; }
-  if (cur === 5) { var ac = activeCan(), clx = X(ac.x + ac.r + 14), cly = Y(ac.h), rr0 = cv.getBoundingClientRect(); if (nearScreen(clx, cly, e, 56)) { ST.draggingClip = true; ST.dragClip = [e.clientX - rr0.left, e.clientY - rr0.top]; return; } }
-  if (cur === 5) { if (ptNear(CAP_X, CAP_H / 2, e, 60)) { ST.guess = "little"; wireKT = 0; showResult("Little bucket chosen. Fill it, then press the button."); } if (ptNear(BIG_X, BIG_H / 2, e, 60)) { ST.guess = "big"; wireKT = 1; showResult("Big bucket chosen. Fill it, then press the button."); } }
+  if (cur === 5) { var ac = activeCan(), clx = X(ac.x + ac.r + 30), cly = Y(ac.h * 0.5), rr0 = cv.getBoundingClientRect(); if (nearScreen(clx, cly, e, 56)) { ST.draggingClip = true; ST.dragClip = [e.clientX - rr0.left, e.clientY - rr0.top]; return; } }
+  if (cur === 5) { if (ptNear(CAP_X, CAP_H / 2, e, 60)) pickCan("little"); if (ptNear(BIG_X, BIG_H / 2, e, 60)) pickCan("big"); }
 });
 cv.addEventListener("pointermove", function (e) {
   var r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
-  if (ST.draggingTab) { var cx = X(activeCan().x), cy = Y(activeCan().h * 0.55); var d = clamp(Math.hypot(mx - cx, my - cy) / (activeCan().r * cam.z), 1, 2.2); ST.exploded = clamp((d - 1) / 1.2, 0, 1); if (ST.exploded > 0.85 && !ST.unrolled) { ST.unrolled = true; showResult("It unrolls into two long metal sheets with a paper layer between them."); unlockNext(); } }
-  if (ST.draggingSpark) { ST.dragSpark = [mx, Math.min(my, STG.y1 - 24)]; }
+  if (ST.draggingTab) { var hc = heroC(), cx = hc ? hc.cx - r.left : X(activeCan().x), cy = hc ? hc.cy - r.top : Y(activeCan().h * 0.55); var d = clamp(Math.hypot(mx - cx, my - cy) / (hc ? hc.R * 0.55 : activeCan().r * cam.z), 1, 2.2); ST.exploded = clamp((d - 1) / 1.2, 0, 1); if (ST.exploded > 0.85 && !ST.unrolled) { ST.unrolled = true; showResult("Inside are two long metal plates. The charge sits on them."); unlockNext(); } }
+  if (ST.draggingSpark) { var bar = ST.gapBar || 1e9; ST.dragSpark = [mx, Math.min(my, bar - 4, STG.y1 - 24)]; if (my >= bar - 6 && !ST.hitBar) { ST.hitBar = true; showResult("It goes back! The gap is an insulator. It blocks the charge."); unlockNext(); } }
   if (ST.draggingClip) { ST.dragClip = [mx, my]; }
 });
 cv.addEventListener("pointerup", function (e) {
   ST.holding = false;
   if (ST.draggingTab && ST.exploded < 0.85) ST.exploded = Math.max(0, ST.exploded - 0.1);
   ST.draggingTab = false;
-  if (ST.draggingSpark) { ST.dragSpark = null; showResult("It goes back! The paper layer will not let it cross, so the sparks stay on their own sheet."); unlockNext(); }
+  if (ST.draggingSpark) { var ds = ST.dragSpark; ST.bounceFrom = ds; ST.bounceT = nowT; ST.dragSpark = null; if (!ST.hitBar) showResult("Push the dot down toward the lower plate."); ST.hitBar = false; }
   ST.draggingSpark = false;
-  if (ST.draggingClip) { var dc = ST.dragClip || [0, 0], d1 = Math.hypot(dc[0] - X(CAP_X), dc[1] - Y(CAP_H / 2)), d2 = Math.hypot(dc[0] - X(BIG_X), dc[1] - Y(BIG_H / 2)); ST.draggingClip = false; ST.dragClip = null; if (Math.min(d1, d2) < 80) pickCan(d2 < d1 ? "big" : "little"); else showResult("Drop the clip on a bucket."); }
+  if (ST.draggingClip) { var dc = ST.dragClip || [0, 0], d1 = Math.hypot(dc[0] - X(CAP_X), dc[1] - Y(CAP_H / 2)), d2 = Math.hypot(dc[0] - X(BIG_X), dc[1] - Y(BIG_H / 2)); ST.draggingClip = false; ST.dragClip = null; if (Math.min(d1, d2) < 80) pickCan(d2 < d1 ? "big" : "little"); else showResult("Drop the clip on a capacitor."); }
 });
 cv.addEventListener("pointercancel", function () { ST.holding = false; ST.draggingTab = false; ST.draggingSpark = false; ST.dragSpark = null; ST.draggingClip = false; ST.dragClip = null; });
 
@@ -752,7 +861,7 @@ function buildRail() {
   var fl = document.createElement("div"); fl.className = "fill"; fl.id = "railfill"; rail.appendChild(fl);
   STOPS.forEach(function (s, i) {
     var b = document.createElement("button"); b.type = "button"; b.className = "mk"; b.setAttribute("aria-label", "Question " + (i + 1) + " of " + STOPS.length + ": " + s.q);
-    b.innerHTML = '<svg viewBox="0 0 44 44" aria-hidden="true"><circle class="disc" cx="22" cy="22" r="16"/><g transform="translate(11,11)"><path class="gl" d="' + s.glyph + '"/></g></svg>';
+    b.innerHTML = '<svg viewBox="0 0 44 44" aria-hidden="true"><circle class="disc" cx="22" cy="22" r="21"/><g transform="translate(6.6,6.6) scale(1.3)"><path class="gl" d="' + s.glyph + '"/></g></svg>';
     b.addEventListener("click", function () { if (i <= maxReached) goStop(i); });
     rail.appendChild(b); dots.push(b);
   });
@@ -761,49 +870,66 @@ var maxReached = 0, nextLit = false;
 function unlockNext() { if (nextLit) return; nextLit = true; var n = $("next"); n.classList.add("lit"); n.setAttribute("aria-disabled", "false"); }
 function lockNext() { nextLit = false; var n = $("next"); n.classList.remove("lit"); n.setAttribute("aria-disabled", "true"); }
 var againOn = false;
-function updAgain() { var a = $("again"); a.hidden = !againOn; a.style.visibility = (againOn && !$("result").hidden) ? "visible" : "hidden"; }
-function showResult(t) { var r = $("result"); if (!t) { r.hidden = true; r.textContent = ""; updAgain(); return; } r.textContent = t; r.hidden = false; updAgain(); }
+function updAgain() { var a = $("again"); a.hidden = false; a.style.visibility = (againOn && !$("result").hidden) ? "visible" : "hidden"; }
+function showResult(t) { var r = $("result"); if (!t) { r.hidden = true; r.textContent = ""; $("hint").textContent = ""; updAgain(); return; } r.textContent = t; r.hidden = false; if (cur >= 0 && STOPS[cur]) $("hint").textContent = STOPS[cur].hint; updAgain(); }
 function showAgain(on) { againOn = on; updAgain(); }
 function fillStop() {
   var s = STOPS[cur];
-  $("q").textContent = s.q; $("body").textContent = s.body; $("ask").textContent = s.ask; $("hint").textContent = s.hint; $("simple").textContent = s.simple;
+  $("q").textContent = s.q; $("body").textContent = s.body; $("ask").textContent = s.ask; $("hint").textContent = ""; $("simple").textContent = s.simple;
   $("alt").textContent = s.alt; showResult(""); lockNext();
-  $("nl").textContent = cur === STOPS.length - 1 ? "Finish" : "Next";
+  $("nl").textContent = cur === STOPS.length - 1 ? "Finish" : "Next"; if (cur === STOPS.length - 1) { unlockNext(); }
   $("back").disabled = cur === 0; $("back").style.visibility = cur === 0 ? "hidden" : "visible";
   showAgain(cur === 2 || cur === 3 || cur === 5 || cur === 6);
   dots.forEach(function (d, i) { d.classList.toggle("here", i === cur); d.classList.toggle("reached", i <= cur); d.tabIndex = i <= maxReached ? 0 : -1; });
   var cn = $("cnt"); if (cn) cn.textContent = (cur + 1) + " of " + STOPS.length;
   var rf = $("railfill"); if (rf) rf.style.width = "calc((100% - 46px) * " + (cur / (STOPS.length - 1)) + ")";
-  if (cur === 6) buildStones(); else removeStones();
+  if (cur === 6) { buildStones(); showResult("All three parts are working."); } else removeStones();
   if (cur === 0) { ST.fill = 0; ST.flashT = -9e9; }
   if (cur === 1) { ST.fill = 0; ST.fillDone = false; ST.holding = false; }
   if (cur === 2) { ST.exploded = 0; ST.unrolled = false; ST.draggingTab = false; }
-  if (cur === 4 && ST.fill < 0.3) ST.fill = 0.85;
+  if (cur === 4) { ST.fill = 0; ST.flashT = -9e9; }
   if (cur === 5) { ST.fill = 0; ST.guess = null; ST.triedLittle = false; ST.triedBoth = false; wireKT = ST.wireK > 0.5 ? 1 : 0; }
+}
+
+var RESMAX = ["Nothing happens. The lamp has no stored electricity yet.", "Full! This blue part is a capacitor. It saves up electricity, called charge.", "Inside are two long metal plates. The charge sits on them.", "It goes back! The gap is an insulator. It blocks the charge.", "One bright flash! The capacitor let all its stored charge go at once.", "The lamp glows longer! Bigger plates store more charge.", "No capacitor: the charge has nowhere to wait. No flash."];
+var NEEDS = [];
+function equalize() {
+  var sh = $("sheet"); if (!sh) return;
+  var was = cur, wasHidden = sh.hidden, savedQ = [$("q").textContent, $("body").textContent, $("hint").textContent], resT = $("result").textContent, resH = $("result").hidden, mx = 0, mx7 = 0, i;
+  sh.hidden = false; sh.style.minHeight = ""; sh.style.visibility = "hidden"; cur = 0;
+  for (i = 0; i < STOPS.length; i++) {
+    $("q").textContent = STOPS[i].q; $("body").textContent = STOPS[i].body; $("hint").textContent = STOPS[i].hint; $("result").textContent = RESMAX[i]; $("result").hidden = false;
+    var made = false; if (i === 6 && !$("sw")) { buildStones(); made = true; }
+    var sb = $("sbody"), cs = getComputedStyle(sh), need = sb.scrollHeight + $("controls").offsetHeight + (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+    if (made) removeStones(); NEEDS[i] = need;
+  }
+  cur = was; $("q").textContent = savedQ[0]; $("body").textContent = savedQ[1]; $("hint").textContent = savedQ[2]; $("result").textContent = resT; $("result").hidden = resH;
+  sh.style.visibility = ""; sh.hidden = wasHidden; sh.style.minHeight = "";
 }
 function goStop(i) {
   cur = i; ST.stop = i; ST.arrived = false; annT = 0; ST.dragSpark = null; ST.flashT = -9e9;
   document.body.classList.add("sheet-on");
   $("sheet").hidden = false; $("title").classList.add("gone"); $("kbd").hidden = false; rail.classList.add("on"); layout();
   fillStop();
-  if (i === 0) layout();
-  flyTo(regionTarget(), reduce ? 0 : 1300, function () { ST.arrived = true; });
+  equalize();
+  layout();
+  flyTo(regionTarget(), reduce ? 0 : 380, function () { ST.arrived = true; });
 }
 function resetStop() {
   if (cur === 1) { ST.fill = 0; ST.fillDone = false; }
   if (cur === 2) { ST.exploded = 0; ST.unrolled = false; }
   if (cur === 3) ST.dragSpark = null;
-  if (cur === 4) { ST.fill = 0.85; ST.flashT = -9e9; }
+  if (cur === 4) { ST.fill = 0; ST.flashT = -9e9; }
   if (cur === 5) { ST.fill = 0; ST.guess = null; ST.triedLittle = false; ST.triedBoth = false; }
   if (cur === 6) { ST.broken = -1; STONES.forEach(function (b) { b.classList.remove("off"); }); }
-  showResult(""); lockNext(); showAgain(cur >= 2);
+  showResult(cur === 6 ? "All three parts are working." : ""); lockNext(); if (cur === 6) unlockNext(); showAgain(cur >= 2);
 }
 /* finale stones: break one part each */
 var STONES = [];
 var STONE_DEFS = [
-  { n: "battery", t: "No battery: nothing fills the bucket. The lamp stays dark." },
-  { n: "bucket", t: "No bucket: the sparks have nowhere to wait. The lamp cannot flash." },
-  { n: "lamp", t: "No lamp: the bucket fills, but the sparks have nowhere to go." }
+  { n: "battery", t: "No battery: nothing charges the capacitor. No flash." },
+  { n: "capacitor", t: "No capacitor: the charge has nowhere to wait. No flash." },
+  { n: "lamp", t: "No lamp: the charge has nowhere to go. No flash." }
 ];
 function buildStones() {
   removeStones();
@@ -811,20 +937,20 @@ function buildStones() {
   STONE_DEFS.forEach(function (d, i) {
     var b = document.createElement("button"); b.type = "button"; b.className = "swb"; b.textContent = d.n;
     b.addEventListener("click", function () {
-      var off = ST.broken === i; ST.broken = off ? -1 : i; b.classList.toggle("off", !off);
-      showResult(off ? "" : d.t); if (!off) unlockNext();
+      var off = ST.broken === i; ST.broken = off ? -1 : i; STONES.forEach(function (o) { o.classList.remove("off"); }); if (!off) b.classList.add("off");
+      showResult(off ? "All three parts are working." : d.t); if (!off) unlockNext();
     });
     sw.appendChild(b); STONES.push(b);
   });
-  $("sheet").insertBefore(sw, $("controls"));
+  $("sbody").insertBefore(sw, $("result"));
 }
 function removeStones() { var sw = $("sw"); if (sw) sw.remove(); STONES = []; ST.broken = -1; }
 
 /* ---------- theme, title, explore, keyboard, swipe ---------- */
 var themeName = "light";
-function applyTheme(n) { themeName = n; setTheme(n); document.body.dataset.theme = n; document.documentElement.dataset.theme = n; var d = n === "dark"; $("theme").setAttribute("aria-checked", d); $("theme").setAttribute("aria-label", d ? "Light theme" : "Dark theme"); try { localStorage.setItem("flash-bucket-theme", n); } catch (e) {} }
+function applyTheme(n) { themeName = n; setTheme(n); document.body.dataset.theme = n; document.documentElement.dataset.theme = n; var d = n === "dark"; $("theme").setAttribute("aria-checked", d); $("thicon").parentNode.innerHTML = d ? '<circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' : '<path id="thicon" d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/>'; $("theme").setAttribute("aria-label", d ? "Light theme" : "Dark theme"); try { localStorage.setItem("capacitor-flash-theme", n); } catch (e) {} }
 $("theme").addEventListener("click", function () { applyTheme(themeName === "dark" ? "light" : "dark"); });
-$("begin").addEventListener("click", function () { if (ST.explore) { $("title").classList.add("gone"); layout(); } else goStop(0); });
+$("begin").addEventListener("click", function () { if (ST.explore) { $("explore-x").click(); } else goStop(0); });
 $("restart").addEventListener("click", function () {
   ST.fill = 0; ST.exploded = 0; ST.flashT = -9e9; ST.guess = null; ST.broken = -1; ST.explore = false; ST.dragSpark = null; ST.holding = false;
   $("explore-x").hidden = true; goStop(0);
@@ -833,24 +959,23 @@ $("next").addEventListener("click", function () { if (!nextLit) return; if (cur 
 $("back").addEventListener("click", function () { if (cur > 0) goStop(cur - 1); });
 $("again").addEventListener("click", resetStop);
 function finish() {
-  cur = -1; ST.stop = -1; ST.explore = true; removeStones();
+  cur = -1; ST.stop = -1; ST.explore = true; removeStones(); ST.fill = 0; ST.flashT = -9e9; ST.holding = false;
   $("sheet").hidden = true; $("kbd").hidden = true;
   $("t-h").textContent = "You did it!"; $("t-s").textContent = TAKEAWAY;
-  $("begin").querySelector(".bl").textContent = "Explore the bench"; $("begin").classList.add("nodot"); $("restart").hidden = false;
+  $("begin").querySelector(".bl").textContent = "All done"; $("begin").classList.add("nodot"); $("restart").hidden = false;
   $("title").classList.remove("gone"); $("title").classList.add("fin"); layout();
   $("explore-x").hidden = false; document.body.classList.remove("sheet-on");
   dots.forEach(function (d) { d.classList.add("reached"); d.classList.remove("here"); d.tabIndex = 0; }); var cn2 = $("cnt"); if (cn2) cn2.textContent = STOPS.length + " of " + STOPS.length; var rf2 = $("railfill"); if (rf2) rf2.style.width = "calc(100% - 46px)";
   var fs = STOPS[STOPS.length - 1], fr = regionOf(fs);
-  if (MODE === "phone") fr = { c: [fr.c[0], fr.c[1] - 40], w: fr.w, h: fr.h + 80 };
-  var fz = Math.min((STG.x1 - STG.x0) / fr.w, (STG.y1 - STG.y0) / fr.h) * 0.97;
-  flyTo({ x: fr.c[0], y: fr.c[1], z: Math.max(fz, 0.2) }, reduce ? 0 : 1600);
+  var fz = Math.min((STG.x1 - STG.x0) / fr.w, (STG.y1 - STG.y0) / fr.h) * (PORT && MODE === "land" ? 0.995 : 0.97);
+  flyTo({ x: fr.c[0], y: fr.c[1], z: Math.max(fz, 0.2) }, reduce ? 0 : 420);
 }
-$("explore-x").addEventListener("click", function () { ST.explore = false; $("explore-x").hidden = true; $("begin").classList.remove("nodot"); $("title").classList.remove("fin"); $("restart").hidden = true; $("t-h").textContent = "The Flash Bucket"; $("t-s").textContent = "A bench, a battery and a lamp. Come and see where a giant flash comes from."; $("begin").querySelector(".bl").textContent = "Take a look"; });
+$("explore-x").addEventListener("click", function () { ST.explore = false; $("explore-x").hidden = true; $("begin").classList.remove("nodot"); $("title").classList.remove("fin"); $("restart").hidden = true; $("t-h").textContent = "The Giant Flash"; $("t-s").textContent = "A bench, a battery and a lamp. Come and see where a giant flash comes from."; $("begin").querySelector(".bl").textContent = "Take a look"; });
 window.addEventListener("keydown", function (e) {
   if (e.key === "ArrowRight" || e.key === " ") { if (cur >= 0 && nextLit) { e.preventDefault(); $("next").click(); } }
   else if (e.key === "ArrowLeft") { if (cur > 0) { e.preventDefault(); $("back").click(); } }
-  else if (e.key === "h" || e.key === "H") { if (cur === 1 || ST.explore) ST.holding = true; }
-  else if (e.key === "w" || e.key === "W") { if (cur === 2) { ST.exploded = clamp(ST.exploded + 0.15, 0, 1); if (ST.exploded > 0.85 && !ST.unrolled) { ST.unrolled = true; showResult("It unrolls into two long metal sheets with a paper layer between them."); unlockNext(); } } }
+  else if (e.key === "h" || e.key === "H") { if (cur === 1 || cur === 4 || ST.explore) ST.holding = true; }
+  else if (e.key === "w" || e.key === "W") { if (cur === 2) { ST.exploded = clamp(ST.exploded + 0.15, 0, 1); if (ST.exploded > 0.85 && !ST.unrolled) { ST.unrolled = true; showResult("Inside are two long metal plates. The charge sits on them."); unlockNext(); } } }
   else if (e.key === "Enter") { if (cur === 0 || cur === 4 || cur === 5 || ST.explore) fireFlash(); }
   else if (e.key === "a" || e.key === "A") { if (cur === 5) { ST.guess = "little"; wireKT = 0; } }
   else if (e.key === "d" || e.key === "D") { if (cur === 5) { ST.guess = "big"; wireKT = 1; } }
@@ -870,9 +995,9 @@ function frame(t) {
   drawScene();
   requestAnimationFrame(frame);
 }
-try { applyTheme(localStorage.getItem("flash-bucket-theme") || "light"); } catch (e) { applyTheme("light"); }
+try { applyTheme(localStorage.getItem("capacitor-flash-theme") || "light"); } catch (e) { applyTheme("light"); }
 buildRail(); resize();
-cam.x = 0; cam.y = 120; cam.z = Math.min(W / 1400, H / 420);
+cam.x = 0; cam.y = 120; cam.z = Math.min(W / 1400, H / 420); try { layout(); var t0 = regionTarget(); cam.x = t0.x; cam.y = t0.y; cam.z = t0.z; } catch (e) {}
 requestAnimationFrame(frame);
 </script>
 </body>
