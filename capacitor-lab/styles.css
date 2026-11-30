@@ -1,6 +1,6 @@
 :root {
   --bg: #eef5fb; --panel: #ffffff; --ink: #17324a; --muted: #4a6580;
-  --tankbench: #dcecfa; --capbench: #fdeccf; --water: #2b7fd4; --water2: #6db2ef;
+  --tankbench: #dcecfa; --capbench: #dcf1e8; --water: #2b7fd4; --water2: #6db2ef;
   --amber: #e08a14; --plus: #d6402f; --minus: #2b6fc4; --glass: #9fb7cc;
   --btn: #ffd24a; --btn-ink: #3a2a00; --btn-edge: #c99a12; --chip: #ffffff; --chip-edge: #9fb7cc;
   --good: #1f8a4c; --soft: #fff6d8; --line: #c9d9e8;
@@ -8,7 +8,7 @@
 }
 :root[data-theme="dark"] {
   --bg: #0f1c2a; --panel: #172a3d; --ink: #eaf3fb; --muted: #a9c0d6;
-  --tankbench: #14324d; --capbench: #3a2d16; --water: #4a9cf0; --water2: #8cc6ff;
+  --tankbench: #14324d; --capbench: #173d33; --water: #4a9cf0; --water2: #8cc6ff;
   --amber: #f2b441; --plus: #ff7b66; --minus: #7db6ff; --glass: #5f7f9c;
   --btn: #ffd24a; --btn-ink: #2a1f00; --btn-edge: #e2b52b; --chip: #1f3850; --chip-edge: #5f7f9c;
   --good: #66d394; --soft: #2a3a22; --line: #2d465e;
@@ -145,3 +145,93 @@ h1 { font-size: 22px; line-height: 1.3; margin: 0; outline: none; }
   #controls { padding: 10px 40px clamp(14px, 3vh, 28px); gap: 6px; }
   #dock { padding: 12px 12px clamp(14px, 2.4vh, 22px); }
 }
+
+@media (min-width: 900px) and (min-height: 501px) {
+  #lab[data-screen="watch"] { grid-template-columns: 1fr; }
+  #lab[data-screen="watch"] #guide { display: none; }
+  #lab[data-screen="watch"] #caption { display: block; padding: 10px 24px 0; color: var(--ink); }
+  #lab[data-screen="watch"] #caption:empty { display: none; }
+}
+@media (min-width: 900px) and (min-height: 501px) { #caption { font-size: clamp(18px, 2.75vh, 28px) !important; } }
+/* small drawn hero on the phone portrait intro */
+@media (max-width: 899px) and (min-height: 501px) {
+  #lab[data-screen="intro"], #lab[data-fin="1"] { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1.05fr) auto; gap: 8px; }
+  #lab[data-screen="intro"] > section, #lab[data-fin="1"] > section { grid-area: auto; }
+  #lab[data-screen="intro"] #stage, #lab[data-fin="1"] #stage { display: flex; }
+}
+
+/* r10: header chips, count at 320, landscape intro with hero beside the question */
+button.icon { background: var(--chip); border: 2px solid var(--ink); color: var(--ink); border-radius: 50%; width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0; font-size: 22px; line-height: 1; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+.tools { gap: 8px; }
+#progress::after { content: attr(data-count); display: none; font-weight: 800; font-size: 14px; white-space: nowrap; color: var(--ink); }
+@media (max-width: 360px) {
+  #progress i { display: none; }
+  #progress::after { display: block; margin-left: auto; margin-right: 4px; }
+  .tools { gap: 4px; }
+}
+@media (max-height: 500px) {
+  #lab[data-screen="intro"], #lab[data-fin="1"] { grid-template-columns: 1.35fr 1fr; grid-template-rows: minmax(0, 1fr); gap: 10px; }
+  #lab[data-screen="intro"] > section, #lab[data-fin="1"] > section { grid-area: auto; }
+  #lab[data-screen="intro"] #stage, #lab[data-fin="1"] #stage { display: flex; }
+  #lab[data-screen="intro"] #side, #lab[data-fin="1"] #side { display: none; }
+  #lab[data-screen="intro"] #sheet, #lab[data-fin="1"] #sheet { padding: 10px 14px 4px; }
+  #lab[data-screen="intro"] h1, #lab[data-fin="1"] h1 { font-size: 18px; line-height: 1.25; }
+}
+
+/* r11: count at every size, landscape side column readable */
+#progress::after { display: block; margin-left: 6px; }
+#progress { max-width: 360px; }
+@media (max-height: 500px) {
+  #side { width: 170px; }
+  #caption { font-size: 17px !important; font-weight: 800; line-height: 1.25; color: var(--ink); padding: 0 6px 10px; }
+}
+
+/* r12: landscape header keeps the count only; more width for the hero */
+@media (max-height: 500px) {
+  #progress i { display: none; }
+  #progress { flex: 0 0 auto; margin-left: 4px; }
+  #progress::after { margin-left: 0; font-size: 15px; }
+  #side { width: 150px; }
+  header { min-height: 48px; }
+}
+@media (min-width: 800px) and (max-height: 500px) { #caption { font-size: 19px !important; } }
+
+/* r13: phones drop the dots, count at 14px */
+@media (max-width: 600px) { #progress i { display: none; } #progress { flex: 0 0 auto; margin-left: 6px; } #progress::after { margin-left: 0; font-size: 14px; } }
+
+/* r14: landscape puts the result button in the header row and gives panels the full width */
+@media (max-height: 500px) {
+  #stage { flex-direction: column; }
+  #scene { width: 100%; flex: 1 1 0; min-height: 0; }
+  #side { width: auto; flex: none; min-height: 30px; padding: 0 10px 4px; justify-content: center; }
+  #caption { text-align: center; padding: 2px 6px 4px; }
+  #dock { position: fixed; top: 2px; right: 112px; padding: 0; z-index: 5; }
+  #act { min-height: 44px; height: 44px; padding: 4px 16px; font-size: 16px; white-space: nowrap; }
+  #lab[data-screen="intro"] #side, #lab[data-fin="1"] #side { display: none; }
+}
+@media (max-height: 500px) {
+  #side { position: absolute; left: 0; right: 0; bottom: 6px; min-height: 0; padding: 0; pointer-events: none; align-items: center; }
+  #caption { display: inline-block; background: var(--panel); border: 2px solid var(--line); border-radius: 14px; padding: 4px 14px; }
+  #caption:empty { display: none; }
+}
+@media (max-height: 500px) { #dock, #act { pointer-events: auto; } }
+@media (max-height: 500px) { #dock { top: 1px; } #act { min-height: 46px; height: 46px; } }
+
+#next.quiet { background: transparent; color: var(--ink); border: 2px solid var(--chip-edge); box-shadow: none; font-size: 17px; min-height: 48px; }
+#next.quiet:active { transform: none; box-shadow: none; }
+#replay { border: 2px solid var(--chip-edge); border-radius: 999px; text-decoration: none; padding: 0 22px; min-height: 44px; color: var(--ink); }
+@media (max-width: 700px) and (min-height: 600px) {
+  #lab[data-screen="result"]:not([data-fin="1"]) #guide { justify-content: center; gap: 18px; }
+  #lab[data-screen="result"] #sheet { flex: 0 0 auto; justify-content: flex-start; }
+  #lab[data-screen="result"] #controls { margin-top: 0; flex: 0 0 auto; }
+  #lab[data-screen="result"] #copy, #lab[data-screen="result"] #feedback { font-size: 20px; }
+}
+@keyframes actfade { from { opacity: 0.2; } to { opacity: 1; } }
+#act.pop { animation: actfade 0.3s ease-out; }
+
+@media (max-width: 899px) and (min-height: 501px) { #lab[data-fin="1"] #stage { display: flex; } }
+#next, #replay { white-space: nowrap; }
+@media (min-width: 560px) { #lab[data-fin="1"] #controls { flex-direction: column; align-items: center; gap: 6px; } }
+#act, #next { transition: transform .12s ease-out, box-shadow .2s; }
+#act:active, #next:active { transform: translateY(2px); }
+@media (max-height: 500px) { #controls { padding: 4px 12px 14px !important; } #act, #next { max-width: 100%; padding: 6px 14px; font-size: 16px; } #replay { max-width: 100%; } }

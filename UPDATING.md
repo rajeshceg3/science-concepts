@@ -42,6 +42,6 @@ Git-bound Pages projects (the 11 older apps): the Pages project rebuilds from it
 
 Direct-upload Pages projects (main account): `npx wrangler pages deploy <folder> --project-name=<project> --branch=main` with the fleet Cloudflare token, then verify-live. Proven 2026-11-28 on bundle-shop (math-workshop): deploy took seconds, 7/7 live files identical to the folder.
 
-Direct-upload Pages projects (Overflow account): the current token cannot see the Overflow account, so deploy through the Cloudflare dashboard (Workers and Pages, pick the project, Create deployment, upload a zip of the folder's contents). Proven daily by the release flow.
+Direct-upload Pages projects (Overflow account): `npx -y wrangler@4 pages deploy <folder> --project-name=<project> --branch=main --commit-dirty=true` with env CLOUDFLARE_API_TOKEN (vault: "Cloudflare API token (pages-overflow)") and CLOUDFLARE_ACCOUNT_ID=14649c9afd436f61380d473180dc6461. Proven 2026-11-30 on how-motors-turn, bicycle-stays-up and capacitor-lab. When packaging, crawl ES-module imports (not just index.html assets): capacitor-lab's main.js imports ./learning.js and ./model.js, and a deploy that misses them leaves the app dead.
 
 Netlify projects: upload-only sites, not linked to any repo. Zip the folder's contents and drop it on the site's Deploys page, then verify-live.

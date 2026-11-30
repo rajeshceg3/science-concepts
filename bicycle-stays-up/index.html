@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FBF6EA">
+<title>How a Bicycle Stays Up</title>
+<meta name="description" content="A tap-by-tap story cards app: spin a wheel, test the gyroscope idea with a real 2011 experiment, meet the trailing front wheel, and watch a bicycle steer itself under its own fall.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='none' stroke='%232E7D6E' stroke-width='4'/%3E%3Ccircle cx='16' cy='16' r='3.5' fill='%238C4A1F'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <div id="rail" aria-hidden="true"></div>
+    <div id="corner">
+      <button id="theme" class="pill" aria-label="Switch to a dark look" title="Dark or light"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5z"/></svg></button>
+      <button id="mute" class="pill" aria-label="Sound is off, tap to unmute" aria-pressed="true" title="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg></button>
+      <button id="motion" class="pill" aria-label="Toggle motion" title="Motion"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg></button>
+      <button id="info" class="pill" aria-label="About this app" title="About">i</button>
+    </div>
+    <svg id="scene" viewBox="20 40 360 480" preserveAspectRatio="xMidYMax meet" role="img" aria-label="A bicycle, a spinning wheel, and the secret of staying up">
+      <defs>
+        <radialGradient id="gHalo"><stop offset="0" stop-color="#E2A63B" stop-opacity=".40"/><stop offset=".7" stop-color="#E2A63B" stop-opacity=".22"/><stop offset="1" stop-color="#E2A63B" stop-opacity="0"/></radialGradient><linearGradient id="gFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9F2E4"/><stop offset="1" stop-color="#D8E2CB"/></linearGradient>
+        <clipPath id="vbClip"><rect id="vbClipRect" x="20" y="40" width="360" height="480"/></clipPath>
+      </defs>
+      <g id="world" clip-path="url(#vbClip)">
+
+      <!-- shared backdrop -->
+      <g id="gGround">
+      <path d="M-60 402 Q 200 390 460 402 L460 560 L-60 560 Z" fill="url(#gFloor)"/>
+      <path d="M-60 402 Q 200 390 460 402" fill="none" stroke="#B5C0A8" stroke-width="2" opacity=".6"/>
+      </g>
+
+      <!-- scenes are drawn by main.js -->
+      <g id="gRide" class="cardG"></g>
+      <g id="gSpin" class="cardG" opacity="0"></g>
+      <g id="gTwist" class="cardG" opacity="0"></g>
+      <g id="gTrail" class="cardG" opacity="0"></g>
+      <g id="gLean" class="cardG" opacity="0"></g>
+      <g id="gLoop" class="cardG" opacity="0"></g>
+      <g id="gRides" class="cardG" opacity="0"></g>
+
+      <g id="fx"></g>
+      </g>
+    </svg>
+    <div id="hero3d" class="tok" hidden tabindex="0" role="button" aria-label="A 3D bicycle. Drag to look around it. Tap to roll it.">
+      <div class="h3d-scene" id="h3dScene">
+        <div class="h3d-orbit" id="h3dOrbit">
+          <div class="h3d-halo"></div>
+          <div class="h3d-shadow" style="left:-118px;top:-15px"></div>
+          <div class="h3d-shadow" style="left:22px;top:-15px"></div>
+          <div class="h3d-bike" id="h3dBike">
+            <div class="h3d-wheel" style="left:10px;top:80px"><div class="h3d-tire"></div><div class="h3d-spokes"><svg viewBox="-28 -28 56 56" width="56" height="56" aria-hidden="true" style="display:block;overflow:visible"><g stroke="#8A8F98" stroke-width="1.3" fill="none"><line x1="0.00" y1="-9.00" x2="0.00" y2="-28.00"/><line x1="4.50" y1="-7.79" x2="14.00" y2="-24.25"/><line x1="7.79" y1="-4.50" x2="24.25" y2="-14.00"/><line x1="9.00" y1="-0.00" x2="28.00" y2="-0.00"/><line x1="7.79" y1="4.50" x2="24.25" y2="14.00"/><line x1="4.50" y1="7.79" x2="14.00" y2="24.25"/><line x1="0.00" y1="9.00" x2="0.00" y2="28.00"/><line x1="-4.50" y1="7.79" x2="-14.00" y2="24.25"/><line x1="-7.79" y1="4.50" x2="-24.25" y2="14.00"/><line x1="-9.00" y1="0.00" x2="-28.00" y2="0.00"/><line x1="-7.79" y1="-4.50" x2="-24.25" y2="-14.00"/><line x1="-4.50" y1="-7.79" x2="-14.00" y2="-24.25"/></g></svg></div><div class="h3d-hub"></div></div>
+            <div class="h3d-wheel" style="left:150px;top:80px"><div class="h3d-tire"></div><div class="h3d-spokes"><svg viewBox="-28 -28 56 56" width="56" height="56" aria-hidden="true" style="display:block;overflow:visible"><g stroke="#8A8F98" stroke-width="1.3" fill="none"><line x1="0.00" y1="-9.00" x2="0.00" y2="-28.00"/><line x1="4.50" y1="-7.79" x2="14.00" y2="-24.25"/><line x1="7.79" y1="-4.50" x2="24.25" y2="-14.00"/><line x1="9.00" y1="-0.00" x2="28.00" y2="-0.00"/><line x1="7.79" y1="4.50" x2="24.25" y2="14.00"/><line x1="4.50" y1="7.79" x2="14.00" y2="24.25"/><line x1="0.00" y1="9.00" x2="0.00" y2="28.00"/><line x1="-4.50" y1="7.79" x2="-14.00" y2="24.25"/><line x1="-7.79" y1="4.50" x2="-24.25" y2="14.00"/><line x1="-9.00" y1="0.00" x2="-28.00" y2="0.00"/><line x1="-7.79" y1="-4.50" x2="-24.25" y2="-14.00"/><line x1="-4.50" y1="-7.79" x2="-14.00" y2="-24.25"/></g></svg></div><div class="h3d-hub"></div></div>
+            <div class="h3d-bar fr" style="left:47.5px;top:111.5px;width:56px;transform:rotate(-10.3deg)"></div>
+            <div class="h3d-bar fr" style="left:34.3px;top:87.5px;width:69px;transform:rotate(-56.8deg)"></div>
+            <div class="h3d-bar fr" style="left:69.1px;top:80.5px;width:55px;transform:rotate(-108deg)"></div>
+            <div class="h3d-bar fr" style="left:96.9px;top:82.5px;width:79px;transform:rotate(-37.3deg)"></div>
+            <div class="h3d-bar fr" style="left:88px;top:56.5px;width:80px;transform:rotate(2.9deg)"></div>
+            <div class="h3d-bar hd" style="left:156.7px;top:59px;width:21px;transform:rotate(-60.9deg)"></div>
+            <div class="h3d-bar fk" style="left:148px;top:90.5px;width:58px;transform:rotate(63.4deg)"></div>
+            <div class="h3d-bar fk" style="left:165px;top:47px;width:16px;transform:rotate(-55deg)"></div>
+            <div class="h3d-bar hb" style="left:154px;top:38.5px;width:40px;transform:rotateY(65deg)"></div>
+            <div class="h3d-bar fk" style="left:83px;top:47px;width:16px;height:5px;transform:rotate(-108deg)"></div>
+            <div class="h3d-seat" style="left:68px;top:41px"></div>
+            <div class="h3d-crank" style="left:94px;top:99px"></div>
+            <div class="h3d-pedal" style="left:91px;top:113px;transform:translateZ(14px)"></div>
+            <div class="h3d-pedal" style="left:105px;top:97px;transform:translateZ(-14px)"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="panel">
+  <div id="cap" aria-live="polite"></div>
+  <div id="coach"></div>
+
+    <div id="dock">
+    <button id="back" aria-label="Back one card" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span class="rlbl">Back</span></button>
+    <div id="hint" role="status"></div>
+    <button id="next" hidden><span class="lbl"></span><span class="arrow">&#8594;</span></button>
+    <button id="again" hidden>Play again</button>
+    <button id="reset" aria-label="Start over"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg><span class="rlbl">Restart</span></button>
+  </div>
+  </div>
+
+  <div id="qcard" hidden>
+    <div id="qtext"></div>
+    <div id="chips"></div>
+    <div id="repair" aria-live="polite"></div>
+  </div>
+</div>
+
+<div id="sheet" hidden>
+  <div id="sheetCard" tabindex="-1" role="dialog" aria-modal="true" aria-label="About">
+    <h2>About this app</h2>
+    <div id="sheetBody">
+    <p>A tap-by-tap story about how a bicycle stays up, opening on a 3D bike you can drag. You test the famous gyroscope idea, watch a 2011 experiment cancel it, then meet the trailing front wheel that steers itself under its own fall. The honest twist: a bike with both removed still stayed up, and engineers still argue why.</p>
+    <h3>References</h3>
+    <p class="refs">
+      <a href="https://www.science.org/doi/10.1126/science.1201959" target="_blank" rel="noopener">Kooijman, Meijaard, Papadopoulos, Ruina &amp; Schwab, Science (2011): A Bicycle Can Be Self-Stable Without Gyroscopic or Caster Effects</a><br>
+      <a href="https://openstax.org/books/university-physics-volume-1/pages/11-4-precession-of-a-gyroscope" target="_blank" rel="noopener">OpenStax University Physics Vol 1: Precession of a Gyroscope</a>
+    </p>
+    </div>
+    <button id="btnCloseSheet">Close</button>
+  </div>
+</div>
+
+<script src="main.js"></script>
+</body>
+</html>
