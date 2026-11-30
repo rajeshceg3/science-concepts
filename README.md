@@ -1,6 +1,6 @@
 # Science Concepts
 
-Twenty tactile science apps for ages 7 to 10. One folder per app; each app keeps its own host project and its own live URL. Folder contents mirror the live deployments byte for byte. Math apps live in the sibling repo math-workshop; 3D playgrounds and tech concepts get their own category repos.
+Twenty-one tactile science apps for ages 7 to 10. One folder per app; each app keeps its own host project and its own live URL. Folder contents mirror the live deployments byte for byte. Math apps live in the sibling repo math-workshop; 3D playgrounds and tech concepts get their own category repos.
 
 See UPDATING.md for the deploy-binding table and the update path (edit here first, this repo's main always equals live).
 
