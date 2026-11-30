@@ -17,7 +17,7 @@ $('#motion').onclick=()=>{manual=true;setMotion(full()?'calm':'full');buzz(10)};
 function buzz(n){try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}}
 
 /* ---------- sound ---------- */
-let AC=null,muted=false;try{muted=localStorage.getItem('em-mute')==='1'}catch(e){}
+let AC=null,muted=true;try{muted=localStorage.getItem('em-mute')!=='0'}catch(e){}
 function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(AC&&AC.state==='suspended')AC.resume();return AC}
 function tone(f0,f1,dur,type,gain,delay){if(muted)return;const c=ac();if(!c)return;const o=c.createOscillator(),g=c.createGain();o.type=type||'sine';const t=c.currentTime+(delay||0);o.frequency.setValueAtTime(Math.max(f0,1),t);o.frequency.exponentialRampToValueAtTime(Math.max(f1,1),t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(gain||.07,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur+.06)}
 const snd={
