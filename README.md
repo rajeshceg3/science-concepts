@@ -23,7 +23,7 @@ Standing fleet rule: a new app goes into its category repo as a new folder and d
 | generator-lab/ | Generator | https://generator-lab.pages.dev/ |
 | static-spark-lab/ | Static Spark | https://static-spark-lab.pages.dev/ |
 | solar-cell-lab/ | Solar Cell | https://solar-cell-lab.pages.dev/ |
-| led-lab-4x2/ | LED Lab | https://led-lab-4x2.pages.dev/ |
+| led-lab-app/ | LED Lab | https://led-lab-app.pages.dev/ |
 | sound-string-lab/ | Seeing Sound | https://sound-string-lab.netlify.app/ |
 | two-tones-one-beat/ | Two Tones, One Beat | https://two-tones-one-beat.netlify.app/ |
 | seeing-sound-five/ | Seeing Sound (five strings) | https://seeing-sound-five.pages.dev/ |
