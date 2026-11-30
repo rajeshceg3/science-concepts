@@ -34,7 +34,7 @@ Update loop for any app:
 | sound-string-lab/ | Seeing Sound | https://sound-string-lab.netlify.app/ | Netlify | sound-string-lab | upload only (Netlify drop of the folder) |
 | stored-energy-lab/ | The Stored-Energy Lab | https://stored-energy-lab.netlify.app/ | Netlify | stored-energy-lab | upload only (Netlify drop) |
 | tallest-mountain-lab/ | The Tallest Mountain? | https://tallest-mountain-lab.netlify.app/ | Netlify | tallest-mountain-lab | upload only (Netlify drop) |
-| motor/ | How Motors Turn | https://how-motors-turn.pages.dev/ | Cloudflare Pages (account unconfirmed: not in the main account, probably Overflow) | how-motors-turn | unconfirmed. Folder is a LIVE SNAPSHOT taken 2026-11-30, unverified as r34 (no r34 package survives). Run scripts/verify-live.sh before editing |
+| motor/ | How Motors Turn | https://how-motors-turn.pages.dev/ | Cloudflare Pages (Overflow account 14649c9afd436f61380d473180dc6461, per the Motor lane, not live-checked) | how-motors-turn | direct upload, no git binding (per the Motor lane, not live-checked). Folder is a LIVE SNAPSHOT taken 2026-11-30, unverified as r34 (no r34 package survives). Run scripts/verify-live.sh before editing |
 
 ## Method details
 
