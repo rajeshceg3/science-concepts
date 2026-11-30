@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>How a Lighthouse Lens Works</title>
+<meta name="description" content="Build a lighthouse lens step by step and see how a small flame becomes a beam that crosses the sea.">
+<meta name="theme-color" content="#0A1224">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main id="app">
+  <section id="stage">
+    <div id="rail" aria-hidden="true"></div>
+    <svg id="scene" viewBox="0 0 400 480" preserveAspectRatio="xMidYMid meet" role="img" aria-label="A lighthouse lens model">
+      <defs>
+        <linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070C1C"/><stop offset="1" stop-color="#16294D"/></linearGradient>
+        <linearGradient id="gSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17325A"/><stop offset="1" stop-color="#0A1630"/></linearGradient>
+        <linearGradient id="gBeam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFE9A8" stop-opacity=".95"/><stop offset="1" stop-color="#FFE9A8" stop-opacity=".12"/></linearGradient>
+        <linearGradient id="gGlass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#BFE6FF" stop-opacity=".34"/><stop offset="1" stop-color="#7FC4F5" stop-opacity=".2"/></linearGradient>
+        <radialGradient id="gGlow"><stop offset="0" stop-color="#FFF3C4" stop-opacity="1"/><stop offset=".35" stop-color="#FFD36B" stop-opacity=".55"/><stop offset="1" stop-color="#FFB02E" stop-opacity="0"/></radialGradient>
+        <radialGradient id="gSweep"><stop offset="0" stop-color="#FFE9A8" stop-opacity=".95"/><stop offset="1" stop-color="#FFE9A8" stop-opacity=".05"/></radialGradient>
+        <filter id="blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2"/></filter>
+        <clipPath id="panelClip"><rect x="30" y="60" width="260" height="360" rx="26"/></clipPath>
+      </defs>
+      <rect id="bg" x="-600" y="-1200" width="1600" height="3000" fill="url(#gSky)"/>
+      <g id="stars"></g>
+      <g id="gFar" class="cardG"></g>
+      <g id="gClose" class="cardG"></g>
+      <g id="gPanel" class="cardG"></g>
+      <g id="gTop" class="cardG"></g>
+    </svg>
+  </section>
+  <section id="panel">
+    <h1 id="cap"></h1>
+    <p id="coach"></p>
+    <div id="hint" role="status"></div>
+    <div id="qwrap" hidden><p id="qtext"></p><div id="chips"></div></div>
+    <div id="dock">
+      <button id="back" aria-label="Back one card" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button id="next" hidden><span class="lbl">Next</span></button>
+      <button id="reset" aria-label="Start again"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+    </div>
+  </section>
+</main>
+<script src="main.js"></script>
+</body>
+</html>
