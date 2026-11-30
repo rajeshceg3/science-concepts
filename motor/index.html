@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FBFAF6">
+<title>How a Motor Spins</title>
+<meta name="description" content="A tap-by-tap story cards app for ages 7 to 10: connect a coil to a battery, watch magnets drag it around, turn the current round at the stuck spot, and make a motor spin.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%23C77B3F' stroke-width='4'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%238C4A1F'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <div id="rail" aria-hidden="true"></div>
+    <div id="corner">
+      <button id="theme" class="pill" aria-label="Switch to a dark look" title="Dark or light"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5z"/></svg></button>
+      <button id="mute" class="pill" aria-label="Sound is on, tap to mute" aria-pressed="false" title="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg></button>
+      <button id="motion" class="pill" aria-label="Toggle motion" title="Motion"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12c3-6 17-6 20 0-3 6-17 6-20 0z" class="w"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/></svg></button>
+      <button id="info" class="pill" aria-label="About this app" title="About">i</button>
+    </div>
+    <svg id="scene" viewBox="20 40 360 480" preserveAspectRatio="xMidYMax meet" role="img" aria-label="A toy car, magnets, a coil and a spinning motor">
+      <defs>
+        <linearGradient id="gFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--fl0,#E8EDF1)"/><stop offset="1" style="stop-color:var(--fl1,#D6DEE5)"/></linearGradient>
+        <radialGradient id="gGlow"><stop offset="0" stop-color="#FFE9A8" stop-opacity=".9"/><stop offset="1" stop-color="#FFE9A8" stop-opacity="0"/></radialGradient>
+        <clipPath id="clipMag"><rect x="-62" y="-22" width="124" height="44" rx="10"/></clipPath>
+        <clipPath id="vbClip"><rect id="vbClipRect" x="20" y="40" width="360" height="480"/></clipPath>
+        <mask id="motorFieldMask" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="520"><rect x="0" y="0" width="400" height="520" fill="#fff"/><g id="motorFieldHoles"></g></mask>
+      </defs>
+      <g id="world" clip-path="url(#vbClip)">
+
+      <!-- shared backdrop -->
+      <path d="M-500 402 Q 200 390 900 402 L900 560 L-500 560 Z" fill="url(#gFloor)"/>
+      <path d="M-60 402 Q 200 390 460 402" fill="none" stroke="#B9C4CE" stroke-width="2" opacity=".6"/>
+
+      <!-- card 0: toy car -->
+      <g id="gCar" class="cardG">
+        <ellipse cx="200" cy="358" rx="80" ry="11" fill="rgba(30,42,54,.16)"/>
+        <g id="carAll" class="tok" tabindex="0" role="button" aria-label="Toy car. Tap to make it whirr.">
+          <circle class="halo" cx="200" cy="312" r="64"/>
+          <g id="carBody">
+            <path d="M136 324 Q134 302 156 298 L180 295 Q192 280 212 280 Q232 280 240 294 L256 298 Q266 301 266 316 Q266 328 254 328 L148 328 Q136 328 136 324 Z" fill="#E2573B"/>
+            <path d="M188 294 Q196 284 210 284 Q224 284 230 294 Z" fill="#FFF6E6" opacity=".92"/>
+            <rect x="140" y="310" width="120" height="7" rx="3.5" fill="#F2B33D"/>
+            <g class="wheel" id="wheelA"><circle cx="164" cy="330" r="15" fill="#2B2A26"/><circle cx="164" cy="330" r="6.5" fill="#FFFDF7"/><circle cx="164" cy="326" r="2" fill="#2B2A26"/></g>
+            <g class="wheel" id="wheelB"><circle cx="236" cy="330" r="15" fill="#2B2A26"/><circle cx="236" cy="330" r="6.5" fill="#FFFDF7"/><circle cx="236" cy="326" r="2" fill="#2B2A26"/></g>
+          </g>
+        </g>
+        <g id="dust"></g>
+      </g>
+
+      <!-- card 1: two magnets -->
+      <g id="gMagnets" class="cardG" opacity="0">
+        <ellipse id="magFixedShadow" cx="120" cy="288" rx="72" ry="9" fill="rgba(30,42,54,.15)"/>
+        <ellipse id="magLooseShadow" cx="320" cy="288" rx="72" ry="9" fill="rgba(30,42,54,.15)"/>
+        <g id="magFixed">
+          <g clip-path="url(#clipMag)" transform="translate(120 250)">
+            <rect x="-62" y="-22" width="62" height="44" fill="#D94F3D"/>
+            <rect x="0" y="-22" width="62" height="44" fill="#3D6ED9"/>
+          </g>
+          <rect x="-62" y="-22" width="124" height="44" rx="10" fill="none" stroke="rgba(43,42,38,.18)" stroke-width="2" transform="translate(120 250)"/>
+          <text x="89" y="257" class="poleT">N</text>
+          <text x="145" y="257" class="poleT">S</text>
+        </g>
+        <g id="magLoose" class="tok" tabindex="0" role="button" aria-label="Loose magnet. Tap to slide it over.">
+          <g id="magLooseInner" transform="translate(320 250)">
+            <circle class="halo" cx="0" cy="0" r="72"/>
+            <g id="lRects" clip-path="url(#clipMag)">
+              <rect x="-62" y="-22" width="62" height="44" fill="#D94F3D"/>
+              <rect x="0" y="-22" width="62" height="44" fill="#3D6ED9"/>
+            </g>
+            <rect x="-62" y="-22" width="124" height="44" rx="10" fill="none" stroke="rgba(43,42,38,.18)" stroke-width="2"/>
+            <text id="lN" x="-31" y="7" class="poleT">N</text>
+            <text id="lS" x="25" y="7" class="poleT">S</text>
+          </g>
+        </g>
+        <g id="magField" opacity="0" stroke="#8A8F98" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-dasharray="1 8">
+          <path d="M58 250 Q182 168 306 250"/>
+          <path d="M58 250 Q182 332 306 250"/>
+        </g>
+      </g>
+
+      <!-- card 2: battery + coil + compass -->
+      <g id="gCoil2" class="cardG" opacity="0">
+        <ellipse cx="76" cy="392" rx="40" ry="7" fill="rgba(30,42,54,.15)"/>
+        <ellipse cx="210" cy="352" rx="52" ry="8" fill="rgba(30,42,54,.13)"/>
+        <ellipse id="compShadow" cx="322" cy="342" rx="36" ry="6" fill="rgba(30,42,54,.13)"/>
+        <path d="M76 344 C 76 372 120 380 210 380 L210 344" fill="none" stroke="#8A8F98" stroke-width="5" stroke-linecap="round"/>
+        <path id="looseWire" d="M76 260 C 92 238 122 250 140 292" fill="none" stroke="#8A8F98" stroke-width="5" stroke-linecap="round"/>
+        <g id="wireTip" class="tok" tabindex="0" role="button" aria-label="Loose wire end. Tap to connect it to the battery.">
+          <circle cx="140" cy="292" r="46" fill="rgba(0,0,0,0)" pointer-events="all"/>
+          <circle class="halo" cx="140" cy="292" r="30"/>
+          <circle id="wireTipDot" cx="140" cy="292" r="7" fill="#C77B3F"/>
+        </g>
+        <g id="batt" class="tok" tabindex="0" role="button" aria-label="The battery. Tap to turn it around."><rect x="36" y="250" width="80" height="104" fill="rgba(0,0,0,0)" pointer-events="all"/><circle class="halo" cx="76" cy="306" r="52"/>
+          <rect x="53" y="268" width="46" height="76" rx="8" fill="#2B2A26"/>
+          <path d="M53 276 a8 8 0 0 1 8 -8 l30 0 a8 8 0 0 1 8 8 l0 18 -46 0 Z" fill="#C77B3F"/>
+          <rect x="68" y="260" width="16" height="9" rx="3" fill="#E8B23B"/>
+          <text id="bPlus" x="76" y="290" class="battT" text-anchor="middle">+</text>
+          <text id="bMinus" x="76" y="334" class="battT" text-anchor="middle">&#8722;</text>
+        </g>
+        <g id="coil2" fill="none" stroke="#C77B3F" stroke-width="5">
+          <ellipse cx="192" cy="285" rx="13" ry="34"/>
+          <ellipse cx="210" cy="285" rx="13" ry="34"/>
+          <ellipse cx="228" cy="285" rx="13" ry="34"/>
+          <path d="M210 251 L210 244" stroke-width="4" stroke-linecap="round"/>
+          <path d="M210 319 L210 326" stroke-width="4" stroke-linecap="round"/>
+        </g>
+        <g id="coilGlow" fill="none" stroke="#E9B47E" stroke-width="7" opacity="0">
+          <ellipse cx="192" cy="285" rx="13" ry="34"/>
+          <ellipse cx="210" cy="285" rx="13" ry="34"/>
+          <ellipse cx="228" cy="285" rx="13" ry="34"/>
+        </g>
+        <g id="coilField" opacity="0" stroke="#E9B47E" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray="2 8">
+          <ellipse cx="210" cy="285" rx="66" ry="20"/>
+          <ellipse cx="210" cy="285" rx="92" ry="28"/>
+        </g>
+        <text id="chipN" x="210" y="238" class="poleChip" text-anchor="middle" opacity="0">N</text>
+        <text id="chipS" x="210" y="348" class="poleChip" text-anchor="middle" opacity="0">S</text>
+        <g id="compass">
+          <circle cx="322" cy="306" r="27" fill="#FFFDF7" stroke="#5B6670" stroke-width="3"/>
+          <g stroke="#93A1AD" stroke-width="2" stroke-linecap="round"><path d="M322 284v5M322 323v5M300 306h5M339 306h5"/></g>
+          <g id="needle">
+            <polygon points="322,291 326.5,306 317.5,306" fill="#D94F3D"/>
+            <polygon points="322,321 326.5,306 317.5,306" fill="#8A8F98"/>
+          </g>
+          <circle cx="322" cy="306" r="3" fill="#2B2A26"/>
+        </g>
+        <g id="pills"></g>
+        <g id="amps" fill="#F2B33D"></g>
+      </g>
+
+      <!-- cards 3/5/6: the motor, end-on -->
+      <g id="gMotor" class="cardG" opacity="0">
+        <g id="magTop">
+          <rect x="119" y="101" width="158" height="36" rx="10" fill="#D94F3D"/>
+          <text x="200" y="126" class="poleT big" text-anchor="middle">N</text>
+        </g>
+        <g id="magBot">
+          <rect x="119" y="387" width="158" height="36" rx="10" fill="#3D6ED9"/>
+          <text x="200" y="412" class="poleT big" text-anchor="middle">S</text>
+        </g>
+        <g id="motorField" mask="url(#motorFieldMask)" stroke="#93A1AD" stroke-width="2" fill="none" opacity=".5" stroke-dasharray="3 7">
+          <path d="M160 140 Q 122 262 160 384"/>
+          <path d="M200 140 L 200 384"/>
+          <path d="M240 140 Q 278 262 240 384"/>
+        </g>
+        <ellipse cx="200" cy="330" rx="70" ry="9" fill="rgba(30,42,54,.12)"/>
+        <g pointer-events="none">
+          <rect x="123" y="104" width="150" height="8" rx="4" fill="#fff" opacity=".22"/>
+          <rect x="123" y="127" width="150" height="7" rx="3.5" fill="#000" opacity=".10"/>
+          <rect x="123" y="390" width="150" height="8" rx="4" fill="#fff" opacity=".22"/>
+          <rect x="123" y="413" width="150" height="7" rx="3.5" fill="#000" opacity=".12"/>
+          <ellipse cx="334" cy="458" rx="26" ry="5" fill="rgba(30,42,54,.18)"/>
+        </g>
+        <g id="batt2">
+          <rect x="314" y="402" width="36" height="52" rx="6" fill="#2B2A26"/>
+          <path d="M314 408 a6 6 0 0 1 6 -6 l24 0 a6 6 0 0 1 6 6 l0 12 -36 0 Z" fill="#C77B3F"/>
+          <rect x="326" y="396" width="12" height="7" rx="2" fill="#E8B23B"/>
+          <rect x="318" y="404" width="5" height="46" rx="2.5" fill="#fff" opacity=".16"/>
+          <path d="M327 411h14M334 404v14" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+          <path d="M327 440h14" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+          <rect x="306" y="431" width="10" height="10" rx="2" fill="#4A4E55"/>
+        </g>
+        <path d="M332 396 C 330 300 244 238 206 233" fill="none" stroke="#8A8F98" stroke-width="4" stroke-linecap="round"/>
+        <path d="M206 291 C 288 308 322 352 308 436" fill="none" stroke="#8A8F98" stroke-width="4" stroke-linecap="round"/>
+        <rect x="196" y="231" width="8" height="15" rx="2" fill="#4A4E55"/>
+        <rect x="196" y="278" width="8" height="15" rx="2" fill="#4A4E55"/>
+        <g id="coilSpin" class="tok" tabindex="0" role="button" aria-label="The coil. Tap it.">
+          <circle class="halo" cx="200" cy="262" r="66"/>
+          <g id="coilRot" transform="translate(200 262)">
+            <circle r="54" fill="#FFFBF0"/>
+            <circle r="54" fill="none" stroke="#C77B3F" stroke-width="9"/>
+            <g id="wind" stroke="#8C4A1F" stroke-width="2" opacity=".55" stroke-linecap="round"></g>
+            <path id="poleA" d="M0 -54 A54 54 0 0 0 0 54" fill="none" stroke="#D94F3D" stroke-width="12" stroke-linecap="round"/>
+            <path id="poleB" d="M0 -54 A54 54 0 0 1 0 54" fill="none" stroke="#3D6ED9" stroke-width="12" stroke-linecap="round"/>
+            <path id="ringTop" d="M-17 0 A17 17 0 0 1 17 0" fill="none" stroke="#E8B23B" stroke-width="7" stroke-linecap="round"/>
+            <path id="ringBot" d="M-17 0 A17 17 0 0 0 17 0" fill="none" stroke="#E8B23B" stroke-width="7" stroke-linecap="round"/>
+            <circle r="7" fill="#2B2A26"/>
+          </g>
+        </g>
+        <g id="streaks" stroke="#C77B3F" stroke-width="4" fill="none" stroke-linecap="round" opacity="0">
+          <path d="M132 250 A 68 68 0 0 1 160 208"/>
+          <path d="M240 208 A 68 68 0 0 1 268 250"/>
+          <path d="M268 274 A 68 68 0 0 1 240 316"/>
+          <path d="M160 316 A 68 68 0 0 1 132 274"/>
+        </g>
+        <g id="motorLabels" opacity="0"></g>
+      </g>
+
+      <!-- card 7: motors hide everywhere -->
+      <g id="gShelf" class="cardG" opacity="0">
+        <rect x="36" y="338" width="328" height="10" rx="5" fill="#D9C8A6"/>
+        <g id="fan" class="tok" tabindex="0" role="button" aria-label="Fan. Tap to switch it on.">
+          <circle class="halo" cx="95" cy="268" r="52"/>
+          <ellipse cx="95" cy="332" rx="30" ry="7" fill="#8A8F98"/>
+          <rect x="91" y="288" width="8" height="44" fill="#8A8F98"/>
+          <circle cx="95" cy="262" r="33" fill="#FFFDF7" stroke="#5B6670" stroke-width="3"/>
+          <circle cx="95" cy="262" r="25" fill="none" stroke="#93A1AD" stroke-width="1.5"/>
+          <circle cx="95" cy="262" r="17" fill="none" stroke="#93A1AD" stroke-width="1.5"/>
+          <g id="fanBlades" transform="translate(95 262)">
+            <path d="M0 0 Q 12 -6 11 -20 Q 10 -28 0 -24 Q -6 -14 0 0" fill="#C77B3F" opacity=".9"/>
+            <path d="M0 0 Q 12 -6 11 -20 Q 10 -28 0 -24 Q -6 -14 0 0" fill="#C77B3F" opacity=".9" transform="rotate(120)"/>
+            <path d="M0 0 Q 12 -6 11 -20 Q 10 -28 0 -24 Q -6 -14 0 0" fill="#C77B3F" opacity=".9" transform="rotate(240)"/>
+          </g>
+          <circle cx="95" cy="262" r="5" fill="#2B2A26"/>
+        </g>
+        <g id="miniCar" class="tok" tabindex="0" role="button" aria-label="Toy car. Tap to switch it on.">
+          <circle class="halo" cx="200" cy="300" r="44"/>
+          <path d="M168 306 Q167 294 178 292 L186 290 Q191 282 201 282 Q211 282 215 290 L224 292 Q230 294 230 303 Q230 309 224 309 L176 309 Q168 309 168 306 Z" fill="#E2573B"/>
+          <g class="mwheel"><circle cx="183" cy="312" r="8" fill="#2B2A26"/><circle cx="183" cy="312" r="3.2" fill="#FFFDF7"/><circle cx="183" cy="310" r="1.2" fill="#2B2A26"/></g>
+          <g class="mwheel"><circle cx="217" cy="312" r="8" fill="#2B2A26"/><circle cx="217" cy="312" r="3.2" fill="#FFFDF7"/><circle cx="217" cy="310" r="1.2" fill="#2B2A26"/></g>
+        </g>
+        <g id="mixer" class="tok" tabindex="0" role="button" aria-label="Mixer. Tap to switch it on.">
+          <circle class="halo" cx="302" cy="272" r="50"/>
+          <rect x="280" y="318" width="44" height="18" rx="6" fill="#4A4E55"/>
+          <rect x="289" y="324" width="10" height="5" rx="2.5" fill="#E8B23B"/>
+          <path d="M284 246 L320 246 L317 318 L287 318 Z" fill="rgba(255,253,247,.85)" stroke="#5B6670" stroke-width="3"/>
+          <rect x="281" y="238" width="42" height="9" rx="4.5" fill="#D94F3D"/>
+          <rect x="297" y="231" width="10" height="8" rx="3" fill="#D94F3D"/>
+          <g id="mixSwirl" transform="translate(302 286)" stroke="#E9B47E" stroke-width="4.5" fill="none" stroke-linecap="round">
+            <path d="M-9 -18 Q 12 -8 -8 2 Q -16 8 -4 18"/>
+            <path d="M10 -16 Q -10 -6 9 4 Q 15 10 4 18" opacity=".7"/>
+          </g>
+        </g>
+        <g id="badges"></g>
+        <g id="shelfTicks"></g>
+      </g>
+
+      <g id="fx"></g>
+      </g>
+    </svg>
+  </div>
+
+  <div id="panel">
+  <div id="cap" aria-live="polite"></div>
+  <div id="coach"></div>
+
+  <div id="hint" role="status"></div>
+  <button id="again" hidden>Start again</button>
+  <div id="dock">
+    <button id="back" aria-label="Back one card" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button id="next" hidden><span class="lbl"></span><span class="arrow">&#8594;</span></button>
+    <button id="reset" aria-label="Start over"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+  </div>
+  </div>
+
+  <div id="qcard" hidden>
+    <button id="qback" aria-label="Back to the scene"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div id="qtext"></div>
+    <div id="chips"></div>
+    <div id="repair" aria-live="polite"></div>
+  </div>
+</div>
+
+<div id="sheet" hidden>
+  <div id="sheetCard" tabindex="-1" role="dialog" aria-modal="true" aria-label="About">
+    <div id="sheetBody">
+    <h2>About this app</h2>
+    <p>A tap-by-tap story for ages 7 to 10: how an electric motor spins. Connect a coil to a
+       battery to make a switch-on magnet; turn the current around at just the right moment and the
+       pull never runs out.</p>
+    <h3>References</h3>
+    <p class="refs">
+      <a href="https://openstax.org/books/college-physics-2e/pages/22-8-torque-on-a-current-loop-motors-and-meters" target="_blank" rel="noopener">OpenStax College Physics 2e: Motors and Meters</a><br>
+      <a href="https://openstax.org/books/university-physics-volume-2/pages/11-5-force-and-torque-on-a-current-loop" target="_blank" rel="noopener">OpenStax University Physics: Current-Loop Force and Torque</a><br>
+      <a href="https://energyeducation.ca/encyclopedia/Electric_motor" target="_blank" rel="noopener">Energy Education (U. Calgary): Electric motor</a>
+    </p>
+    </div>
+    <button id="btnCloseSheet">Close</button>
+  </div>
+</div>
+
+<script src="main.js"></script>
+</body>
+</html>
