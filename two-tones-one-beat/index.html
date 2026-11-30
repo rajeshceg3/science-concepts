@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=12e64a8a-b6e6-4de8-a4ee-f6d2a26edb48
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Two Tones, One Beat - a tiny binaural focus bench</title>
+<style>
+:root{
+  --bg:#0b1016; --panel:#101922; --panel2:#152230; --ink:#e9f1ec; --ink-dim:#9cb0aa;
+  --accent:#f2b45c; --accent2:#c07f36; --point:#6fd7c8; --line:rgba(233,241,236,.16);
+  --pill-bg:rgba(13,20,27,.45); --pill-border:rgba(233,241,236,.26);
+  --btn:#6fd7c8; --btn-ink:#062421; --btn-dim:#24343e; --btn-dim-ink:#7d939c;
+}
+html[data-mode=paper]{
+  --bg:#f2f3ee; --panel:#fafbf6; --panel2:#e8ece4; --ink:#1d2833; --ink-dim:#54635d;
+  --accent:#9a6312; --accent2:#6f4510; --point:#0e7a6d; --line:rgba(29,40,51,.18);
+  --pill-bg:rgba(250,251,246,.62); --pill-border:rgba(29,40,51,.28);
+  --btn:#0e7a6d; --btn-ink:#f3fffc; --btn-dim:#d5ddd4; --btn-dim-ink:#5f6f68;
+}
+*{box-sizing:border-box; margin:0; padding:0}
+html,body{height:100%}
+body{
+  background:var(--bg); color:var(--ink); overflow:hidden;
+  font:16px/1.45 Georgia,'Times New Roman',serif;
+  -webkit-font-smoothing:antialiased; user-select:none; -webkit-user-select:none;
+}
+header{
+  position:fixed; inset:0 0 auto 0; height:64px; z-index:5;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:10px 14px calc(10px + env(safe-area-inset-top)) 14px;
+  padding-top:calc(10px + env(safe-area-inset-top));
+  pointer-events:none;
+}
+#wordmark{font-weight:700; font-size:17px; letter-spacing:.01em; pointer-events:auto; white-space:nowrap}
+@media (max-width:460px){ #wordmark{display:none} }
+#corner{display:flex; gap:6px; pointer-events:auto}
+#corner .pill{
+  width:44px; height:44px; border-radius:50%; border:1px solid var(--pill-border);
+  background:var(--pill-bg); color:inherit; cursor:pointer;
+  display:flex; align-items:center; justify-content:center; padding:0;
+  -webkit-tap-highlight-color:transparent;
+}
+#corner .pill:active{transform:scale(.94)}
+#corner .pill:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+main{position:fixed; inset:0}
+#cv{position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:manipulation}
+#panel{
+  position:fixed; left:0; right:0; bottom:0; z-index:6;
+  background:var(--panel); border-top:1px solid var(--line);
+  padding:16px 18px calc(16px + env(safe-area-inset-bottom));
+  text-align:center;
+}
+#beatText{font-style:italic; font-size:17px; max-width:34em; margin:0 auto}
+#hint{margin-top:8px; font-size:14px; font-style:italic; color:var(--ink-dim)}
+#dots{display:flex; gap:7px; justify-content:center; margin-top:12px}
+#dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}
+#dots i.done{background:var(--accent2)}
+#dots i.now{background:var(--accent); transform:scale(1.25)}
+#btnNext, .bigbtn{
+  display:block; width:100%; max-width:560px; margin:14px auto 0;
+  min-height:52px; border-radius:14px; border:1px solid var(--line);
+  background:var(--btn); color:var(--btn-ink); font:600 16px/1 inherit;
+  font-family:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent;
+}
+#btnNext:disabled{background:var(--btn-dim); color:var(--btn-dim-ink); cursor:default}
+#btnAgain{
+  display:inline-block; margin-top:10px; padding:8px 14px; border-radius:999px;
+  border:1px solid var(--line); background:transparent; color:var(--ink-dim);
+  font:italic 13px inherit; font-family:inherit; cursor:pointer;
+}
+/* tool (sound bench) */
+#tool{position:fixed; left:0; right:0; bottom:0; z-index:6; background:var(--panel);
+  border-top:1px solid var(--line); padding:12px 14px calc(12px + env(safe-area-inset-bottom));
+  max-height:64vh; overflow:auto; text-align:center}
+.chips{display:flex; gap:6px; justify-content:center; margin-bottom:10px}
+.chip{
+  min-height:46px; padding:5px 12px; border-radius:999px; border:1px solid var(--line);
+  background:var(--panel2); color:var(--ink); font:14.5px inherit; font-family:inherit; cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.chip small{display:block; font-size:11px; color:var(--ink-dim); font-style:italic}
+.chip[aria-pressed=true]{border-color:var(--point); box-shadow:0 0 0 1px var(--point) inset}
+#timers .chip{min-height:38px; padding:4px 12px; font-size:13.5px}
+#time{font-size:26px; font-variant-numeric:tabular-nums; margin:0 0 6px; min-height:32px}
+#time small{font-size:13.5px; color:var(--ink-dim); font-style:italic}
+#btnPlay{min-height:60px; font-size:17px; border-radius:16px; margin-top:6px}
+.rowline{display:flex; align-items:center; justify-content:center; gap:10px; margin-top:10px}
+.rowline label{font-size:13.5px; font-style:italic; color:var(--ink-dim)}
+#lvl{accent-color:var(--point); width:120px; height:26px}
+#btnMusic{min-height:40px; padding:5px 13px; font-size:13.5px}
+#note{margin-top:9px; font-size:12px; font-style:italic; color:var(--ink-dim)}
+#btnMore{min-height:44px; margin-top:8px; padding:6px 18px; border-radius:999px;
+  border:1px solid var(--line); background:transparent; color:var(--ink-dim);
+  font:italic 13.5px inherit; font-family:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent}
+/* info sheet */
+#sheet{position:fixed; inset:0; z-index:20; display:flex; align-items:flex-end; background:rgba(4,8,12,.55)}
+#sheet[hidden]{display:none}
+#sheetCard{background:var(--panel); border-top:1px solid var(--line); width:100%; max-height:78vh; overflow:auto;
+  padding:20px 20px calc(20px + env(safe-area-inset-bottom)); border-radius:18px 18px 0 0}
+#sheetCard h2{font-size:18px; margin-bottom:10px}
+#sheetCard p{font-size:14.5px; margin-bottom:10px; max-width:36em}
+#sheetCard .refs{font-size:12.5px; color:var(--ink-dim); font-style:italic}
+#btnCloseSheet{margin-top:6px; min-height:48px; width:100%; border-radius:12px; border:1px solid var(--line);
+  background:var(--panel2); color:var(--ink); font:15px inherit; font-family:inherit; cursor:pointer}
+@media (min-width:900px){
+  #sheet{align-items:center; justify-content:center}
+  #sheetCard{max-width:520px; border-radius:18px; border:1px solid var(--line)}
+}
+[hidden]{display:none !important}
+</style>
+</head>
+<body>
+<header>
+  <div id="wordmark">Two Tones, One Beat</div>
+  <div id="corner">
+    <button class="pill" id="btnBack" aria-label="Back" title="Back"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="pill" id="btnReset" aria-label="Start over" title="Start over"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M4 10a8 8 0 1 1 2 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M4 4v6h6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="pill" id="btnTheme" aria-label="Use warm paper mode" title="Use warm paper mode" aria-pressed="false"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="12" cy="12" r="8.4" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M12 3.6a8.4 8.4 0 0 1 0 16.8z" fill="currentColor"/></svg></button>
+    <button class="pill" id="btnInfo" aria-label="About this app" title="About this app"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="12" cy="12" r="8.6" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M12 11v5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.8" r="1.3" fill="currentColor"/></svg></button>
+  </div>
+</header>
+<main><canvas id="cv"></canvas></main>
+<section id="panel">
+  <p id="beatText"></p>
+  <p id="hint"></p>
+  <div id="dots" aria-hidden="true"></div>
+  <button id="btnNext">Next</button>
+  <button id="btnAgain" hidden>Play again</button>
+</section>
+<section id="tool" hidden>
+  <button id="btnPlay" class="bigbtn">Play</button>
+  <button id="btnMore" aria-expanded="false" aria-controls="more">More</button>
+  <div id="more" hidden>
+    <div class="chips" id="presets">
+      <button class="chip" data-p="0">Focus<small>beta &middot; 14 Hz wobble</small></button>
+      <button class="chip" data-p="1">Calm<small>alpha &middot; 8 Hz wobble</small></button>
+      <button class="chip" data-p="2">Sleep<small>delta &middot; 2.5 Hz wobble</small></button>
+    </div>
+    <div class="chips" id="timers">
+      <button class="chip" data-t="0">No timer</button>
+      <button class="chip" data-t="15">15 min</button>
+      <button class="chip" data-t="25">25 min</button>
+      <button class="chip" data-t="50">50 min</button>
+    </div>
+    <div id="time">&nbsp;</div>
+    <div class="rowline">
+      <button class="chip" id="btnMusic" aria-pressed="false">Music layer: off</button>
+      <label for="lvl">Level</label>
+      <input type="range" id="lvl" min="0" max="100" value="55">
+    </div>
+  </div>
+  <p id="note">Headphones on - each ear needs its own tone. The wobble only exists between them.</p>
+</section>
+<div id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div id="sheetCard">
+    <h2 id="sheetTitle">About Two Tones, One Beat</h2>
+    <p>Play a slightly different steady tone in each ear and your brain hears a slow wobble at the difference between them. That wobble is called a binaural beat.</p>
+    <p>This bench plays those tones and nothing else - no tracks, no files, no accounts, no cost. The optional music layer is generated live by the same little engine, so the app works fully offline.</p>
+    <p>An honest note: research on binaural beats and focus is mixed. Some people settle faster with them, some hear only a hum. Treat it as an experiment on yourself, not a promise. If a preset feels like too much, pick a slower one or turn the level down.</p>
+    <p>Headphones are required - speakers let the two tones mix in the air, and the effect is gone.</p>
+    <p class="refs">Everything here is synthesized in your browser with the Web Audio API. Nothing is recorded, uploaded, or saved beyond your sound on/off and color choices on this device.</p>
+    <button id="btnCloseSheet">Close</button>
+  </div>
+</div>
+<script>
+/* ---------- audio engine (Web Audio only, nothing loaded) ---------- */
+const Sound=(()=>{
+  const KEY='playground.sound.v1';
+  let ctx=null,master=null,muted=false;
+  try{muted=localStorage.getItem(KEY)!=='on'}catch(e){}
+  const RM=matchMedia('(prefers-reduced-motion: reduce)');
+  function ac(){if(!ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
+    ctx=new AC();master=ctx.createGain();master.gain.value=muted?0:1;master.connect(ctx.destination);}
+    if(ctx.state==='suspended')ctx.resume();return ctx;}
+  function setMuted(m){muted=m;try{localStorage.setItem(KEY,m?'off':'on')}catch(e){}
+    if(master)master.gain.linearRampToValueAtTime(m?0:1,ctx.currentTime+.06);}
+  function env(g,t0,a,d,peak){g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(peak,t0+a);g.gain.exponentialRampToValueAtTime(.0001,t0+a+d);}
+  function tone(f0,f1,dur,type,peak,when=0){if(muted)return;const c=ac();if(!c)return;const t0=c.currentTime+when,
+    o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f0,t0);
+    if(f1)o.frequency.exponentialRampToValueAtTime(f1,t0+dur);env(g,t0,.012,dur,peak);o.connect(g).connect(master);o.start(t0);o.stop(t0+dur+.1);}
+  const cues={confirm:()=>tone(660,880,.16,'sine',.16),back:()=>tone(520,392,.16,'sine',.13),
+    phase:i=>tone(420+i*40,0,.22,'triangle',.11),finale:()=>{[523,659,784].forEach((f,i)=>tone(f,0,.5,'sine',.13,i*.13));},
+    chime:()=>{[392,523].forEach((f,i)=>tone(f,0,.9,'sine',.14,i*.4));}};
+  /* binaural pair: L carrier, R carrier+beat, hard-panned */
+  let bb=null;
+  function binauralStart(carrier,beat,level){
+    binauralStop(true);const c=ac();if(!c)return null;
+    const out=c.createGain();out.gain.value=level==null?.16:level;out.connect(master);
+    const pL=c.createStereoPanner(),pR=c.createStereoPanner();pL.pan.value=-1;pR.pan.value=1;
+    const gL=c.createGain(),gR=c.createGain();gL.gain.value=.5;gR.gain.value=.5;
+    const oL=c.createOscillator(),oR=c.createOscillator();oL.type='sine';oR.type='sine';
+    oL.frequency.value=carrier;oR.frequency.value=carrier+beat;
+    oL.connect(gL).connect(pL).connect(out);oR.connect(gR).connect(pR).connect(out);
+    const sum=c.createGain();sum.gain.value=1;gL.connect(sum);gR.connect(sum);
+    const an=c.createAnalyser();an.fftSize=2048;sum.connect(an);
+    oL.start();oR.start();
+    bb={oL,oR,out,an,carrier,beat};
+    return bb;
+  }
+  function binauralStop(now,fade){if(!bb)return;const o=bb;bb=null;
+    try{if(now&&!fade){o.oL.stop();o.oR.stop();}else{const f=fade||.4;
+      o.out.gain.cancelScheduledValues(ctx.currentTime);
+      o.out.gain.setValueAtTime(o.out.gain.value,ctx.currentTime);
+      o.out.gain.linearRampToValueAtTime(0,ctx.currentTime+f);
+      setTimeout(()=>{try{o.oL.stop();o.oR.stop();}catch(e){}},(f+.2)*1000);}}catch(e){}}
+  function binauralSet(carrier,beat){if(!bb)return;const t=ctx.currentTime;
+    bb.oL.frequency.linearRampToValueAtTime(carrier,t+.3);bb.oR.frequency.linearRampToValueAtTime(carrier+beat,t+.3);
+    bb.carrier=carrier;bb.beat=beat;}
+  function binauralLevel(v){if(bb)bb.out.gain.linearRampToValueAtTime(v,ctx.currentTime+.1);}
+  function analyser(){return bb?bb.an:null;}
+  /* generative music layer: slow pentatonic plucks through lowpass + feedback delay */
+  let amb=null;
+  function ambientStart(){if(amb)return;const c=ac();if(!c)return;
+    const g=c.createGain();g.gain.value=0;g.gain.linearRampToValueAtTime(.09,c.currentTime+2.5);
+    const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=850;
+    const dly=c.createDelay(1);dly.delayTime.value=.42;const fb=c.createGain();fb.gain.value=.3;
+    const wet=c.createGain();wet.gain.value=.32;
+    g.connect(lp);lp.connect(master);lp.connect(dly);dly.connect(fb).connect(dly);dly.connect(wet).connect(master);
+    const scale=[0,3,5,7,10,12,15],base=110;let timer=0;
+    function note(){if(!amb)return;
+      const n=scale[Math.floor(Math.random()*scale.length)],f=base*Math.pow(2,n/12)*2;
+      const o=c.createOscillator();o.type=Math.random()<.5?'triangle':'sine';o.frequency.value=f;
+      const og=c.createGain();const t=c.currentTime;
+      og.gain.setValueAtTime(0,t);og.gain.linearRampToValueAtTime(.5,t+1.1);og.gain.exponentialRampToValueAtTime(.0001,t+3.6);
+      o.connect(og).connect(g);o.start(t);o.stop(t+3.9);
+      timer=setTimeout(note,(RM.matches?2600:1700)+Math.random()*2200);}
+    amb={stop(fade){clearTimeout(timer);const gg=g;amb=null;const f=fade||.9;
+      gg.gain.cancelScheduledValues(c.currentTime);
+      gg.gain.setValueAtTime(gg.gain.value,c.currentTime);
+      gg.gain.linearRampToValueAtTime(0,c.currentTime+f);setTimeout(()=>{try{gg.disconnect()}catch(e){}},(f+.5)*1000);}};
+    note();}
+  function ambientStop(fade){if(amb)amb.stop(fade);}
+  function ambientOn(){return !!amb;}
+  return {ac,cues,setMuted,get muted(){return muted},binauralStart,binauralStop,binauralSet,binauralLevel,analyser,
+    ambientStart,ambientStop,ambientOn,get ctx(){return ctx}};
+})();
+</script>
+<script>
+/* ---------- theme ---------- */
+(()=>{const b=document.getElementById('btnTheme');
+  function apply(m,persist){document.documentElement.dataset.mode=m;
+    const l=m==='dark'?'Use warm paper mode':'Use dark mode';b.setAttribute('aria-label',l);b.title=l;b.setAttribute('aria-pressed',String(m==='paper'));
+    if(persist)try{localStorage.setItem('playground.color-mode.v1',m)}catch(e){}}
+  b.addEventListener('click',()=>apply(document.documentElement.dataset.mode==='dark'?'paper':'dark',true));
+  let m='dark';try{m=localStorage.getItem('playground.color-mode.v1')||'dark'}catch(e){}
+  apply(m==='paper'?'paper':'dark');
+})();
+/* ---------- sound pill ---------- */
+(()=>{const btn=document.createElement('button');btn.id='btnSound';btn.className='pill';btn.type='button';
+  const ON='<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 9c1.2 1 1.2 5 0 6M18.5 7c2 1.8 2 8.2 0 10" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>';
+  const OFF='<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" opacity=".45"/><path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+  function paint(){btn.innerHTML=Sound.muted?OFF:ON;const l=Sound.muted?'Turn sound on':'Turn sound off';btn.setAttribute('aria-label',l);btn.title=l;btn.setAttribute('aria-pressed',String(!Sound.muted));}
+  btn.addEventListener('click',()=>{Sound.setMuted(!Sound.muted);paint();if(!Sound.muted)Sound.cues.confirm();});
+  paint();document.getElementById('corner').appendChild(btn);
+})();
+/* ---------- info sheet ---------- */
+(()=>{const s=document.getElementById('sheet');
+  document.getElementById('btnInfo').addEventListener('click',()=>{s.hidden=false;Sound.cues.confirm();});
+  document.getElementById('btnCloseSheet').addEventListener('click',()=>{s.hidden=true;Sound.cues.back();});
+  s.addEventListener('click',e=>{if(e.target===s)s.hidden=true;});
+})();
+</script>
+<script>
+/* ---------- journey + scene + bench ---------- */
+(()=>{
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const cv=document.getElementById('cv'),g=cv.getContext('2d');
+const panel=document.getElementById('panel'),beatText=document.getElementById('beatText'),
+  hintEl=document.getElementById('hint'),dotsEl=document.getElementById('dots'),
+  btnNext=document.getElementById('btnNext'),btnAgain=document.getElementById('btnAgain'),
+  toolEl=document.getElementById('tool');
+const BEATS=[
+  {t:'Two steady tones - one for each ear. Your brain does the rest.',h:'Headphones on for this one.',gate:null},
+  {t:'Left ear: a steady hum, 200 cycles per second.',h:'Tap the left ear to hear it.',gate:'L'},
+  {t:'Right ear: almost the same hum, at 210.',h:'Tap the right ear to hear it.',gate:'R'},
+  {t:'Both at once, and your brain hears a third thing: a slow wobble, 10 times a second.',h:'Tap the head to hear both together.',gate:'B'},
+  {t:'That wobble rate is the \u201cbeat\u201d. Slow to fast, the rates sit in bands with old names.',h:'Tap a band to hear its wobble.',gate:'band'},
+  {t:'Does it work? The evidence is mixed - some people settle faster, some hear only a hum. The honest test is your own.',h:'',gate:null,finale:true},
+];
+const BANDS=[
+  {n:'delta',gr:'\u03b4',range:'1-4 Hz',beat:2.5,use:'deep sleep'},
+  {n:'theta',gr:'\u03b8',range:'4-8 Hz',beat:6,use:'drifting, meditation'},
+  {n:'alpha',gr:'\u03b1',range:'8-13 Hz',beat:10,use:'calm, unwinding'},
+  {n:'beta',gr:'\u03b2',range:'13-30 Hz',beat:16,use:'alert, focused'},
+];
+const PRESETS=[
+  {n:'Focus',beat:14,carrier:220},
+  {n:'Calm',beat:8,carrier:200},
+  {n:'Sleep',beat:2.5,carrier:170},
+];
+let beat=0,mode='journey',gates={},selBand=-1;
+let W=0,H=0,DPR=1,sceneH=0,hit=[];
+function resize(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;
+  cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';
+  g.setTransform(DPR,0,0,DPR,0,0);
+  const oh=(mode==='journey'?panel:toolEl).offsetHeight||0;sceneH=Math.max(120,H-oh);}
+addEventListener('resize',resize);
+function vars(){const s=getComputedStyle(document.documentElement);
+  return {bg:s.getPropertyValue('--bg').trim(),ink:s.getPropertyValue('--ink').trim(),
+    dim:s.getPropertyValue('--ink-dim').trim(),acc:s.getPropertyValue('--accent').trim(),
+    acc2:s.getPropertyValue('--accent2').trim(),line:s.getPropertyValue('--line').trim(),
+    p2:s.getPropertyValue('--panel2').trim()};}
+/* drawing helpers */
+function wave(x0,x1,y,amp,k,phase,col,lw,env){
+  g.strokeStyle=col;g.lineWidth=lw;g.lineCap='round';g.beginPath();
+  for(let x=x0;x<=x1;x+=3){const e=env?env((x-x0)/(x1-x0)):1;
+    const yy=y+amp*e*Math.sin(k*(x-x0)-phase);x===x0?g.moveTo(x,yy):g.lineTo(x,yy);}
+  g.stroke();}
+function ear(x,y,r,col,on,lw2){
+  g.strokeStyle=col;g.lineWidth=lw2||2.5;g.beginPath();g.arc(x,y,r,0,7);g.stroke();
+  g.beginPath();g.arc(x,y,r*.45,-.8,2.6);g.stroke();
+  if(on){g.fillStyle=col;g.globalAlpha=.14;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.globalAlpha=1;}}
+function label(txt,x,y,col,size,align){g.fillStyle=col;fontSz(size);g.textAlign=align||'center';
+  g.fillText(txt,x,y);}
+function fontSz(s){g.font='italic '+s+'px Georgia,serif';}
+function hitRect(x,y,w,h,id){hit.push({x,y,w,h,id});}
+/* per-beat scenes */
+function drawScene(t,v){
+  hit=[];
+  g.fillStyle=v.bg;g.fillRect(0,0,W,H);
+  const cy=sceneH*.5;
+  if(mode==='bench'){drawBench(t,v,cy);return;}
+  if(beat<=3){
+    /* one listener, top-down. waves arrive from the edges. */
+    const r=Math.max(36,Math.min(64,sceneH*.15,W*.14));
+    const hx=W/2, ph=t*2.2, amp=Math.min(24,sceneH*.055);
+    const lLit=beat===1||beat===3||gates.L&&beat>1, rLit=beat===2||beat===3||gates.R&&beat>2;
+    const lCol=lLit?v.acc:v.line, rCol=rLit?v.acc2:v.line;
+    const lx1=hx-r-20, rx0=hx+r+20;
+    wave(26,lx1,cy,amp,.085,ph,lCol,lLit?3.5:2);
+    wave(rx0,W-26,cy,amp,.09,ph,rCol,rLit?3.5:2);
+    /* head */
+    g.strokeStyle=v.ink;g.lineWidth=2.5;g.beginPath();g.arc(hx,cy,r,0,7);g.stroke();
+    /* ear ticks */
+    function tick(side,col,on){const ex=hx+side*(r+9);
+      g.strokeStyle=col;g.lineWidth=on?3.5:2.5;g.beginPath();
+      g.arc(hx+side*r,cy,9,side<0?Math.PI-.9:-.9+0,side<0?Math.PI+.9:.9);g.stroke();
+      if(on){g.fillStyle=col;g.globalAlpha=.16;g.beginPath();g.arc(ex,cy,15,0,7);g.fill();g.globalAlpha=1;}}
+    tick(-1,lCol,lLit);tick(1,rCol,rLit);
+    fontSz(13);g.fillStyle=v.dim;g.textAlign='center';
+    if(beat===0){g.fillText('200 Hz',(26+lx1)/2,cy-r*.55);g.fillText('210 Hz',(rx0+W-26)/2,cy-r*.55);}
+    if(beat===1){g.fillText('left ear',hx-r-14,cy+r+28);hitRect(0,cy-r-30,hx,cy+r+70,'L');}
+    if(beat===2){g.fillText('right ear',hx+r+14,cy+r+28);hitRect(hx,cy-r-30,W-hx,cy+r+70,'R');}
+    if(beat===3){
+      const wob=.35+.65*(.5+.5*Math.cos(t*Math.PI*1.2));
+      wave(hx-r+14,hx+r-14,cy,(r-20)*.52*wob,.32,ph*1.2,v.ink,3);
+      g.fillStyle=v.dim;g.fillText('what your brain hears',hx,cy+r+28);
+      hitRect(hx-r-14,cy-r-14,2*(r+14),2*(r+14),'B');
+    }
+  } else if(beat===4){
+    /* four quiet rows, one per band */
+    const rh=Math.min(58,(sceneH-70)/BANDS.length-10),gap=9,
+      top=Math.max(70,sceneH*.54-(BANDS.length*(rh+gap)-gap)/2),
+      rw=Math.min(W-40,430);
+    BANDS.forEach((b,i)=>{
+      const x=(W-rw)/2,y=top+i*(rh+gap),on=i===selBand;
+      g.fillStyle=v.p2;g.globalAlpha=on?1:.72;
+      g.beginPath();g.roundRect(x,y,rw,rh,14);g.fill();g.globalAlpha=1;
+      if(on){g.strokeStyle=v.acc;g.lineWidth=1.6;g.beginPath();g.roundRect(x,y,rw,rh,14);g.stroke();
+        const wob=.4+.6*(.5+.5*Math.cos(t*Math.PI*b.beat*.12));
+        wave(x+16,x+rw-16,y+rh-7,4.5*wob,.5,t*3,v.acc,2);}
+      g.textAlign='left';g.fillStyle=v.ink;fontSz(15.5);
+      g.fillText(b.gr+'  '+b.n,x+18,y+22);
+      g.fillStyle=v.dim;fontSz(12);g.fillText(b.range,x+18,y+38);
+      g.textAlign='right';fontSz(12.5);g.fillStyle=on?v.acc:v.dim;
+      g.fillText(b.use,x+rw-18,y+rh/2+4);
+      hitRect(x,y,rw,rh,i);
+    });
+  } else if(beat===5){
+    const cx=W/2,breath=RM.matches?.5:.5+.5*Math.sin(t*1.1);
+    for(let i=0;i<3;i++){g.strokeStyle=i%2?v.acc2:v.acc;g.globalAlpha=.42-.12*i;
+      g.lineWidth=2;g.beginPath();
+      g.arc(cx,cy,50+i*34+breath*10,0,7);g.stroke();}
+    g.globalAlpha=1;
+    const gr=g.createRadialGradient(cx,cy-8,4,cx,cy,44);
+    gr.addColorStop(0,v.acc);gr.addColorStop(1,v.acc2);
+    g.fillStyle=gr;g.beginPath();g.arc(cx,cy,28+breath*6,0,7);g.fill();
+  }
+}
+/* bench scene: live sum waveform + breathing disc */
+const PRESEL={i:0};let playing=false,timerEnd=0,timerLeft=0,timerChip=50;
+function drawBench(t,v,cy){
+  const cx=W/2;
+  const beatHz=PRESETS[PRESEL.i].beat;
+  const breath=RM.matches?.5:.5+.5*Math.sin(t*beatHz*.35);
+  const R=Math.min(Math.max(86,W*.12),sceneH*.3);
+  /* halo rings */
+  g.lineWidth=1.6;
+  for(let i=0;i<2;i++){g.strokeStyle=i?v.acc2:v.acc;g.globalAlpha=playing?.28-.1*i:.14;
+    g.beginPath();g.arc(cx,cy,R+18+i*26+breath*8,0,7);g.stroke();}
+  g.globalAlpha=1;
+  /* the tone object: a soft warm disc */
+  const r=playing?R*.62+breath*10:R*.62;
+  const gr=g.createRadialGradient(cx,cy-r*.3,4,cx,cy,r);
+  gr.addColorStop(0,v.acc);gr.addColorStop(1,v.acc2);
+  g.globalAlpha=playing?1:.45;
+  g.fillStyle=gr;g.beginPath();g.arc(cx,cy,r,0,7);g.fill();g.globalAlpha=1;
+  /* preset name below the disc, clear of the wave band */
+  g.fillStyle=v.dim;fontSz(14);g.textAlign='center';
+  g.fillText(PRESETS[PRESEL.i].n.toLowerCase(),cx,cy+R+58);
+  /* live sum waveform through the middle, clamped inside the halo */
+  const an=Sound.analyser();
+  const maxAmp=Math.min(sceneH*.26,R*.82);
+  if(playing&&an){const buf=new Float32Array(an.fftSize);an.getFloatTimeDomainData(buf);
+    const cols=Math.min(240,Math.max(60,Math.floor((W-80)/4))),x0=40,x1=W-40;
+    const env=[];
+    for(let c=0;c<cols;c++){const a=Math.floor(buf.length*c/cols),b2=Math.floor(buf.length*(c+1)/cols);
+      let m=0;for(let i=a;i<b2;i++)m=Math.max(m,Math.abs(buf[i]));env.push(m);}
+    for(let pass=0;pass<2;pass++)for(let c=0;c<cols;c++){let s=0,n2=0;
+      for(let k=-7;k<=7;k++){const j=c+k;
+      if(j>=0&&j<cols){s+=env[j];n2++;}}env[c]=s/n2;}
+    const fade=c=>{const u=c/(cols-1),e=Math.min(u,1-u)/.16;
+      return e>=1?1:e*e*(3-2*e);};
+    const yAt=c=>Math.tanh(env[c]*1.7)*maxAmp*(.3+.7*fade(c));
+    const hx=v.ink,rgba=a=>{const n=parseInt(hx.slice(1),16);
+      return 'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+a+')';};
+    const grad=g.createLinearGradient(x0,0,x1,0);
+    grad.addColorStop(0,rgba(0));grad.addColorStop(.14,rgba(.85));
+    grad.addColorStop(.86,rgba(.85));grad.addColorStop(1,rgba(0));
+    g.lineWidth=2.2;g.strokeStyle=grad;g.lineCap='round';
+    g.shadowColor=rgba(.45);g.shadowBlur=9;
+    g.beginPath();for(let c=0;c<cols;c++){const x=x0+(x1-x0)*c/(cols-1);c?g.lineTo(x,cy-yAt(c)):g.moveTo(x,cy-yAt(c));}g.stroke();
+    g.beginPath();for(let c=0;c<cols;c++){const x=x0+(x1-x0)*c/(cols-1);c?g.lineTo(x,cy+yAt(c)):g.moveTo(x,cy+yAt(c));}g.stroke();
+    g.shadowBlur=0;}
+  else wave(40,W-40,cy,9,.05,t,v.line,2);
+}
+/* journey plumbing */
+function renderDots(){dotsEl.innerHTML='';BEATS.forEach((_,i)=>{const d=document.createElement('i');
+  if(i<beat)d.className='done';if(i===beat)d.className='now';dotsEl.appendChild(d);});}
+function gateOK(){const gt=BEATS[beat].gate;if(!gt)return true;
+  if(gt==='band')return selBand>=0;return !!gates[gt];}
+function showBeat(){
+  const b=BEATS[beat];beatText.textContent=b.t;hintEl.textContent=b.h;hintEl.hidden=!b.h;
+  renderDots();btnAgain.hidden=!b.finale;
+  btnNext.textContent=b.finale?'Open the sound bench':'Next';
+  btnNext.disabled=!gateOK();resize();}
+function goNext(){
+  if(beat===BEATS.length-1){openBench();Sound.cues.finale();return;}
+  beat++;selBand=-1;gates={};Sound.binauralStop();showBeat();Sound.cues.phase(beat);}
+function goBack(){if(mode==='bench')return;
+  if(beat>0){beat--;selBand=-1;gates={};Sound.binauralStop();showBeat();Sound.cues.back();}}
+btnNext.addEventListener('click',()=>{if(gateOK())goNext();});
+btnAgain.addEventListener('click',()=>{beat=0;selBand=-1;gates={};Sound.binauralStop();showBeat();Sound.cues.back();});
+document.getElementById('btnBack').addEventListener('click',goBack);
+document.getElementById('btnReset').addEventListener('click',()=>{beat=0;selBand=-1;gates={};
+  Sound.binauralStop();showBeat();Sound.cues.back();});
+/* canvas taps */
+cv.addEventListener('pointerdown',e=>{
+  Sound.ac();
+  const x=e.clientX,y=e.clientY;
+  for(const h of hit){if(x>=h.x&&x<=h.x+h.w&&y>=h.y&&y<=h.y+h.h){
+    if(mode==='journey'&&beat>=1&&beat<=3&&(h.id==='L'||h.id==='R'||h.id==='B')){
+      gates[h.id]=true;
+      if(h.id==='L')Sound.binauralStart(200,0,.18);
+      if(h.id==='R')Sound.binauralStart(210,0,.18);
+      if(h.id==='B')Sound.binauralStart(200,10,.18);
+      Sound.cues.confirm();btnNext.disabled=!gateOK();return;}
+    if(mode==='journey'&&beat===4&&typeof h.id==='number'){
+      selBand=h.id;gates.band=true;Sound.binauralStart(210,BANDS[h.id].beat,.16);
+      Sound.cues.confirm();btnNext.disabled=!gateOK();return;}
+  }}});
+/* bench */
+const chipsP=[...document.querySelectorAll('#presets .chip')],
+  chipsT=[...document.querySelectorAll('#timers .chip')],
+  timeEl=document.getElementById('time'),btnPlay=document.getElementById('btnPlay'),
+  btnMusic=document.getElementById('btnMusic'),lvl=document.getElementById('lvl'),
+  btnMore=document.getElementById('btnMore'),more=document.getElementById('more'),
+  noteEl=document.getElementById('note'),noteTxt=noteEl.textContent;
+const store={load(){try{return JSON.parse(localStorage.getItem('playground.bench.v1'))||{}}catch(e){return{}}},
+  save(){try{localStorage.setItem('playground.bench.v1',JSON.stringify({p:PRESEL.i,t:timerChip,
+    m:btnMusic.getAttribute('aria-pressed')==='true',l:+lvl.value}))}catch(e){}}};
+btnMore.addEventListener('click',()=>{more.hidden=!more.hidden;
+  btnMore.setAttribute('aria-expanded',String(!more.hidden));
+  btnMore.textContent=more.hidden?'More':'Less';Sound.cues.confirm();});
+function paintChips(){chipsP.forEach((c,i)=>c.setAttribute('aria-pressed',String(i===PRESEL.i)));
+  chipsT.forEach(c=>c.setAttribute('aria-pressed',String(+c.dataset.t===timerChip)));}
+chipsP.forEach((c,i)=>c.addEventListener('click',()=>{PRESEL.i=i;paintChips();Sound.cues.confirm();store.save();
+  if(playing)Sound.binauralSet(PRESETS[i].carrier,PRESETS[i].beat);}));
+chipsT.forEach(c=>c.addEventListener('click',()=>{timerChip=+c.dataset.t;paintChips();Sound.cues.confirm();store.save();
+  if(playing&&timerChip>0){timerEnd=performance.now()+timerChip*60000;}paintTime();}));
+function paintTime(){if(timerChip>0&&playing){const s=Math.max(0,Math.round(timerLeft/1000));
+    timeEl.innerHTML=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+  else timeEl.innerHTML=timerChip>0?timerChip+'<small> min</small>':'<small>no timer</small>';}
+btnPlay.addEventListener('click',()=>{
+  if(playing){playing=false;Sound.binauralStop(false,1.2);Sound.ambientStop(1.2);
+    btnPlay.textContent='Play';Sound.cues.back();paintTime();return;}
+  playing=true;const p=PRESETS[PRESEL.i];
+  Sound.binauralStart(p.carrier,p.beat,lvl.value/100*.3);
+  if(btnMusic.getAttribute('aria-pressed')==='true')Sound.ambientStart();
+  if(timerChip>0)timerEnd=performance.now()+timerChip*60000;
+  btnPlay.textContent='Pause';Sound.cues.confirm();paintTime();});
+btnMusic.addEventListener('click',()=>{
+  if(Sound.ambientOn()){Sound.ambientStop();btnMusic.textContent='Music layer: off';btnMusic.setAttribute('aria-pressed','false');}
+  else{Sound.ambientStart();btnMusic.textContent='Music layer: on';btnMusic.setAttribute('aria-pressed','true');Sound.cues.confirm();}
+  store.save();});
+lvl.addEventListener('input',()=>{Sound.binauralLevel(lvl.value/100*.3);store.save();});
+setInterval(()=>{if(playing&&timerChip>0){timerLeft=timerEnd-performance.now();
+  if(timerLeft<=0){playing=false;Sound.cues.chime();Sound.binauralStop(false,3);Sound.ambientStop(3);
+    btnPlay.textContent='Play';noteEl.textContent='Time - take a breath.';
+    setTimeout(()=>{noteEl.textContent=noteTxt;},7000);
+    timeEl.innerHTML='<small>time - take a breath</small>';return;}paintTime();}},500);
+function openBench(){mode='bench';panel.hidden=true;toolEl.hidden=false;Sound.binauralStop();
+  const sv=store.load();
+  if(sv.p!=null&&PRESETS[sv.p])PRESEL.i=sv.p;
+  if(sv.t!=null)timerChip=sv.t;
+  if(sv.l!=null)lvl.value=sv.l;
+  if(sv.m){btnMusic.textContent='Music layer: on';btnMusic.setAttribute('aria-pressed','true');}
+  paintChips();paintTime();resize();}
+/* desktop arrow keys on the journey */
+addEventListener('keydown',e=>{
+  if(innerWidth<900)return;
+  if(!document.getElementById('sheet').hidden)return;
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(mode!=='journey')return;
+  if(e.key==='ArrowRight'||e.key===' '){if(gateOK()){e.preventDefault();goNext();}}
+  else if(e.key==='ArrowLeft'){e.preventDefault();goBack();}});
+/* first gesture unlocks audio */
+addEventListener('pointerdown',()=>Sound.ac(),{capture:true});
+/* loop */
+let t0=performance.now();
+function frame(now){let t=(now-t0)/1000;if(RM.matches)t*=.25;
+  drawScene(t,vars());requestAnimationFrame(frame);}
+/* deep links for testing */
+const Q=new URLSearchParams(location.search);
+if(Q.get('bench')==='1'){openBench();}
+else{const b=parseInt(Q.get('beat')||'0',10);
+  beat=Math.max(0,Math.min(BEATS.length-1,isNaN(b)?0:b));
+  if(beat>0){gates={L:true,R:true,B:true,band:true};selBand=1;}
+  showBeat();}
+paintChips();resize();requestAnimationFrame(frame);
+window.__waves={get step(){return beat},get mode(){return mode},get playing(){return playing},
+  nextDisabled:()=>btnNext.disabled,openBench,
+  play:()=>{if(!playing)btnPlay.click();},setPreset:i=>chipsP[i].click(),
+  tapBand:i=>{selBand=i;gates.band=true;btnNext.disabled=false;},
+  get selBand(){return selBand}};
+})();
+</script>
+</body>
+</html>

@@ -25,6 +25,8 @@ Standing fleet rule: a new app goes into its category repo as a new folder and d
 | solar-cell-lab/ | Solar Cell | https://solar-cell-lab.pages.dev/ |
 | led-lab-4x2/ | LED Lab | https://led-lab-4x2.pages.dev/ |
 | sound-string-lab/ | Seeing Sound | https://sound-string-lab.netlify.app/ |
+| two-tones-one-beat/ | Two Tones, One Beat | https://two-tones-one-beat.netlify.app/ |
+| seeing-sound-five/ | Seeing Sound (five strings) | https://seeing-sound-five.vercel.app/ |
 | stored-energy-lab/ | The Stored-Energy Lab | https://stored-energy-lab.netlify.app/ |
 | tallest-mountain-lab/ | The Tallest Mountain? | https://tallest-mountain-lab.netlify.app/ |
 | flash-bucket/ | The Flash Bucket | https://flash-bucket.pages.dev/ |
