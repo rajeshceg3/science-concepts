@@ -28,3 +28,4 @@ Standing fleet rule: a new app goes into its category repo as a new folder and d
 | stored-energy-lab/ | The Stored-Energy Lab | https://stored-energy-lab.netlify.app/ |
 | tallest-mountain-lab/ | The Tallest Mountain? | https://tallest-mountain-lab.netlify.app/ |
 | flash-bucket/ | The Flash Bucket | https://flash-bucket.pages.dev/ |
+| motor/ | How Motors Turn (live snapshot, unverified as r34) | https://how-motors-turn.pages.dev/ |
