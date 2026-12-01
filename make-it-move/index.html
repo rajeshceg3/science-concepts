@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBF4E6">
+<meta name="robots" content="noindex">
+<title>Make It Move</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23FBF4E6'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23E2603B' stroke='%233A2F27' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <button id="back" class="quiet" type="button" aria-label="Back" hidden>
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div id="title" class="title"></div>
+    <div class="tools">
+      <button id="snd" class="quiet" type="button" aria-pressed="false" aria-label="Sound is off. Tap to turn on.">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><g id="sndOn"><path d="M15.5 9a4 4 0 010 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M18 6.5a7.5 7.5 0 010 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g><path id="sndOff" d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </button>
+      <button id="theme" class="quiet" type="button" aria-label="Switch to dark colors">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path id="themeIcon" d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z" fill="currentColor"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section id="home" class="home">
+      <div class="homeinner">
+        <h1>What shall we<br>make move?</h1>
+        <form id="ask" autocomplete="off">
+          <div class="field">
+            <input id="q" type="text" inputmode="text" enterkeyhint="go" maxlength="80" placeholder="ball rolling down a hill" aria-label="Say or type what you want to see move">
+            <button id="mic" class="mic" type="button" aria-label="Say it" hidden>
+              <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0013 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+          <p id="homeNote" class="note" role="status"></p>
+          <div id="maybe" class="chips maybe" hidden></div>
+          <button id="go" class="big go" type="submit" hidden>Make it move</button>
+        </form>
+        <div id="chips" class="chips"></div>
+      </div>
+    </section>
+
+    <section id="lab" class="lab" hidden>
+      <div class="stagewrap" id="stagewrap">
+        <canvas id="stage" aria-label="The scene"></canvas>
+        <button id="replay" class="replay" type="button" aria-label="Play again" hidden>
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 12a7 7 0 107-7H8M8 2L5 5l3 3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div id="confetti" class="confetti" aria-hidden="true"></div>
+      </div>
+      <div id="readout" class="readout" aria-live="off"></div>
+      <div class="card">
+        <div class="prog" aria-hidden="true"><i id="progbar"></i></div>
+        <p id="text" class="say"></p>
+        <div id="ctl" class="ctl" hidden>
+          <input id="slider" type="range" aria-label="Change it">
+          <div class="ends"><span id="lo"></span><span id="hi"></span></div>
+        </div>
+        <div id="dock" class="dock"></div>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="physics.js"></script>
+<script src="scenes.js"></script>
+<script src="match.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

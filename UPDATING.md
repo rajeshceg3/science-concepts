@@ -35,6 +35,7 @@ Update loop for any app:
 | stored-energy-lab/ | The Stored-Energy Lab | https://stored-energy-lab.netlify.app/ | Netlify | stored-energy-lab | upload only (Netlify drop) |
 | tallest-mountain-lab/ | The Tallest Mountain? | https://tallest-mountain-lab.netlify.app/ | Netlify | tallest-mountain-lab | upload only (Netlify drop) |
 | motor/ | How Motors Turn | https://how-motors-turn.pages.dev/ | Cloudflare Pages (Overflow account 14649c9afd436f61380d473180dc6461, live-confirmed 2026-11-30) | how-motors-turn | direct upload, no git binding (live-confirmed 2026-11-30). Folder is the sound-off-fix snapshot deployed 2026-11-30, verified by full served-file readback; supersedes the earlier unverified live snapshot |
+| make-it-move/ | Make It Move | https://make-it-move-app.pages.dev/ | Cloudflare Pages (Overflow) | make-it-move-app | wrangler deploy 2026-12-01; v1 r6 first ship. make-it-move.pages.dev was taken globally by an unrelated app, so the project is make-it-move-app |
 
 ## Method details
 
