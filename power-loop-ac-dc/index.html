@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Power Loop · AC to DC</title>
+<style>
+  :root{
+    --paper:#f8f2e7;
+    --paper-deep:#f1e8d7;
+    --ink:#2b2620;
+    --ink-soft:#5c5347;
+    --ink-faint:#a2947f;
+    --ac:#e8762d;      /* alternating current amber */
+    --ac-deep:#c85f1c;
+    --dc:#2f7fb8;      /* direct current blue */
+    --dc-deep:#1f6392;
+    --copper:#b8722e;
+    --glow:#f6c453;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;width:100%;max-width:100%;overflow:hidden}
+  body{
+    font-family:var(--serif);
+    background:var(--paper);
+    color:var(--ink);
+    overflow:hidden;
+    font-size:16px;
+    display:flex;
+    flex-direction:column;
+    height:100dvh;
+    user-select:none;
+    -webkit-user-select:none;
+    touch-action:manipulation;
+  }
+  /* warm paper grain */
+  body::before{
+    content:"";
+    position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+  }
+  header{
+    position:relative;z-index:2;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:calc(10px + env(safe-area-inset-top)) 16px 4px;
+    min-height:44px;
+  }
+  .brand{
+    font-size:15px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--ink-soft);font-style:italic;
+  }
+  #mapBtn{
+    min-width:44px;min-height:44px;border:none;background:transparent;
+    color:var(--ink-soft);cursor:pointer;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+  }
+  #mapBtn svg{width:24px;height:24px}
+  #mapBtn:active{transform:scale(.92)}
+  /* progress */
+  .progress{
+    position:relative;z-index:2;
+    display:flex;justify-content:center;align-items:center;
+    padding:2px 12px 6px;gap:0;
+  }
+  #dots{display:flex;align-items:center;flex-wrap:nowrap;max-width:100%;overflow:visible;gap:5px;pointer-events:none}
+  .dot{
+    width:8px;height:20px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;
+  }
+  .dot i{
+    width:7px;height:7px;border-radius:50%;
+    background:var(--ink-faint);opacity:.45;
+    transition:all .3s ease;
+  }
+  .dot.done i{background:var(--copper);opacity:.8}
+  .dot.now i{background:var(--ac);opacity:1;transform:scale(1.5);box-shadow:0 0 0 3px rgba(232,118,45,.18)}
+  /* stage */
+  main{
+    position:relative;z-index:1;flex:1 1 auto;min-height:0;
+    display:flex;align-items:center;justify-content:center;
+    padding:0 8px;
+  }
+  #scene{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+  #scene svg{width:min(94vw,540px);height:100%;max-height:100%}
+  #scene{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+  #scene svg{width:100%;height:100%;max-width:560px;max-height:100%}
+  /* caption zone */
+  .words{
+    position:relative;z-index:2;
+    padding:2px 24px 6px;text-align:center;min-height:96px;
+    display:flex;flex-direction:column;justify-content:flex-start;gap:6px;
+  }
+  #title{font-size:21px;font-weight:600;line-height:1.25}
+  #caption{font-size:16px;line-height:1.45;color:var(--ink-soft);max-width:34em;margin:0 auto}
+  #hint{
+    font-size:14.5px;font-style:italic;color:var(--ac-deep);
+    min-height:20px;
+  }
+  /* controls */
+  nav.controls{
+    position:relative;z-index:2;
+    display:flex;gap:12px;justify-content:center;align-items:center;
+    padding:6px 20px calc(14px + env(safe-area-inset-bottom));
+  }
+  .cbtn{
+    min-height:48px;min-width:104px;
+    border-radius:26px;border:1.5px solid var(--ink-faint);
+    background:transparent;color:var(--ink-soft);
+    font-family:var(--serif);font-size:16.5px;font-style:italic;
+    cursor:pointer;transition:transform .15s ease, background .2s ease, color .2s ease;
+  }
+  .cbtn:active{transform:scale(.95)}
+  #nextBtn{
+    background:var(--ac);border-color:var(--ac);color:#fff8ee;
+    font-style:normal;font-weight:600;min-width:132px;
+    box-shadow:0 3px 14px rgba(232,118,45,.35);
+  }
+  [hidden]{display:none !important}
+  /* step transitions */
+  .step-enter{animation:stepIn .38s cubic-bezier(.22,.8,.3,1) both}
+  .step-exit{animation:stepOut .3s ease both}
+  @keyframes stepIn{from{opacity:0;transform:translateX(34px) scale(.985)}to{opacity:1;transform:none}}
+  @keyframes stepOut{from{opacity:1;transform:none}to{opacity:0;transform:translateX(-26px) scale(.985)}}
+  .step-enter.back{animation-name:stepInL}
+  .step-exit.back{animation-name:stepOutL}
+  @keyframes stepInL{from{opacity:0;transform:translateX(-34px) scale(.985)}to{opacity:1;transform:none}}
+  @keyframes stepOutL{from{opacity:1;transform:none}to{opacity:0;transform:translateX(26px) scale(.985)}}
+  /* overview overlay */
+  #overlay{
+    position:fixed;inset:0;z-index:10;background:rgba(43,38,32,.32);
+    display:flex;align-items:flex-end;justify-content:center;
+    animation:fadeIn .25s ease both;
+  }
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  #sheet{
+    background:var(--paper);width:100%;max-width:520px;max-height:78dvh;
+    border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));
+    box-shadow:0 -8px 40px rgba(43,38,32,.25);
+    overflow-y:auto;animation:sheetUp .34s cubic-bezier(.22,.8,.3,1) both;
+  }
+  @keyframes sheetUp{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
+  #sheet h2{font-size:17px;font-style:italic;color:var(--ink-soft);text-align:center;margin-bottom:12px;font-weight:600}
+  .maprow{
+    display:flex;align-items:center;gap:12px;width:100%;
+    min-height:48px;border:none;background:transparent;cursor:pointer;
+    font-family:var(--serif);font-size:15.5px;color:var(--ink);text-align:left;
+    border-bottom:1px solid rgba(162,148,127,.22);padding:6px 8px;border-radius:10px;
+  }
+  .maprow .n{
+    flex:0 0 30px;height:30px;border-radius:50%;
+    border:1.5px solid var(--ink-faint);color:var(--ink-soft);
+    display:flex;align-items:center;justify-content:center;font-size:14px;
+  }
+  .maprow.now .n{background:var(--ac);border-color:var(--ac);color:#fff8ee}
+  .maprow:active{background:var(--paper-deep)}
+  .maprow .t{flex:1}
+  /* scene animation helpers */
+  .sway{animation:sway 3.2s ease-in-out infinite}
+  @keyframes sway{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+  .breathe{animation:breathe 2.8s ease-in-out infinite}
+  @keyframes breathe{0%,100%{opacity:.55}50%{opacity:1}}
+  .shake{animation:shake .4s ease}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.001s !important}
+  }
+  @media (max-height:560px){
+    .words{min-height:74px;padding-bottom:2px}
+    #title{font-size:17.5px}
+    #caption{font-size:14.5px}
+    #hint{font-size:14px}
+    nav.controls{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+  }
+  /* short screens (320x568 phones): trim fixed chrome */
+  @media (max-width:340px){
+    .words{padding:2px 14px 4px;min-height:0}
+    #title{font-size:19px}
+    #caption{font-size:15px;line-height:1.38}
+    #hint{font-size:14px}
+    .cbtn{min-width:96px}
+    #nextBtn{min-width:116px}
+    nav.controls{padding:4px 12px calc(8px + env(safe-area-inset-bottom))}
+  }
+  /* landscape phones: art left, words right, buttons in their own row */
+  @media (orientation:landscape) and (max-height:480px){
+    body{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto}
+    header,.progress,nav.controls{grid-column:1 / 3}
+    header{min-height:44px;padding-top:calc(2px + env(safe-area-inset-top));padding-bottom:0}
+    #mapBtn{min-height:44px;min-width:44px}
+    .progress{padding:0 12px 2px}
+    .dot{height:10px}
+    main{grid-column:1;grid-row:3;padding:0 4px}
+    .words{grid-column:2;grid-row:3;min-height:0;overflow:hidden;padding:0 18px 0 6px;justify-content:center;text-align:left;gap:4px}
+    #title{font-size:16px;line-height:1.2}
+    #caption{font-size:14px;line-height:1.3;margin:0}
+    #hint{font-size:14px;min-height:0}
+    nav.controls{grid-row:4;padding:2px 20px calc(4px + env(safe-area-inset-bottom))}
+    .cbtn{min-height:44px}
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="wobble" x="-8%" y="-8%" width="116%" height="116%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.2"/>
+    </filter>
+    <filter id="wobbleSoft" x="-8%" y="-8%" width="116%" height="116%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="3" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="1.3"/>
+    </filter>
+    <filter id="softGlow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <radialGradient id="lampGlow" cx="50%" cy="42%" r="55%">
+      <stop offset="0%" stop-color="#f6c453" stop-opacity=".85"/>
+      <stop offset="55%" stop-color="#f6c453" stop-opacity=".28"/>
+      <stop offset="100%" stop-color="#f6c453" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="copperWire" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#d8913f"/>
+      <stop offset="100%" stop-color="#a3611f"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<header>
+  <div class="brand">The Power Loop</div>
+  <button id="mapBtn" aria-label="Open journey map" title="Journey map">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+      <path d="M9 4 4 6v14l5-2 6 2 5-2V4l-5 2-6-2z"/><path d="M9 4v14M15 6v14"/>
+    </svg>
+  </button>
+</header>
+<div class="progress"><div id="dots" aria-hidden="true"></div></div>
+<main><div id="scene" aria-live="polite"></div></main>
+<div class="words">
+  <h1 id="title"></h1>
+  <p id="caption"></p>
+  <p id="hint"></p>
+</div>
+<nav class="controls">
+  <button class="cbtn" id="backBtn">Back</button>
+  <button class="cbtn" id="nextBtn">Next</button>
+</nav>
+<div id="overlay" hidden>
+  <div id="sheet" role="dialog" aria-modal="true" aria-label="Journey map">
+    <h2>The whole journey</h2>
+    <div id="mapList"></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = s => document.querySelector(s);
+const scene = $("#scene"), dotsBox = $("#dots");
+const titleEl=$("#title"), capEl=$("#caption"), hintEl=$("#hint");
+const backBtn=$("#backBtn"), nextBtn=$("#nextBtn"), mapBtn=$("#mapBtn");
+const overlay=$("#overlay"), mapList=$("#mapList");
+
+/* ---------------- shared drag helper ---------------- */
+function onDrag(el, cb){
+  let active=false,last=null;
+  el.addEventListener("pointerdown",e=>{active=true;last={clientX:e.clientX,clientY:e.clientY};try{el.setPointerCapture(e.pointerId);}catch(_){ }cb.start&&cb.start(e);});
+  el.addEventListener("pointermove",e=>{if(!active)return;cb.move&&cb.move(e,last);last={clientX:e.clientX,clientY:e.clientY};});
+  const up=e=>{if(!active)return;active=false;cb.end&&cb.end(e);};
+  el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);
+}
+const NS="http://www.w3.org/2000/svg";
+function mkCircle(g,r,fill){
+  const c=document.createElementNS(NS,"circle");
+  c.setAttribute("r",r);c.setAttribute("fill",fill);c.setAttribute("stroke","#2b2620");c.setAttribute("stroke-width","1.4");
+  g.appendChild(c);return c;
+}
+/* electrons marching along a path; auto-cleans on step change */
+function flowOn(root,pathEl,{n=12,r=5.5,fill="#2f7fb8",speed=0.05,glow=false}={}){
+  const g=document.createElementNS(NS,"g");
+  pathEl.parentNode.appendChild(g);
+  const len=pathEl.getTotalLength(), els=[];
+  for(let i=0;i<n;i++){
+    const c=mkCircle(g,r,fill);
+    if(glow)c.setAttribute("filter","url(#softGlow)");
+    els.push({d:i*len/n,el:c});
+  }
+  let boost=0,last=performance.now(),raf;
+  function frame(t){
+    const dt=Math.min(50,t-last)/16.7;last=t;
+    const v=(speed+boost)*dt;boost*=0.9;
+    els.forEach(o=>{o.d=((o.d+v)%len+len)%len;const p=pathEl.getPointAtLength(o.d);o.el.setAttribute("cx",p.x);o.el.setAttribute("cy",p.y);});
+    if(!REDUCED)raf=requestAnimationFrame(frame);
+  }
+  els.forEach(o=>{const p=pathEl.getPointAtLength(o.d);o.el.setAttribute("cx",p.x);o.el.setAttribute("cy",p.y);});
+  if(!REDUCED)raf=requestAnimationFrame(frame);
+  const ctl={setSpeed(s){speed=s;},kick(b){boost+=b;},group:g};
+  root._clean.push(()=>cancelAnimationFrame(raf));
+  return ctl;
+}
+
+
+function sinePath(x,y,w,amp,cycles){
+  let d=`M ${x} ${y}`;const N=72;
+  for(let i=1;i<=N;i++){const t=i/N;d+=` L ${(x+t*w).toFixed(1)} ${(y-amp*Math.sin(t*cycles*2*Math.PI)).toFixed(1)}`;}
+  return d;
+}
+function svgPoint(svg,e){
+  const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;
+  return pt.matrixTransform(svg.getScreenCTM().inverse());
+}
+const selfState={mistakes:0,quiz:0,orderDone:false};
+
+/* ---------------- steps ---------------- */
+const steps = [
+
+/* 1 — the hook */
+{
+  title:"One flip, and there is light.",
+  caption:"Every time you switch on a lamp, you finish a journey that began hundreds of kilometres away. What we are trying to understand: how that power gets to you, and why it changes form on the way.",
+  hint:"Tap the switch.",
+  svg:`
+  <svg viewBox="0 0 400 300" role="img" aria-label="A desk lamp and its wall switch">
+    <g filter="url(#wobbleSoft)">
+      <line x1="200" y1="0" x2="200" y2="52" stroke="#5c5347" stroke-width="3"/>
+      <path d="M158 96 Q200 40 242 96 L232 108 Q200 66 168 108 Z" fill="#e8762d" stroke="#2b2620" stroke-width="2.5" stroke-linejoin="round"/>
+      <circle cx="200" cy="112" r="12" fill="#efe6d2" stroke="#2b2620" stroke-width="2.5"/>
+    </g>
+    <g id="lightRays" opacity="0">
+      <circle cx="200" cy="118" r="86" fill="url(#lampGlow)"/>
+      <g stroke="#f6c453" stroke-width="3" stroke-linecap="round">
+        <line x1="152" y1="140" x2="128" y2="156"/><line x1="248" y1="140" x2="272" y2="156"/>
+        <line x1="162" y1="164" x2="146" y2="186"/><line x1="238" y1="164" x2="254" y2="186"/>
+        <line x1="200" y1="176" x2="200" y2="204"/>
+      </g>
+    </g>
+    <g filter="url(#wobbleSoft)">
+      <rect x="166" y="222" width="68" height="52" rx="10" fill="#f1e8d7" stroke="#2b2620" stroke-width="2.5"/>
+      <g id="switchToggle" style="transform-origin:200px 248px;transition:transform .25s cubic-bezier(.3,1.6,.5,1)">
+        <rect x="190" y="230" width="20" height="36" rx="8" fill="#e8762d" stroke="#2b2620" stroke-width="2.2"/>
+      </g>
+    </g>
+    <circle id="tapRing" cx="200" cy="248" r="34" fill="none" stroke="#e8762d" stroke-width="2" opacity=".5">
+      <animate attributeName="r" values="26;40;26" dur="2.2s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values=".55;0;.55" dur="2.2s" repeatCount="indefinite"/>
+    </circle>
+  </svg>`,
+  setup(root){
+    const sw=root.querySelector("#switchToggle"), rays=root.querySelector("#lightRays"), ring=root.querySelector("#tapRing");
+    let on=false;
+    function toggle(){
+      on=!on;
+      sw.style.transform=on?"scaleY(-1)":"scaleY(1)";
+      rays.style.transition="opacity .45s ease";
+      rays.style.opacity=on?"1":"0";
+      ring.style.display="none";
+    }
+    root.querySelector("svg").addEventListener("pointerdown",e=>{
+      const r=root.getBoundingClientRect();
+      toggle();
+    });
+  }
+},
+
+/* 2 — current */
+{
+  title:"Current is a parade of electrons.",
+  caption:"Inside a copper wire, tiny electrons drift along together. That shared drift is electric current.",
+  hint:"Drag along the wire to hurry the parade.",
+  svg:`
+  <svg viewBox="0 0 400 300" role="img" aria-label="Copper wire with drifting electrons">
+    <g filter="url(#wobbleSoft)">
+      <rect x="24" y="128" width="352" height="44" rx="22" fill="url(#copperWire)" stroke="#2b2620" stroke-width="2.5"/>
+    </g>
+    <g id="lattice" fill="none" stroke="#8a5a24" stroke-width="2" opacity=".55">
+      ${Array.from({length:9},(_,i)=>`<circle cx="${52+i*37}" cy="150" r="13"/>`).join("")}
+    </g>
+    <g id="electrons"></g>
+    <text x="200" y="66" text-anchor="middle" font-size="15" font-style="italic" fill="#5c5347" font-family="Georgia,serif">copper wire</text>
+  </svg>`,
+  setup(root){
+    const g=root.querySelector("#electrons");
+    const N=14, sp=352/N, els=[];
+    for(let i=0;i<N;i++){
+      const c=document.createElementNS("http://www.w3.org/2000/svg","circle");
+      c.setAttribute("r","5.5");c.setAttribute("fill","#2f7fb8");c.setAttribute("stroke","#2b2620");c.setAttribute("stroke-width","1.4");
+      g.appendChild(c);
+      els.push({x:24+ i*sp + (i%2)*8, y:150+(i%2? -9:9)*.9, el:c});
+    }
+    let vel=0.4, boost=0, raf, last=performance.now();
+    onDrag(root.querySelector("svg"),{
+      move(e,prev){ const d=e.clientX-prev.clientX; boost+=d*0.12; }
+    });
+    function frame(t){
+      const dt=Math.min(50,t-last)/16.7; last=t;
+      const v=(vel+boost)*dt; boost*=0.92;
+      els.forEach(o=>{o.x+=v; if(o.x>388)o.x-=364; if(o.x<12)o.x+=364; o.el.setAttribute("cx",o.x); o.el.setAttribute("cy",o.y);});
+      if(!REDUCED) raf=requestAnimationFrame(frame);
+    }
+    els.forEach(o=>{o.el.setAttribute("cx",o.x);o.el.setAttribute("cy",o.y);});
+    if(!REDUCED) raf=requestAnimationFrame(frame);
+    root._clean.push(()=>cancelAnimationFrame(raf));
+  }
+},
+
+/* 3 — DC */
+{
+  title:"DC: the one-way river.",
+  caption:"A battery pushes electrons in one direction only, round and round. That steady one-way flow is direct current.",
+  hint:"Trace the loop with your finger, with the flow.",
+  svg:`
+  <svg viewBox="0 0 400 300" role="img" aria-label="Battery loop circuit with one-way flow">
+    <path id="loopPath" d="M 90 150 L 90 70 L 310 70 L 310 230 L 90 230 Z" fill="none" stroke="#b8722e" stroke-width="5" stroke-linejoin="round" filter="url(#wobbleSoft)"/>
+    <g filter="url(#wobbleSoft)">
+      <rect x="70" y="120" width="40" height="60" rx="6" fill="#f1e8d7" stroke="#2b2620" stroke-width="2.5"/>
+      <line x1="90" y1="120" x2="90" y2="112" stroke="#2b2620" stroke-width="2.5"/>
+      <line x1="90" y1="180" x2="90" y2="188" stroke="#2b2620" stroke-width="2.5"/>
+      <text x="90" y="152" text-anchor="middle" font-size="20" font-weight="700" fill="#2b2620" font-family="Georgia,serif">+</text>
+      <text x="90" y="174" text-anchor="middle" font-size="20" font-weight="700" fill="#2b2620" font-family="Georgia,serif">−</text>
+    </g>
+    <g filter="url(#wobbleSoft)">
+      <circle cx="310" cy="150" r="24" fill="#f6c453" stroke="#2b2620" stroke-width="2.5" opacity=".95"/>
+      <circle cx="310" cy="150" r="34" fill="url(#lampGlow)" class="breathe"/>
+    </g>
+    <g id="dcFlow"></g>
+    <text x="200" y="278" text-anchor="middle" font-size="15" font-style="italic" fill="#5c5347" font-family="Georgia,serif">one direction, always</text>
+  </svg>`,
+  setup(root){
+    const path=root.querySelector("#loopPath"), g=root.querySelector("#dcFlow");
+    const len=path.getTotalLength(), N=12, els=[];
+    for(let i=0;i<N;i++){
+      const c=document.createElementNS("http://www.w3.org/2000/svg","circle");
+      c.setAttribute("r","5.5");c.setAttribute("fill","#2f7fb8");c.setAttribute("stroke","#2b2620");c.setAttribute("stroke-width","1.4");
+      g.appendChild(c); els.push({d:i*len/N, el:c});
+    }
+    let speed=0.06, boost=0, last=performance.now(), raf;
+    onDrag(root.querySelector("svg"),{ move(e,p){ boost += (e.clientX-p.clientX)*0.0009; } });
+    function frame(t){
+      const dt=Math.min(50,t-last)/16.7; last=t;
+      const v=(speed*dt)+(boost*dt*len*0.02); boost*=0.9;
+      els.forEach(o=>{
+        o.d=(o.d+v+len)%len;
+        const pt=path.getPointAtLength(o.d);
+        o.el.setAttribute("cx",pt.x);o.el.setAttribute("cy",pt.y);
+      });
+      if(!REDUCED) raf=requestAnimationFrame(frame);
+    }
+    const pt0=path.getPointAtLength(0);
+    els.forEach(o=>{const p=path.getPointAtLength(o.d);o.el.setAttribute("cx",p.x);o.el.setAttribute("cy",p.y);});
+    if(!REDUCED) raf=requestAnimationFrame(frame);
+    root._clean.push(()=>cancelAnimationFrame(raf));
+  }
+},
+
+/* 4 — AC tide */
+{
+  title:"AC: the tide that turns.",
+  caption:"The push from a wall socket reverses itself many times a second. The electrons never travel far — they shuffle back and forth, right where they are.",
+  hint:"Drag sideways to feel the tide.",
+  svg:`
+  <svg viewBox="0 0 400 300" role="img" aria-label="Electrons swaying back and forth in a wire">
+    <g filter="url(#wobbleSoft)">
+      <rect x="55" y="60" width="70" height="80" rx="10" fill="#f1e8d7" stroke="#2b2620" stroke-width="2.5"/>
+      <line x1="75" y1="88" x2="75" y2="112" stroke="#2b2620" stroke-width="4" stroke-linecap="round"/>
+      <line x1="105" y1="88" x2="105" y2="112" stroke="#2b2620" stroke-width="4" stroke-linecap="round"/>
+      <text x="90" y="50" text-anchor="middle" font-size="14" font-style="italic" fill="#5c5347" font-family="Georgia,serif">wall socket</text>
+    </g>
+    <path id="acWire" d="M130 100 H352" stroke="#b8722e" stroke-width="9" stroke-linecap="round" fill="none" filter="url(#wobbleSoft)"/>
+    <path id="acWave" fill="none" stroke="#e8762d" stroke-width="3" stroke-linecap="round" filter="url(#wobbleSoft)"/>
+    <text x="240" y="252" text-anchor="middle" font-size="14.5" font-style="italic" fill="#c85f1c" font-family="Georgia,serif">one push, then its opposite</text>
+    <g id="acFlow"></g>
+  </svg>`,
+  setup(root){
+    const path=root.querySelector("#acWire");
+    root.querySelector("#acWave").setAttribute("d", sinePath(140,195,212,24,1.5));
+    const len=path.getTotalLength(), N=11, g=root.querySelector("#acFlow"), els=[];
+    for(let i=0;i<N;i++) els.push({base:8+i*(len-16)/N, el:mkCircle(g,5.5,"#e8762d")});
+    let t=0, kick=0, last=performance.now(), raf;
+    onDrag(root.querySelector("svg"),{move(e,p){kick+=(e.clientX-p.clientX)*0.03;}});
+    function frame(now){
+      const dt=Math.min(50,now-last)/16.7;last=now;
+      t+=dt*0.045; kick*=0.9;
+      els.forEach((o,i)=>{
+        const d=Math.max(5,Math.min(len-5, o.base + Math.sin(t+i*0.55)*15 + kick*8));
+        const pt=path.getPointAtLength(d);
+        o.el.setAttribute("cx",pt.x);o.el.setAttribute("cy",pt.y);
+      });
+      if(!REDUCED)raf=requestAnimationFrame(frame);
+    }
+    els.forEach(o=>{const pt=path.getPointAtLength(o.base);o.el.setAttribute("cx",pt.x);o.el.setAttribute("cy",pt.y);});
+    if(!REDUCED)raf=requestAnimationFrame(frame);
+    root._clean.push(()=>cancelAnimationFrame(raf));
+  }
+},
+
+/* 5 — why two kinds */
+{
+  title:"So why two kinds?",
+  caption:"Batteries are born of chemistry, and chemistry pushes one way. Power stations are born of spinning, and spinning naturally sways.",
+  hint:"Tap each source to see its current.",
+  svg:`
+  <svg viewBox="0 0 400 300" role="img" aria-label="A battery and a power station outlet">
+    <g id="batBtn" style="cursor:pointer">
+      <rect x="40" y="86" width="64" height="96" rx="10" fill="#f1e8d7" stroke="#2b2620" stroke-width="2.5" filter="url(#wobbleSoft)"/>
+      <rect x="62" y="76" width="20" height="12" rx="3" fill="#2b2620"/>
+      <text x="72" y="130" text-anchor="middle" font-size="24" font-weight="700" fill="#2f7fb8" font-family="Georgia,serif">+</text>
+      <text x="72" y="162" text-anchor="middle" font-size="24" font-weight="700" fill="#2f7fb8" font-family="Georgia,serif">−</text>
+      <text x="72" y="208" text-anchor="middle" font-size="14.5" font-style="italic" fill="#5c5347" font-family="Georgia,serif">battery</text>
+    </g>
+    <g id="outBtn" style="cursor:pointer">
+      <rect x="296" y="86" width="64" height="96" rx="10" fill="#f1e8d7" stroke="#2b2620" stroke-width="2.5" filter="url(#wobbleSoft)"/>
+      <line x1="314" y1="118" x2="314" y2="142" stroke="#2b2620" stroke-width="4" stroke-linecap="round"/>
+      <line x1="342" y1="118" x2="342" y2="142" stroke="#2b2620" stroke-width="4" stroke-linecap="round"/>
+      <text x="328" y="208" text-anchor="middle" font-size="14.5" font-style="italic" fill="#5c5347" font-family="Georgia,serif">power station</text>
+    </g>
+    <g id="dcDemo" opacity="0.2" style="transition:opacity .3s">
+      <path d="M112 134 H288" stroke="#b8722e" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <circle r="5.5" fill="#2f7fb8" stroke="#2b2620" stroke-width="1.4"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M118 134 H282"/></circle>
+      <circle r="5.5" fill="#2f7fb8" stroke="#2b2620" stroke-width="1.4"><animateMotion dur="2.4s" begin="-0.8s" repeatCount="indefinite" path="M118 134 H282"/></circle>
+      <circle r="5.5" fill="#2f7fb8" stroke="#2b2620" stroke-width="1.4"><animateMotion dur="2.4s" begin="-1.6s" repeatCount="indefinite" path="M118 134 H282"/></circle>
+    </g>
+    <g id="acDemo" opacity="0.2" style="transition:opacity .3s">
+      <path d="${sinePath(118,134,164,26,1.5)}" fill="none" stroke="#e8762d" stroke-width="3.5" stroke-linecap="round"/>
+    </g>
+    <text id="srcLabel" x="200" y="262" text-anchor="middle" font-size="15.5" font-style="italic" fill="#5c5347" font-family="Georgia,serif">each pushes the way it is made</text>
+  </svg>`,
+  setup(root){
+    const dc=root.querySelector("#dcDemo"), ac=root.querySelector("#acDemo"), label=root.querySelector("#srcLabel");
+    function pick(w){
+      dc.setAttribute("opacity",w==="dc"?"1":"0.2");
+      ac.setAttribute("opacity",w==="ac"?"1":"0.2");
+      label.textContent = w==="dc" ? "chemistry pushes one way — DC" : "spinning sways back and forth — AC";
+      label.setAttribute("fill", w==="dc" ? "#1f6392" : "#c85f1c");
+    }
+    root.querySelector("#batBtn").addEventListener("pointerdown",()=>pick("dc"));
+    root.querySelector("#outBtn").addEventListener("pointerdown",()=>pick("ac"));
+  }
+},
+
+/* 6 — turbine */
+{
+  title:"It all begins with a spin.",
+  caption:"Steam, falling water, or wind pushes the blades of a turbine. The push of the world becomes a turning shaft.",
+  hint:"Drag the blades around.",
+  svg:`
+  <svg viewBox="0 0 400 300" role="img" aria-label="A spinning turbine">
+    <g class="steam" stroke="#a2947f" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".6">
+      <path d="M60 250 q10 -14 0 -28 q-10 -14 0 -28" stroke-dasharray="6 8"><animate attributeName="stroke-dashoffset" values="0;-56" dur="2.2s" repeatCount="indefinite"/></path>
+      <path d="M84 258 q10 -14 0 -28 q-10 -14 0 -28" stroke-dasharray="6 8"><animate attributeName="stroke-dashoffset" values="0;-56" dur="2.8s" repeatCount="indefinite"/></path>
+    </g>
+    <text x="66" y="284" text-anchor="middle" font-size="13.5" font-style="italic" fill="#a2947f" font-family="Georgia,serif">steam</text>
+    <rect x="196" y="146" width="120" height="9" rx="4.5" fill="#8a5a24" stroke="#2b2620" stroke-width="2"/>
+    <g id="rotor" filter="url(#wobbleSoft)">
+      ${[0,60,120,180,240,300].map(a=>`<path d="M200 150 Q234 112 202 64 Q196 108 200 150 Z" fill="#e8762d" stroke="#2b2620" stroke-width="2.2" transform="rotate(${a} 200 150)"/>`).join("")}
+      <circle cx="200" cy="150" r="15" fill="#f1e8d7" stroke="#2b2620" stroke-width="2.5"/>
+      <circle cx="200" cy="150" r="4" fill="#2b2620"/>
+    </g>
+    <circle cx="200" cy="150" r="72" fill="none" stroke="#2b2620" stroke-width="2" stroke-dasharray="3 7" opacity=".4"/>
+  </svg>`,
+  setup(root){
+    const svg=root.querySelector("svg"), rotor=root.querySelector("#rotor");
+    let ang=0, vel=0, lastA=0, last=performance.now(), raf;
+    onDrag(svg,{
+      start(e){const p=svgPoint(svg,e);lastA=Math.atan2(p.y-150,p.x-200);},
+      move(e){const p=svgPoint(svg,e);const a=Math.atan2(p.y-150,p.x-200);let d=a-lastA;
+        if(d>Math.PI)d-=2*Math.PI; if(d<-Math.PI)d+=2*Math.PI;
+        vel=d*18; ang+=d; lastA=a;}
+    });
+    function frame(t){
+      const dt=Math.min(50,t-last)/16.7;last=t;
+      ang+=(0.55+vel)*dt*0.06; vel*=0.93;
+      rotor.setAttribute("transform",`rotate(${ang} 200 150)`);
+      if(!REDUCED)raf=requestAnimationFrame(frame);
+    }
+    if(!REDUCED)raf=requestAnimationFrame(frame);
+    root._clean.push(()=>cancelAnimationFrame(raf));
+  }
+},
+
+/* 7 — alternator */
+{
+  title:"The alternator turns spin into current.",
+  caption:"A magnet spinning inside a coil of wire drags the electrons back and forth. Rotation itself becomes alternating current.",
+  hint:"Spin the magnet — watch the bulb.",
+  svg:`
+  <svg viewBox="0 0 400 300" role="img" aria-label="Magnet spinning inside a coil, lighting a bulb">
+    <g filter="url(#wobbleSoft)" fill="none" stroke="#b8722e" stroke-width="5" stroke-linecap="round">
+      <path d="M132 110 q-26 40 0 80"/><path d="M118 104 q-32 46 0 92"/><path d="M104 98 q-38 52 0 104"/>
+      <path d="M268 110 q26 40 0 80"/><path d="M282 104 q32 46 0 92"/><path d="M296 98 q38 52 0 104"/>
+    </g>
+    <g id="magnet" filter="url(#wobbleSoft)">
+      <rect x="176" y="108" width="48" height="84" rx="10" fill="#f1e8d7" stroke="#2b2620" stroke-width="2.5"/>
+      <rect x="176" y="108" width="48" height="42" rx="10" fill="#e8762d" stroke="#2b2620" stroke-width="2.5"/>
+      <text x="200" y="136" text-anchor="middle" font-size="16" font-weight="700" fill="#fff8ee" font-family="Georgia,serif">N</text>
+      <text x="200" y="180" text-anchor="middle" font-size="16" font-weight="700" fill="#2b2620" font-family="Georgia,serif">S</text>
+    </g>
+    <circle id="altGlow" cx="200" cy="44" r="34" fill="url(#lampGlow)" opacity="0.15"/>
+    <g filter="url(#wobbleSoft)">
+      <circle cx="200" cy="44" r="17" fill="#f6c453" stroke="#2b2620" stroke-width="2.5"/>
+      <path d="M192 30 q8 -10 16 0" fill="none" stroke="#2b2620" stroke-width="2.5"/>
+    </g>
+    <text x="200" y="284" text-anchor="middle" font-size="14.5" font-style="italic" fill="#5c5347" font-family="Georgia,serif">faster spin, brighter light</text>
+  </svg>`,
+  setup(root){
+    const svg=root.querySelector("svg"), magnet=root.querySelector("#magnet"), glow=root.querySelector("#altGlow");
+    let ang=0, vel=0, lastA=0, last=performance.now(), raf;
+    onDrag(svg,{
+      start(e){const p=svgPoint(svg,e);lastA=Math.atan2(p.y-150,p.x-200);},
+      move(e){const p=svgPoint(svg,e);const a=Math.atan2(p.y-150,p.x-200);let d=a-lastA;
+        if(d>Math.PI)d-=2*Math.PI; if(d<-Math.PI)d+=2*Math.PI;
+        vel=d*22; ang+=d; lastA=a;}
+    });
+    function frame(t){
+      const dt=Math.min(50,t-last)/16.7;last=t;
+      ang+=(0.8+vel)*dt*0.07; vel*=0.94;
+      magnet.setAttribute("transform",`rotate(${ang} 200 150)`);
+      const speed=Math.min(1,(0.8+Math.abs(vel))*0.09);
+      glow.setAttribute("opacity",(0.15+speed*0.85).toFixed(2));
+      if(!REDUCED)raf=requestAnimationFrame(frame);
+    }
+    if(!REDUCED)raf=requestAnimationFrame(frame);
+    root._clean.push(()=>cancelAnimationFrame(raf));
+  }
+},
+
+/* 8 — spinning makes a wave */
+{
+  title:"Spinning traces a wave.",
+  caption:"As the magnet turns, its push climbs, dies away, then returns in reverse — a smooth wave. One full turn, one full wave.",
+  hint:"Scrub the rotor and watch the wave.",
+  svg:`
+  <svg viewBox="0 0 400 300" role="img" aria-label="A rotor tracing a sine wave">
+    <circle cx="95" cy="150" r="52" fill="none" stroke="#2b2620" stroke-width="2.5" filter="url(#wobbleSoft)"/>
+    <line id="rod" x1="95" y1="150" x2="137" y2="150" stroke="#2b2620" stroke-width="2.5"/>
+    <circle id="marker" cx="137" cy="150" r="7" fill="#e8762d" stroke="#2b2620" stroke-width="2"/>
+    <circle cx="95" cy="150" r="5" fill="#2b2620"/>
+    <line id="connect" x1="137" y1="150" x2="168" y2="150" stroke="#a2947f" stroke-width="1.8" stroke-dasharray="4 5"/>
+    <path id="wave" fill="none" stroke="#e8762d" stroke-width="3.5" stroke-linecap="round" filter="url(#wobbleSoft)"/>
+    <circle id="waveDot" cx="168" cy="150" r="7" fill="#e8762d" stroke="#2b2620" stroke-width="2"/>
+    <line x1="168" y1="150" x2="388" y2="150" stroke="#a2947f" stroke-width="1.4" stroke-dasharray="2 6"/>
+    <text x="95" y="246" text-anchor="middle" font-size="13.5" font-style="italic" fill="#5c5347" font-family="Georgia,serif">one turn</text>
+    <text x="278" y="246" text-anchor="middle" font-size="13.5" font-style="italic" fill="#5c5347" font-family="Georgia,serif">one wave</text>
+  </svg>`,
+  setup(root){
+    const svg=root.querySelector("svg"), rod=root.querySelector("#rod"), marker=root.querySelector("#marker"),
+      wave=root.querySelector("#wave"), waveDot=root.querySelector("#waveDot"), connect=root.querySelector("#connect");
+    const X0=168, W=220, AMP=58;
+    let ang=0, vel=0, lastA=0, last=performance.now(), raf;
+    wave.setAttribute("d", sinePath(X0,150,W,AMP,1));
+    onDrag(svg,{
+      start(e){const p=svgPoint(svg,e);lastA=Math.atan2(p.y-150,p.x-95);},
+      move(e){const p=svgPoint(svg,e);const a=Math.atan2(p.y-150,p.x-95);let d=a-lastA;
+        if(d>Math.PI)d-=2*Math.PI; if(d<-Math.PI)d+=2*Math.PI;
+        vel=d*14; ang+=d; lastA=a;}
+    });
+    function draw(){
+      const phase=((ang%(2*Math.PI))+2*Math.PI)%(2*Math.PI);
+      const mx=95+42*Math.cos(ang), my=150-42*Math.sin(ang);
+      rod.setAttribute("x2",mx); rod.setAttribute("y2",my);
+      marker.setAttribute("cx",mx); marker.setAttribute("cy",my);
+      const wx=X0+phase/(2*Math.PI)*W, wy=150-AMP*Math.sin(ang);
+      waveDot.setAttribute("cx",wx); waveDot.setAttribute("cy",wy);
+      connect.setAttribute("x1",mx); connect.setAttribute("y1",my);
+      connect.setAttribute("x2",wx); connect.setAttribute("y2",wy);
+    }
+    function frame(t){
+      const dt=Math.min(50,t-last)/16.7;last=t;
+      ang+=(0.5+vel)*dt*0.05; vel*=0.93;
+      draw();
+      if(!REDUCED)raf=requestAnimationFrame(frame);
+    }
+    draw();
+    if(!REDUCED)raf=requestAnimationFrame(frame);
+    root._clean.push(()=>cancelAnimationFrame(raf));
+  }
+},
+
+/* 9 — voltage pushes */
+{
+  title:"Voltage pushes. Current flows.",
+  caption:"Voltage is how hard the push is; current is how much flows because of it. Lean on the push, and the parade hurries.",
+  hint:"Drag the slider to change the push.",
+  svg:`
+  <svg viewBox="0 0 400 300" role="img" aria-label="A voltage slider driving electron flow">
+    <line x1="70" y1="80" x2="70" y2="220" stroke="#a2947f" stroke-width="4" stroke-linecap="round"/>
+    <text x="70" y="66" text-anchor="middle" font-size="14.5" font-style="italic" fill="#5c5347" font-family="Georgia,serif">push</text>
+    <g id="knob" style="cursor:pointer">
+      <circle cx="70" cy="180" r="14" fill="#e8762d" stroke="#2b2620" stroke-width="2.5" filter="url(#wobbleSoft)"/>
+    </g>
+    <path id="vWire" d="M104 150 H300" stroke="#b8722e" stroke-width="9" stroke-linecap="round" fill="none" filter="url(#wobbleSoft)"/>
+    <circle id="vGlow" cx="336" cy="150" r="38" fill="url(#lampGlow)" opacity="0.2"/>
+    <g filter="url(#wobbleSoft)">
+      <circle cx="336" cy="150" r="20" fill="#f6c453" stroke="#2b2620" stroke-width="2.5"/>
+      <path d="M327 133 q9 -12 18 0" fill="none" stroke="#2b2620" stroke-width="2.5"/>
+    </g>
+    <text id="vLabel" x="200" y="262" text-anchor="middle" font-size="15.5" font-style="italic" fill="#5c5347" font-family="Georgia,serif">a gentle push</text>
+  </svg>`,
+  setup(root){
+    const svg=root.querySelector("svg"), knob=root.querySelector("#knob circle"),
+      glow=root.querySelector("#vGlow"), label=root.querySelector("#vLabel");
+    const flow=flowOn(root, svg.querySelector("#vWire"), {n:10, speed:0.04});
+    let v=0.35;
+    function apply(){
+      const y=200 - v*110;
+      knob.setAttribute("cy",y);
+      flow.setSpeed(0.015+v*0.16);
+      glow.setAttribute("opacity",(0.15+v*0.85).toFixed(2));
+      label.textContent = v<0.33 ? "a gentle push" : v<0.7 ? "a firm push" : "a mighty push";
+    }
+    onDrag(svg,{
+      move(e){const p=svgPoint(svg,e); if(p.x<120){ v=Math.max(0,Math.min(1,(200-p.y)/110)); apply(); } }
+    });
+    apply();
+  }
+},
+
+/* 10 — distance is costly */
+{
+  title:"Send it far, and it leaks away.",
+  caption:"Every wire resists the flow a little, and resistance leaks energy as heat. Stretch the journey, and less and less arrives.",
+  hint:"Drag the house farther away.",
+  svg:`
+  <svg viewBox="0 0 400 300" role="img" aria-label="A pole, a wire, and a distant house">
+    <g filter="url(#wobbleSoft)">
+      <line x1="58" y1="96" x2="58" y2="246" stroke="#2b2620" stroke-width="5" stroke-linecap="round"/>
+      <line x1="38" y1="112" x2="78" y2="112" stroke="#2b2620" stroke-width="4" stroke-linecap="round"/>
+    </g>
+    <path id="longWire" d="M78 112 Q 150 160 222 112" fill="none" stroke="#b8722e" stroke-width="4.5" filter="url(#wobbleSoft)"/>
+    <g id="heat"></g>
+    <g id="house" style="cursor:pointer" filter="url(#wobbleSoft)">
+      <rect x="196" y="120" width="52" height="44" rx="4" fill="#f1e8d7" stroke="#2b2620" stroke-width="2.5"/>
+      <path d="M192 120 L222 98 L252 120 Z" fill="#e8762d" stroke="#2b2620" stroke-width="2.5"/>
+      <rect id="window" x="214" y="132" width="16" height="16" rx="2" fill="#f6c453" stroke="#2b2620" stroke-width="1.8"/>
+    </g>
+    <text id="lossLabel" x="200" y="282" text-anchor="middle" font-size="15.5" font-style="italic" fill="#5c5347" font-family="Georgia,serif">a short hop: nearly all of it arrives</text>
+  </svg>`,
+  setup(root){
+    const svg=root.querySelector("svg"), wire=root.querySelector("#longWire"),
+      house=root.querySelector("#house"), heat=root.querySelector("#heat"),
+      win=root.querySelector("#window"), label=root.querySelector("#lossLabel");
+    let hx=222, raf, last=performance.now(), t=0;
+    const dots=[];
+    for(let i=0;i<9;i++) dots.push(mkCircle(heat,3.6,"#d94f2b"));
+    function draw(){
+      const sag=18+(hx-190)*0.35;
+      const d=`M78 112 Q ${(78+hx-26)/2} ${112+sag*1.6} ${hx-26} 112`;
+      wire.setAttribute("d",d);
+      house.setAttribute("transform",`translate(${hx-222},0)`);
+      const len=wire.getTotalLength();
+      const lost=Math.max(0,Math.min(0.9,(len-160)/260));
+      dots.forEach((c,i)=>{
+        const p=wire.getPointAtLength((i+0.5)/9*len);
+        c.setAttribute("cx",p.x); c.setAttribute("cy",p.y-6-Math.sin(t*0.2+i)*3);
+        c.setAttribute("opacity",(lost*(0.4+0.6*Math.abs(Math.sin(t*0.12+i)))).toFixed(2));
+      });
+      win.setAttribute("fill", lost>0.55 ? "#a2947f" : "#f6c453");
+      label.textContent = lost<0.2 ? "a short hop: nearly all of it arrives"
+        : lost<0.5 ? "farther now: the wire warms, energy leaks"
+        : "too far: much of the push burns off as heat";
+      label.setAttribute("fill", lost<0.5 ? "#5c5347" : "#d94f2b");
+    }
+    onDrag(svg,{
+      move(e){const p=svgPoint(svg,e); if(p.y>60&&p.y<220){ hx=Math.max(200,Math.min(352,p.x+26)); draw(); } }
+    });
+    function frame(now){const dt=Math.min(50,now-last)/16.7;last=now;t+=dt;draw();if(!REDUCED)raf=requestAnimationFrame(frame);}
+    draw();
+    if(!REDUCED)raf=requestAnimationFrame(frame);
+    root._clean.push(()=>cancelAnimationFrame(raf));
+  }
+},
+
+/* 11 — step-up transformer */
+{
+  title:"The step-up trick: trade flow for push.",
+  caption:"Two coils around one iron core. Many more loops on the far side, and the same power leaves as a tiny flow under enormous push.",
+  hint:"Drag the slider — count the loops.",
+  svg:`
+  <svg viewBox="0 0 400 300" role="img" aria-label="A step-up transformer">
+    <g filter="url(#wobbleSoft)">
+      <rect x="150" y="66" width="100" height="150" rx="8" fill="none" stroke="#5c5347" stroke-width="7"/>
+    </g>
+    <g id="coilIn" stroke="#2f7fb8" stroke-width="4" fill="none" stroke-linecap="round">
+      ${[0,1,2].map(i=>`<path d="M150 ${96+i*34} q-18 8 0 17"/>`).join("")}
+    </g>
+    <g id="coilOut" stroke="#e8762d" stroke-width="4" fill="none" stroke-linecap="round">
+      ${[0,1,2,3,4,5,6,7,8].map(i=>`<path d="M250 ${82+i*14.5} q18 6 0 12"/>`).join("")}
+    </g>
+    <text x="118" y="240" text-anchor="middle" font-size="15" font-weight="700" fill="#1f6392" font-family="Georgia,serif">230 V</text>
+    <text id="outV" x="284" y="240" text-anchor="middle" font-size="15" font-weight="700" fill="#c85f1c" font-family="Georgia,serif">25 000 V</text>
+    <path id="tinyWave" fill="none" stroke="#2f7fb8" stroke-width="3" stroke-linecap="round"/>
+    <path id="bigWave" fill="none" stroke="#e8762d" stroke-width="3" stroke-linecap="round"/>
+    <line x1="120" y1="272" x2="280" y2="272" stroke="#a2947f" stroke-width="4" stroke-linecap="round"/>
+    <circle id="tk" cx="200" cy="272" r="12" fill="#e8762d" stroke="#2b2620" stroke-width="2.5" style="cursor:pointer"/>
+  </svg>`,
+  setup(root){
+    const svg=root.querySelector("svg"), tk=root.querySelector("#tk"), outV=root.querySelector("#outV"),
+      tiny=root.querySelector("#tinyWave"), big=root.querySelector("#bigWave");
+    const stops=["2 000 V","25 000 V","110 000 V","400 000 V"];
+    let r=1;
+    function apply(){
+      tk.setAttribute("cx",120+r/3*160);
+      outV.textContent=stops[r];
+      tiny.setAttribute("d", sinePath(66,60,70,10,1));
+      big.setAttribute("d", sinePath(266,64,70,10+r*11,1));
+      const amp=10+r*11;
+      big.setAttribute("d", sinePath(266,70,70,amp,1));
+    }
+    onDrag(svg,{
+      move(e){const p=svgPoint(svg,e); if(p.y>246){ r=Math.max(0,Math.min(3,Math.round((p.x-120)/160*3))); apply(); } }
+    });
+    apply();
+  }
+},
+
+/* 12 — high-voltage highway */
+{
+  title:"The high-voltage highway.",
+  caption:"Thin flow under giant push barely warms the wire at all. The energy rides the pylons across the whole country, almost intact.",
+  hint:"Drag to hurry the packets along.",
+  svg:`
+  <svg viewBox="0 0 400 300" role="img" aria-label="Pylons carrying power lines over hills">
+    <path d="M0 250 Q 100 210 200 244 T 400 236 V 300 H 0 Z" fill="#e8dcc4"/>
+    <path id="linePath" d="M-10 96 Q 60 150 130 96 Q 200 150 270 96 Q 340 150 410 96" fill="none" stroke="#2b2620" stroke-width="3"/>
+    <g stroke="#2b2620" stroke-width="2.6" fill="none" filter="url(#wobbleSoft)" stroke-linecap="round">
+      <path d="M118 96 L108 236 M142 96 L152 236 M112 160 L148 160 M108 236 L152 236 M114 200 L146 200"/>
+      <path d="M258 96 L248 240 M282 96 L292 240 M252 160 L288 160 M248 240 L292 240 M254 200 L286 200"/>
+    </g>
+    <circle cx="330" cy="52" r="16" fill="#f6c453" stroke="#2b2620" stroke-width="2" opacity=".9" filter="url(#wobbleSoft)"/>
+  </svg>`,
+  setup(root){
+    const svg=root.querySelector("svg");
+    const flow=flowOn(root, svg.querySelector("#linePath"), {n:3, r:7, fill:"#f6c453", speed:0.035, glow:true});
+    onDrag(svg,{move(e,p){flow.kick((e.clientX-p.clientX)*0.002);}});
+  }
+},
+
+/* 13 — step-down */
+{
+  title:"Near your street, it steps back down.",
+  caption:"A last transformer on the pole trades the giant push back for a gentle one: 230 volts, calm enough for a home.",
+  hint:"Slide the dial down to street level.",
+  svg:`
+  <svg viewBox="0 0 400 300" role="img" aria-label="A pole transformer stepping voltage down">
+    <line x1="200" y1="60" x2="200" y2="250" stroke="#2b2620" stroke-width="6" stroke-linecap="round" filter="url(#wobbleSoft)"/>
+    <g filter="url(#wobbleSoft)">
+      <rect x="172" y="86" width="56" height="66" rx="14" fill="#f1e8d7" stroke="#2b2620" stroke-width="2.5"/>
+      <line x1="172" y1="106" x2="228" y2="106" stroke="#2b2620" stroke-width="2"/>
+      <line x1="172" y1="126" x2="228" y2="126" stroke="#2b2620" stroke-width="2"/>
+    </g>
+    <path d="M200 152 V 178" stroke="#b8722e" stroke-width="5" stroke-linecap="round"/>
+    <path id="downWave" fill="none" stroke="#e8762d" stroke-width="3.5" stroke-linecap="round" filter="url(#wobbleSoft)"/>
+    <text id="voltNow" x="200" y="228" text-anchor="middle" font-size="19" font-weight="700" fill="#c85f1c" font-family="Georgia,serif">400 000 V</text>
+    <line x1="300" y1="90" x2="300" y2="210" stroke="#a2947f" stroke-width="4" stroke-linecap="round"/>
+    <circle id="dk" cx="300" cy="90" r="12" fill="#e8762d" stroke="#2b2620" stroke-width="2.5" style="cursor:pointer"/>
+    <text x="300" y="240" text-anchor="middle" font-size="13.5" font-style="italic" fill="#5c5347" font-family="Georgia,serif">street level</text>
+  </svg>`,
+  setup(root){
+    const svg=root.querySelector("svg"), dk=root.querySelector("#dk"),
+      wave=root.querySelector("#downWave"), volt=root.querySelector("#voltNow");
+    let v=0;
+    function fmt(x){return x>=1000? Math.round(x/1000)+" 000 V" : Math.round(x)+" V";}
+    function apply(){
+      dk.setAttribute("cy",90+v*120);
+      const volts=Math.round(400000*Math.pow(230/400000, v));
+      volt.textContent = v>0.985 ? "230 V" : fmt(volts);
+      volt.setAttribute("fill", v>0.985 ? "#2f7fb8" : "#c85f1c");
+      wave.setAttribute("d", sinePath(120,196,160, 30-27*v, 1.5));
+    }
+    onDrag(svg,{
+      move(e){const p=svgPoint(svg,e); if(p.x>260){ v=Math.max(0,Math.min(1,(p.y-90)/120)); apply(); } }
+    });
+    apply();
+  }
+},
+
+/* 14 — at the wall */
+{
+  title:"At your wall: AC again.",
+  caption:"What waits at the socket is the same restless tide, reversing itself fifty times every second, patient behind the plastic.",
+  hint:"Tap the socket.",
+  svg:`
+  <svg viewBox="0 0 400 300" role="img" aria-label="A wall socket humming with alternating current">
+    <g id="socketBtn" style="cursor:pointer" filter="url(#wobbleSoft)">
+      <rect x="150" y="80" width="100" height="130" rx="18" fill="#f1e8d7" stroke="#2b2620" stroke-width="3"/>
+      <line x1="182" y1="126" x2="182" y2="164" stroke="#2b2620" stroke-width="6" stroke-linecap="round"/>
+      <line x1="218" y1="126" x2="218" y2="164" stroke="#2b2620" stroke-width="6" stroke-linecap="round"/>
+    </g>
+    <circle id="sockRing" cx="200" cy="145" r="70" fill="none" stroke="#e8762d" stroke-width="2" opacity=".4">
+      <animate attributeName="r" values="58;76;58" dur="2.4s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values=".45;0;.45" dur="2.4s" repeatCount="indefinite"/>
+    </circle>
+    <path id="sockWave" fill="none" stroke="#e8762d" stroke-width="3.5" stroke-linecap="round" opacity="0" filter="url(#wobbleSoft)"/>
+    <text id="hz" x="200" y="270" text-anchor="middle" font-size="16" font-style="italic" fill="#c85f1c" font-family="Georgia,serif"></text>
+  </svg>`,
+  setup(root){
+    const svg=root.querySelector("svg"), wave=root.querySelector("#sockWave"),
+      hz=root.querySelector("#hz"), ring=root.querySelector("#sockRing");
+    wave.setAttribute("d", sinePath(90,146,220,30,2.5));
+    wave.style.transition="opacity .5s ease";
+    let on=false, raf, t0=0;
+    function frame(now){
+      if(!on)return;
+      const s=Math.min(5,(now-t0)/1000);
+      hz.textContent = s>=5 ? "fifty reversals, every second" : Math.round(s*10)+" reversals…";
+      if(s>=5){return;}
+      raf=requestAnimationFrame(frame);
+    }
+    svg.addEventListener("pointerdown",()=>{
+      on=!on;
+      wave.setAttribute("opacity",on?"1":"0");
+      ring.style.display="none";
+      if(on){t0=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);}
+      else hz.textContent="";
+    });
+    root._clean.push(()=>cancelAnimationFrame(raf));
+  }
+},
+
+/* 15 — gadgets speak DC */
+{
+  title:"But your gadgets speak DC.",
+  caption:"Phones, laptops, and LEDs are built on chips, and chips demand a steady one-way flow. The wall's tide must be translated first.",
+  hint:"Tap each gadget.",
+  svg:`
+  <svg viewBox="0 0 400 300" role="img" aria-label="A phone, a laptop, and an LED bulb">
+    <g id="gPhone" style="cursor:pointer" filter="url(#wobbleSoft)">
+      <rect x="52" y="88" width="56" height="104" rx="12" fill="#f1e8d7" stroke="#2b2620" stroke-width="2.5"/>
+      <rect x="60" y="102" width="40" height="66" rx="4" fill="#e8dcc4" stroke="#2b2620" stroke-width="1.6"/>
+      <circle cx="80" cy="180" r="5" fill="none" stroke="#2b2620" stroke-width="1.8"/>
+    </g>
+    <g id="gLap" style="cursor:pointer" filter="url(#wobbleSoft)">
+      <rect x="152" y="96" width="96" height="62" rx="6" fill="#f1e8d7" stroke="#2b2620" stroke-width="2.5"/>
+      <rect x="160" y="104" width="80" height="46" rx="3" fill="#e8dcc4" stroke="#2b2620" stroke-width="1.6"/>
+      <path d="M142 170 h116 l-8 -12 h-100 Z" fill="#f1e8d7" stroke="#2b2620" stroke-width="2.5"/>
+    </g>
+    <g id="gLed" style="cursor:pointer" filter="url(#wobbleSoft)">
+      <circle cx="316" cy="118" r="26" fill="#f6c453" stroke="#2b2620" stroke-width="2.5"/>
+      <rect x="304" y="146" width="24" height="22" rx="4" fill="#f1e8d7" stroke="#2b2620" stroke-width="2.2"/>
+      <path d="M306 176 h20 M308 184 h16" stroke="#2b2620" stroke-width="2"/>
+    </g>
+    <text id="gLabel" x="200" y="252" text-anchor="middle" font-size="16.5" font-weight="700" fill="#1f6392" font-family="Georgia,serif">each one waits for DC</text>
+  </svg>`,
+  setup(root){
+    const label=root.querySelector("#gLabel");
+    const items=[["#gPhone","phone · 5 V DC"],["#gLap","laptop · 20 V DC"],["#gLed","LED · 12 V DC"]];
+    items.forEach(([sel,text])=>{
+      root.querySelector(sel).addEventListener("pointerdown",()=>{
+        items.forEach(([s])=>root.querySelector(s).setAttribute("opacity","0.35"));
+        root.querySelector(sel).setAttribute("opacity","1");
+        label.textContent=text;
+      });
+    });
+  }
+},
+
+/* 16 — rectifier */
+{
+  title:"The rectifier: a one-way gate.",
+  caption:"Four diodes stand like turnstiles. Whichever way the tide pushes, they steer it through the same door — every backward half folds forward.",
+  hint:"Watch the wave fold upward. Drag to slow time.",
+  svg:`
+  <svg viewBox="0 0 400 300" role="img" aria-label="AC wave entering a diode bridge, pulsing DC leaving">
+    <path id="inWave" fill="none" stroke="#e8762d" stroke-width="3" stroke-linecap="round"/>
+    <text x="30" y="66" font-size="13.5" font-style="italic" fill="#c85f1c" font-family="Georgia,serif">AC in</text>
+    <g filter="url(#wobbleSoft)" stroke="#2b2620" stroke-width="2.2" fill="#f1e8d7">
+      <path id="d1" d="M182 118 l14 12 l-14 12 Z"/><path id="d2" d="M218 118 l-14 12 l14 12 Z"/>
+      <path id="d3" d="M182 156 l14 12 l-14 12 Z"/><path id="d4" d="M218 156 l-14 12 l14 12 Z"/>
+      <circle cx="200" cy="149" r="34" fill="none" stroke-dasharray="3 6"/>
+    </g>
+    <text x="200" y="203" text-anchor="middle" font-size="13.5" font-style="italic" fill="#5c5347" font-family="Georgia,serif">four one-way gates</text>
+    <path id="outWave" fill="none" stroke="#2f7fb8" stroke-width="3" stroke-linecap="round"/>
+    <text x="30" y="252" font-size="13.5" font-style="italic" fill="#1f6392" font-family="Georgia,serif">pulsing DC</text>
+    <circle id="inDot" r="6" fill="#e8762d" stroke="#2b2620" stroke-width="1.8"/>
+    <circle id="outDot" r="6" fill="#2f7fb8" stroke="#2b2620" stroke-width="1.8"/>
+  </svg>`,
+  setup(root){
+    const svg=root.querySelector("svg");
+    const X0=44, W=312;
+    root.querySelector("#inWave").setAttribute("d", sinePath(X0,80,W,26,2));
+    let d=`M ${X0} 240`;
+    for(let i=1;i<=72;i++){const t=i/72; d+=` L ${(X0+t*W).toFixed(1)} ${(240-Math.abs(Math.sin(t*2*2*Math.PI))*26).toFixed(1)}`;}
+    root.querySelector("#outWave").setAttribute("d",d);
+    const inDot=root.querySelector("#inDot"), outDot=root.querySelector("#outDot");
+    const di=[1,2,3,4].map(i=>root.querySelector("#d"+i));
+    let t=0, slow=1, last=performance.now(), raf;
+    onDrag(svg,{move(e,p){slow=Math.max(0.15,Math.min(3,slow-(e.clientX-p.clientX)*0.01));}});
+    function frame(now){
+      const dt=Math.min(50,now-last)/16.7;last=now;
+      t+=dt*0.03*slow;
+      const ph=((t%1)+1)%1;
+      const s=Math.sin(ph*2*2*Math.PI);
+      inDot.setAttribute("cx",X0+ph*W); inDot.setAttribute("cy",80-s*26);
+      outDot.setAttribute("cx",X0+ph*W); outDot.setAttribute("cy",240-Math.abs(s)*26);
+      const pair=s>=0?[0,3]:[1,2];
+      di.forEach((el,i)=>el.setAttribute("fill", pair.includes(i)?"#f6c453":"#f1e8d7"));
+      if(!REDUCED)raf=requestAnimationFrame(frame);
+    }
+    if(!REDUCED)raf=requestAnimationFrame(frame);
+    root._clean.push(()=>cancelAnimationFrame(raf));
+  }
+},
+
+/* 17 — capacitor smoothing */
+{
+  title:"The reservoir smooths the bumps.",
+  caption:"A capacitor is a little tank that fills at each pulse and leaks between them. Bigger tank, flatter stream — the pulses settle into true DC.",
+  hint:"Drag the tank wall to grow it.",
+  svg:`
+  <svg viewBox="0 0 400 300" role="img" aria-label="Pulses entering a reservoir tank, smooth flow leaving">
+    <path id="capIn" fill="none" stroke="#2f7fb8" stroke-width="3" stroke-linecap="round" opacity=".65"/>
+    <g id="tank" filter="url(#wobbleSoft)">
+      <path id="tankWall" d="M180 210 V 120 H 220 V 210" fill="none" stroke="#2b2620" stroke-width="3"/>
+      <rect id="water" x="183" y="160" width="34" height="48" fill="#2f7fb8" opacity=".75"/>
+    </g>
+    <text x="200" y="238" text-anchor="middle" font-size="13.5" font-style="italic" fill="#5c5347" font-family="Georgia,serif">capacitor tank</text>
+    <path id="capOut" fill="none" stroke="#2f7fb8" stroke-width="3.5" stroke-linecap="round"/>
+    <text id="flat" x="305" y="120" text-anchor="middle" font-size="14" font-style="italic" fill="#1f6392" font-family="Georgia,serif">steady DC</text>
+    <circle id="capKnob" cx="220" cy="150" r="10" fill="#e8762d" stroke="#2b2620" stroke-width="2.2" style="cursor:pointer"/>
+  </svg>`,
+  setup(root){
+    const svg=root.querySelector("svg"), water=root.querySelector("#water"),
+      out=root.querySelector("#capOut"), knob=root.querySelector("#capKnob"),
+      flat=root.querySelector("#flat");
+    let d=`M 30 210`;
+    for(let i=1;i<=36;i++){const t=i/36; d+=` L ${(30+t*130).toFixed(1)} ${(210-Math.abs(Math.sin(t*3*2*Math.PI))*34).toFixed(1)}`;}
+    root.querySelector("#capIn").setAttribute("d",d);
+    let size=0.5, t=0, charge=0.5, hist=new Array(46).fill(0.5), last=performance.now(), raf;
+    function apply(){
+      const top=200-size*80;
+      knob.setAttribute("cy",top);
+      root.querySelector("#tankWall").setAttribute("d",`M180 210 V ${top} H 220 V 210`);
+      flat.textContent = size>0.75 ? "steady DC" : size>0.4 ? "calmer…" : "still bumpy";
+    }
+    onDrag(svg,{move(e){const p=svgPoint(svg,e); if(p.x>170&&p.x<260){ size=Math.max(0.08,Math.min(1,(200-p.y)/80)); apply(); } }});
+    function frame(now){
+      const dt=Math.min(50,now-last)/16.7;last=now;
+      t+=dt*0.02;
+      const h=Math.abs(Math.sin(t*2*Math.PI));
+      const alpha=0.03+(1-size)*0.3;
+      charge+= (h-charge)*alpha*dt;
+      hist.push(charge); hist.shift();
+      let p=`M 240 ${210-hist[0]*90}`;
+      hist.forEach((y,i)=>{p+=` L ${(240+i*2.6).toFixed(1)} ${(210-y*90).toFixed(1)}`;});
+      out.setAttribute("d",p);
+      water.setAttribute("y",210-charge* (30+size*40));
+      water.setAttribute("height",charge*(30+size*40));
+      if(!REDUCED)raf=requestAnimationFrame(frame);
+    }
+    apply();
+    if(!REDUCED)raf=requestAnimationFrame(frame);
+    root._clean.push(()=>cancelAnimationFrame(raf));
+  }
+},
+
+/* 18 — the whole loop */
+{
+  title:"The whole loop, end to end.",
+  caption:"Spin, wave, step up, travel, step down, socket, translate — glow. That is the journey hiding behind every light around you.",
+  hint:"Tap any stage to revisit it.",
+  svg:`
+  <svg viewBox="0 0 400 300" role="img" aria-label="The journey map from generator to gadget">
+    <path d="M60 84 H340 M340 84 Q 372 84 372 116 V 150 Q 372 182 340 182 H 60 Q 28 182 28 214 V 222 Q 28 254 60 254 H 340" fill="none" stroke="#a2947f" stroke-width="2" stroke-dasharray="4 7" opacity=".7"/>
+    ${[
+      [60,84,"spin","#e8762d","M52 84 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 M60 70 v-8 M60 106 v-8 M46 84 h-8 M82 84 h-8",5],
+      [160,84,"wave","#e8762d","M146 84 q7 -16 14 0 q7 16 14 0",7],
+      [260,84,"step up","#e8762d","M250 92 v-16 M256 92 v-16 M264 92 v-16 M270 92 v-16",10],
+      [340,84,"travel","#f6c453","M336 70 l-9 16 h7 l-6 14",11],
+      [340,182,"step down","#e8762d","M330 176 v12 M336 176 v12 M344 176 v12 M350 176 v12",12],
+      [200,182,"socket","#e8762d","M192 172 h16 v20 h-16 Z M196 178 v6 M204 178 v6",13],
+      [60,182,"translate","#2f7fb8","M50 172 h20 M50 192 h20 M54 176 q4 -6 8 0 q4 6 8 0",15],
+      [200,254,"glow","#f6c453","M200 244 a10 10 0 1 0 0.1 0 M196 262 h8",0],
+    ].map(([x,y,lb,col,icon,step],i)=>`
+      <g class="stageJump" data-step="${step}" style="cursor:pointer">
+        <circle cx="${x}" cy="${y}" r="26" fill="#f8f2e7" stroke="#a2947f" stroke-width="1.5" opacity="0"/>
+        <path d="${icon}" fill="none" stroke="${col}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="${x}" y="${y+42}" text-anchor="middle" font-size="13" font-style="italic" fill="#5c5347" font-family="Georgia,serif">${lb}</text>
+      </g>`).join("")}
+  </svg>`,
+  setup(root){
+    root.querySelectorAll(".stageJump").forEach(g=>{
+      g.addEventListener("pointerdown",()=>{ go(parseInt(g.dataset.step,10), "back"); });
+    });
+  }
+},
+
+/* 19 — self-check: order */
+{
+  title:"Check yourself: trace the loop.",
+  caption:"Tap the stages in the order electricity meets them, from the first spin to your phone.",
+  hint:"Start where it all begins.",
+  svg:`
+  <svg viewBox="0 0 400 300" role="img" aria-label="Five shuffled stages to tap in order">
+    ${[
+      [90,110,"turbine",1,"M80 118 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0 M90 96 v-10 M90 132 v-10 M76 110 h-10 M114 110 h-10"],
+      [300,96,"step up",2,"M288 106 v-20 M296 106 v-20 M306 106 v-20 M314 106 v-20"],
+      [90,224,"pylons",3,"M78 216 l6 22 h-12 Z M102 216 l6 22 h-12 Z M74 216 h44"],
+      [310,210,"step down",4,"M296 202 v18 M304 202 v18 M314 202 v18 M322 202 v18"],
+      [200,158,"rectifier",5,"M188 148 l10 10 l-10 10 Z M212 148 l-10 10 l10 10 Z"],
+    ].map(([x,y,lb,ord,icon],i)=>`
+      <g class="ordBtn" data-ord="${ord}" style="cursor:pointer">
+        <circle cx="${x}" cy="${y}" r="34" fill="#f1e8d7" stroke="#a2947f" stroke-width="1.8"/>
+        <path d="${icon}" fill="none" stroke="#2b2620" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+        <text x="${x}" y="${y+52}" text-anchor="middle" font-size="13.5" font-style="italic" fill="#5c5347" font-family="Georgia,serif">${lb}</text>
+        <circle class="badge" cx="${x+24}" cy="${y-24}" r="11" fill="#2f7fb8" stroke="#f8f2e7" stroke-width="2" opacity="0"/>
+        <text class="badgeT" x="${x+24}" y="${y-19.5}" text-anchor="middle" font-size="12" font-weight="700" fill="#f8f2e7" font-family="Georgia,serif" opacity="0">${ord}</text>
+      </g>`).join("")}
+    <text id="ordMsg" x="200" y="288" text-anchor="middle" font-size="15" font-style="italic" fill="#5c5347" font-family="Georgia,serif"></text>
+  </svg>`,
+  setup(root){
+    let expect=1;
+    const msg=root.querySelector("#ordMsg");
+    selfState.mistakes=0;
+    root.querySelectorAll(".ordBtn").forEach(g=>{
+      g.addEventListener("pointerdown",()=>{
+        const ord=parseInt(g.dataset.ord,10);
+        if(ord<expect) return;
+        if(ord===expect){
+          g.querySelector(".badge").setAttribute("opacity","1");
+          g.querySelector(".badgeT").setAttribute("opacity","1");
+          g.querySelector("circle").setAttribute("stroke","#2f7fb8");
+          expect++;
+          if(expect>5){ msg.textContent="From spin to socket — the loop is yours."; msg.setAttribute("fill","#1f6392"); selfState.orderDone=true; }
+          else msg.textContent=["","Yes — it begins with a spin.","Then the push is raised.","Across the country it goes.","Gentled for the street.","…"][expect-1];
+        }else{
+          selfState.mistakes++;
+          g.classList.remove("shake"); void g.getBoundingClientRect(); g.classList.add("shake");
+          msg.textContent = expect===1 ? "Not yet — where does the journey begin?" : "Not yet — what comes next in the journey?";
+          msg.setAttribute("fill","#d94f2b");
+          setTimeout(()=>{ if(expect<=5) msg.setAttribute("fill","#5c5347"); },900);
+        }
+      });
+    });
+  }
+},
+
+/* 20 — self-check: AC or DC + summary */
+{
+  title:"Last check: AC or DC?",
+  caption:"Four quick calls. Then the loop is complete.",
+  hint:"Tap where each one belongs.",
+  svg:`
+  <svg viewBox="0 0 400 300" role="img" aria-label="AC or DC sorting quiz">
+    <g id="quizLive">
+      <text id="qItem" x="200" y="120" text-anchor="middle" font-size="24" font-weight="700" fill="#2b2620" font-family="Georgia,serif"></text>
+      <text id="qSub" x="200" y="148" text-anchor="middle" font-size="14.5" font-style="italic" fill="#5c5347" font-family="Georgia,serif"></text>
+      <g id="btnAC" style="cursor:pointer">
+        <rect x="56" y="196" width="128" height="52" rx="26" fill="#e8762d" stroke="#2b2620" stroke-width="2" filter="url(#wobbleSoft)"/>
+        <text x="120" y="229" text-anchor="middle" font-size="19" font-weight="700" fill="#fff8ee" font-family="Georgia,serif">AC</text>
+      </g>
+      <g id="btnDC" style="cursor:pointer">
+        <rect x="216" y="196" width="128" height="52" rx="26" fill="#2f7fb8" stroke="#2b2620" stroke-width="2" filter="url(#wobbleSoft)"/>
+        <text x="280" y="229" text-anchor="middle" font-size="19" font-weight="700" fill="#fff8ee" font-family="Georgia,serif">DC</text>
+      </g>
+    </g>
+    <g id="quizDone" opacity="0" style="pointer-events:none">
+      <path d="${sinePath(80,120,240,22,1.5)}" fill="none" stroke="#e8762d" stroke-width="3" stroke-linecap="round" filter="url(#wobbleSoft)"/>
+      <path d="M80 196 H320" stroke="#2f7fb8" stroke-width="3.5" stroke-linecap="round"/>
+      <text id="finalScore" x="200" y="66" text-anchor="middle" font-size="20" font-weight="700" fill="#2b2620" font-family="Georgia,serif"></text>
+      <text x="200" y="252" text-anchor="middle" font-size="15" font-style="italic" fill="#5c5347" font-family="Georgia,serif">the tide and the river — one loop, both yours</text>
+    </g>
+  </svg>`,
+  setup(root){
+    const items=[
+      {n:"A battery", s:"born of chemistry", a:"DC"},
+      {n:"A wall socket", s:"born of spinning", a:"AC"},
+      {n:"A phone's insides", s:"chips want a steady stream", a:"DC"},
+      {n:"A turbine's output", s:"rotation itself", a:"AC"},
+    ];
+    const qItem=root.querySelector("#qItem"), qSub=root.querySelector("#qSub"),
+      live=root.querySelector("#quizLive"), done=root.querySelector("#quizDone"),
+      fin=root.querySelector("#finalScore");
+    let i=0; selfState.quiz=0;
+    function show(){
+      if(i>=items.length){
+        live.setAttribute("opacity","0"); live.style.pointerEvents="none";
+        done.setAttribute("opacity","1");
+        const orderPts=Math.max(0,5-(selfState.mistakes||0));
+        const total=orderPts+selfState.quiz;
+        fin.textContent = total>=8 ? `${total} of 9 — you hold the whole loop.`
+          : total>=5 ? `${total} of 9 — the loop is nearly yours.`
+          : `${total} of 9 — walk the loop once more.`;
+        hintEl.textContent = total>=8 ? "Every light around you: you know its journey." : "Step back anytime and replay any stage.";
+        return;
+      }
+      qItem.textContent=items[i].n; qSub.textContent=items[i].s;
+    }
+    function answer(a){
+      if(i>=items.length)return;
+      if(a===items[i].a){ selfState.quiz++; qSub.textContent="Yes."; }
+      else qSub.textContent = items[i].a==="AC" ? "This one sways — AC." : "This one flows one way — DC.";
+      i++;
+      setTimeout(show, 650);
+    }
+    root.querySelector("#btnAC").addEventListener("pointerdown",()=>answer("AC"));
+    root.querySelector("#btnDC").addEventListener("pointerdown",()=>answer("DC"));
+    show();
+  }
+},
+
+];
+
+/* ---------------- engine ---------------- */
+let current=0, busy=false;
+
+function buildDots(){
+  dotsBox.innerHTML="";
+  steps.forEach((s,i)=>{
+    const b=document.createElement("span");
+    b.className="dot"; b.setAttribute("aria-hidden","true");
+    b.innerHTML="<i></i>";
+    dotsBox.appendChild(b);
+  });
+}
+function buildMap(){
+  mapList.innerHTML="";
+  steps.forEach((s,i)=>{
+    const b=document.createElement("button");
+    b.className="maprow";
+    b.innerHTML=`<span class="n">${i+1}</span><span class="t">${s.title}</span>`;
+    b.addEventListener("click",()=>{closeOverlay();go(i);});
+    mapList.appendChild(b);
+  });
+}
+
+function render(dir){
+  if(!scene._clean) scene._clean=[];
+  const s=steps[current];
+  scene.innerHTML=s.svg;
+  titleEl.textContent=s.title;
+  capEl.textContent=s.caption;
+  hintEl.textContent=s.hint||"";
+  scene.classList.remove("step-enter","back");
+  void scene.offsetWidth;
+  scene.classList.add("step-enter");
+  if(dir==="back") scene.classList.add("back");
+  s.setup && s.setup(scene);
+  if(REDUCED){const sv=scene.querySelector("svg"); if(sv&&sv.pauseAnimations)sv.pauseAnimations();}
+  [...dotsBox.children].forEach((d,i)=>{
+    d.classList.toggle("now",i===current);
+    d.classList.toggle("done",i<current);
+  });
+  [...mapList.children].forEach((r,i)=>r.classList.toggle("now",i===current));
+  backBtn.hidden = current===0;
+  nextBtn.textContent = current===steps.length-1 ? "Restart" : (current===0 ? "Begin" : "Next");
+}
+
+let goTimer=null;
+function go(i,dir){
+  if(i<0||i>=steps.length)return;
+  if(goTimer){clearTimeout(goTimer);goTimer=null;busy=false;scene.classList.remove("step-exit","back");}
+  if(i===current)return;
+  busy=true;
+  if(scene._clean){scene._clean.forEach(f=>{try{f()}catch(_){}});}
+  scene._clean=[];
+  scene.classList.add("step-exit");
+  if(dir==="back") scene.classList.add("back");
+  goTimer=setTimeout(()=>{
+    goTimer=null;
+    scene.classList.remove("step-exit","back");
+    current=i;
+    render(dir);
+    busy=false;
+  }, REDUCED?10:280);
+}
+function next(){ if(current<steps.length-1) go(current+1,"fwd"); else go(0,"back"); }
+function prev(){ if(current>0) go(current-1,"back"); }
+
+nextBtn.addEventListener("click",next);
+backBtn.addEventListener("click",prev);
+mapBtn.addEventListener("click",()=>{overlay.hidden=false;});
+function closeOverlay(){overlay.hidden=true;}
+overlay.addEventListener("click",e=>{if(e.target===overlay)closeOverlay();});
+
+/* guarded keyboard navigation */
+document.addEventListener("keydown",e=>{
+  if(e.shiftKey||e.ctrlKey||e.altKey||e.metaKey)return;
+  const f=document.activeElement;
+  const onBtn=f&&f.tagName==="BUTTON";
+  const navBtn=f&&(f===nextBtn||f===backBtn||f===mapBtn);
+  if(!overlay.hidden){
+    if(e.key==="Escape")closeOverlay();
+    return;
+  }
+  if(e.key==="ArrowRight"){
+    if(onBtn&&!navBtn)return;
+    if(current===steps.length-1)return; /* last-step no-op */
+    e.preventDefault(); next();
+  }else if(e.key==="ArrowLeft"){
+    if(onBtn&&!navBtn)return;
+    if(current===0)return;
+    e.preventDefault(); prev();
+  }else if(e.key===" "||e.key==="Enter"){
+    return; /* only a focused control activates; body Space/Enter does nothing */
+  }else if(e.key==="Escape"){
+    closeOverlay();
+  }
+});
+
+buildDots(); buildMap();
+addEventListener("hashchange",()=>{const i=parseInt((location.hash||"").replace("#",""),10); if(!isNaN(i)&&i>=0&&i<steps.length) go(i, i<current?"back":"fwd");});
+current=Math.min(steps.length-1,Math.max(0,parseInt((location.hash||"").replace("#",""),10)||0));
+render();
+</script>
+</body>
+</html>
