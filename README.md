@@ -1,6 +1,6 @@
 # Science Concepts
 
-Twenty-two tactile science apps for ages 7 to 10. One folder per app; each app keeps its own host project and its own live URL. Folder contents mirror the live deployments byte for byte. Math apps live in the sibling repo math-workshop; 3D playgrounds and tech concepts get their own category repos.
+Twenty-three tactile science apps for ages 7 to 10. One folder per app; each app keeps its own host project and its own live URL. Folder contents mirror the live deployments byte for byte. Math apps live in the sibling repo math-workshop; 3D playgrounds and tech concepts get their own category repos.
 
 See UPDATING.md for the deploy-binding table and the update path (edit here first, this repo's main always equals live).
 
@@ -33,3 +33,4 @@ Standing fleet rule: a new app goes into its category repo as a new folder and d
 | motor/ | How Motors Turn | https://how-motors-turn.pages.dev/ |
 | bicycle-stays-up/ | Why a Bicycle Stays Up | https://bicycle-stays-up.pages.dev/ |
 | make-it-move/ | Make It Move | https://make-it-move-app.pages.dev/ |
+| conductors-insulators/ | Conductors and Insulators | https://conductors-insulators.pages.dev/ |
