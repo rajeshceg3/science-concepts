@@ -197,6 +197,10 @@
     nav.controls{grid-row:4;padding:2px 20px calc(4px + env(safe-area-inset-bottom))}
     .cbtn{min-height:44px}
   }
+svg:focus-visible,g[role=button]:focus-visible{outline:3px solid #2f7fb8;outline-offset:3px}
+#scene svg{touch-action:none}
+[data-late]{opacity:0!important}
+text{transition:opacity .35s ease}
 </style>
 </head>
 <body>
@@ -313,7 +317,7 @@ const steps = [
 
 /* 1 — the hook */
 {
-  title:"One flip, and there is light.",
+  title:"How does power reach a lamp?",
   caption:"Every time you switch on a lamp, you finish a journey that began hundreds of kilometres away. What we are trying to understand: how that power gets to you, and why it changes form on the way.",
   hint:"Tap the switch.",
   svg:`
@@ -361,8 +365,9 @@ const steps = [
 
 /* 2 — current */
 {
-  title:"Current is a parade of electrons.",
-  caption:"Inside a copper wire, tiny electrons drift along together. That shared drift is electric current.",
+  title:"What is actually moving inside the wire?",
+  lead:"Drag along the wire and watch what is inside it.",
+  caption:"Inside a copper wire, tiny bits called electrons drift along together. That shared drift has a name: electric current.",
   hint:"Drag along the wire to hurry the parade.",
   svg:`
   <svg viewBox="0 0 400 300" role="img" aria-label="Copper wire with drifting electrons">
@@ -402,8 +407,9 @@ const steps = [
 
 /* 3 — DC */
 {
-  title:"DC: the one-way river.",
-  caption:"A battery pushes electrons in one direction only, round and round. That steady one-way flow is direct current.",
+  title:"What makes the bits move at all?",
+  caption:"A battery pushes the bits in one direction only, round and round. A steady one-way flow like this is called direct current, or DC.",
+  lead:"Something keeps the bits going round the loop. Trace the loop and see what that something does.",
   hint:"Trace the loop with your finger, with the flow.",
   svg:`
   <svg viewBox="0 0 400 300" role="img" aria-label="Battery loop circuit with one-way flow">
@@ -451,16 +457,17 @@ const steps = [
 
 /* 4 — AC tide */
 {
-  title:"AC: the tide that turns.",
-  caption:"The push from a wall socket reverses itself many times a second. The electrons never travel far — they shuffle back and forth, right where they are.",
-  hint:"Drag sideways to feel the tide.",
+  title:"Does the wall socket push like a battery?",
+  caption:"The push from a wall socket reverses itself many times a second. The bits never travel far; they shuffle back and forth, right where they are. A push that keeps turning around is alternating current, or AC.",
+  lead:"A wall socket pushes the bits too. Drag sideways and watch what the bits do.",
+  hint:"Drag sideways and watch the bits.",
   svg:`
   <svg viewBox="0 0 400 300" role="img" aria-label="Electrons swaying back and forth in a wire">
     <g filter="url(#wobbleSoft)">
       <rect x="55" y="60" width="70" height="80" rx="10" fill="#f1e8d7" stroke="#2b2620" stroke-width="2.5"/>
       <line x1="75" y1="88" x2="75" y2="112" stroke="#2b2620" stroke-width="4" stroke-linecap="round"/>
       <line x1="105" y1="88" x2="105" y2="112" stroke="#2b2620" stroke-width="4" stroke-linecap="round"/>
-      <text x="90" y="50" text-anchor="middle" font-size="14" font-style="italic" fill="#5c5347" font-family="Georgia,serif">wall socket</text>
+      <text x="90" y="42" text-anchor="middle" font-size="14" font-style="italic" fill="#5c5347" font-family="Georgia,serif">wall socket</text>
     </g>
     <path id="acWire" d="M130 100 H352" stroke="#b8722e" stroke-width="9" stroke-linecap="round" fill="none" filter="url(#wobbleSoft)"/>
     <path id="acWave" fill="none" stroke="#e8762d" stroke-width="3" stroke-linecap="round" filter="url(#wobbleSoft)"/>
@@ -492,8 +499,9 @@ const steps = [
 
 /* 5 — why two kinds */
 {
-  title:"So why two kinds?",
+  title:"So why are there two kinds?",
   caption:"Batteries are born of chemistry, and chemistry pushes one way. Power stations are born of spinning, and spinning naturally sways.",
+  lead:"A battery and a power station each make a push. Tap each one and look at the current it makes.",
   hint:"Tap each source to see its current.",
   svg:`
   <svg viewBox="0 0 400 300" role="img" aria-label="A battery and a power station outlet">
@@ -536,7 +544,8 @@ const steps = [
 
 /* 6 — turbine */
 {
-  title:"It all begins with a spin.",
+  title:"Where does a station's spin come from?",
+  lead:"Something has to turn the blades. Drag them around and see what turns them.",
   caption:"Steam, falling water, or wind pushes the blades of a turbine. The push of the world becomes a turning shaft.",
   hint:"Drag the blades around.",
   svg:`
@@ -545,7 +554,7 @@ const steps = [
       <path d="M60 250 q10 -14 0 -28 q-10 -14 0 -28" stroke-dasharray="6 8"><animate attributeName="stroke-dashoffset" values="0;-56" dur="2.2s" repeatCount="indefinite"/></path>
       <path d="M84 258 q10 -14 0 -28 q-10 -14 0 -28" stroke-dasharray="6 8"><animate attributeName="stroke-dashoffset" values="0;-56" dur="2.8s" repeatCount="indefinite"/></path>
     </g>
-    <text x="66" y="284" text-anchor="middle" font-size="13.5" font-style="italic" fill="#a2947f" font-family="Georgia,serif">steam</text>
+    <text x="66" y="284" text-anchor="middle" font-size="13.5" font-style="italic" fill="#6b5d49" font-family="Georgia,serif">steam</text>
     <rect x="196" y="146" width="120" height="9" rx="4.5" fill="#8a5a24" stroke="#2b2620" stroke-width="2"/>
     <g id="rotor" filter="url(#wobbleSoft)">
       ${[0,60,120,180,240,300].map(a=>`<path d="M200 150 Q234 112 202 64 Q196 108 200 150 Z" fill="#e8762d" stroke="#2b2620" stroke-width="2.2" transform="rotate(${a} 200 150)"/>`).join("")}
@@ -576,7 +585,8 @@ const steps = [
 
 /* 7 — alternator */
 {
-  title:"The alternator turns spin into current.",
+  title:"How does spinning become a push?",
+  lead:"A magnet sits inside a coil of wire. Spin it and see what happens to the bulb.",
   caption:"A magnet spinning inside a coil of wire drags the electrons back and forth. Rotation itself becomes alternating current.",
   hint:"Spin the magnet — watch the bulb.",
   svg:`
@@ -622,8 +632,9 @@ const steps = [
 
 /* 8 — spinning makes a wave */
 {
-  title:"Spinning traces a wave.",
+  title:"What does one full turn make?",
   caption:"As the magnet turns, its push climbs, dies away, then returns in reverse — a smooth wave. One full turn, one full wave.",
+  lead:"Turn the rotor and watch the line it draws.",
   hint:"Scrub the rotor and watch the wave.",
   svg:`
   <svg viewBox="0 0 400 300" role="img" aria-label="A rotor tracing a sine wave">
@@ -674,8 +685,9 @@ const steps = [
 
 /* 9 — voltage pushes */
 {
-  title:"Voltage pushes. Current flows.",
-  caption:"Voltage is how hard the push is; current is how much flows because of it. Lean on the push, and the parade hurries.",
+  title:"How hard is the push?",
+  caption:"To send power far, we need two names. Voltage is how hard the push is; current is how much flows because of it. Lean on the push, and the parade hurries.",
+  lead:"Slide the push up and down. Watch the parade of bits and the lamp.",
   hint:"Drag the slider to change the push.",
   svg:`
   <svg viewBox="0 0 400 300" role="img" aria-label="A voltage slider driving electron flow">
@@ -713,8 +725,9 @@ const steps = [
 
 /* 10 — distance is costly */
 {
-  title:"Send it far, and it leaks away.",
+  title:"Why does far-away power fade?",
   caption:"Every wire resists the flow a little, and resistance leaks energy as heat. Stretch the journey, and less and less arrives.",
+  lead:"Move the house nearer and farther along the wire. Watch how much arrives.",
   hint:"Drag the house farther away.",
   svg:`
   <svg viewBox="0 0 400 300" role="img" aria-label="A pole, a wire, and a distant house">
@@ -768,8 +781,9 @@ const steps = [
 
 /* 11 — step-up transformer */
 {
-  title:"The step-up trick: trade flow for push.",
+  title:"How can the same power travel farther?",
   caption:"Two coils around one iron core. Many more loops on the far side, and the same power leaves as a tiny flow under enormous push.",
+  lead:"Slide to change the loops on the far side. Watch the numbers beside the coils.",
   hint:"Drag the slider — count the loops.",
   svg:`
   <svg viewBox="0 0 400 300" role="img" aria-label="A step-up transformer">
@@ -811,8 +825,9 @@ const steps = [
 
 /* 12 — high-voltage highway */
 {
-  title:"The high-voltage highway.",
+  title:"Why ride a giant push across the country?",
   caption:"Thin flow under giant push barely warms the wire at all. The energy rides the pylons across the whole country, almost intact.",
+  lead:"Hurry the packets along the pylon wire. Watch the wire and the packets.",
   hint:"Drag to hurry the packets along.",
   svg:`
   <svg viewBox="0 0 400 300" role="img" aria-label="Pylons carrying power lines over hills">
@@ -833,8 +848,9 @@ const steps = [
 
 /* 13 — step-down */
 {
-  title:"Near your street, it steps back down.",
+  title:"What tames the giant push for your street?",
   caption:"A last transformer on the pole trades the giant push back for a gentle one: 230 volts, calm enough for a home.",
+  lead:"Slide the dial down. Watch what the transformer does to the push.",
   hint:"Slide the dial down to street level.",
   svg:`
   <svg viewBox="0 0 400 300" role="img" aria-label="A pole transformer stepping voltage down">
@@ -846,10 +862,10 @@ const steps = [
     </g>
     <path d="M200 152 V 178" stroke="#b8722e" stroke-width="5" stroke-linecap="round"/>
     <path id="downWave" fill="none" stroke="#e8762d" stroke-width="3.5" stroke-linecap="round" filter="url(#wobbleSoft)"/>
-    <text id="voltNow" x="200" y="228" text-anchor="middle" font-size="19" font-weight="700" fill="#c85f1c" font-family="Georgia,serif">400 000 V</text>
+    <text id="voltNow" x="170" y="270" text-anchor="middle" font-size="19" font-weight="700" fill="#c85f1c" font-family="Georgia,serif">400 000 V</text>
     <line x1="300" y1="90" x2="300" y2="210" stroke="#a2947f" stroke-width="4" stroke-linecap="round"/>
     <circle id="dk" cx="300" cy="90" r="12" fill="#e8762d" stroke="#2b2620" stroke-width="2.5" style="cursor:pointer"/>
-    <text x="300" y="240" text-anchor="middle" font-size="13.5" font-style="italic" fill="#5c5347" font-family="Georgia,serif">street level</text>
+    <text x="300" y="270" text-anchor="middle" font-size="13.5" font-style="italic" fill="#5c5347" font-family="Georgia,serif">street level</text>
   </svg>`,
   setup(root){
     const svg=root.querySelector("svg"), dk=root.querySelector("#dk"),
@@ -872,8 +888,9 @@ const steps = [
 
 /* 14 — at the wall */
 {
-  title:"At your wall: AC again.",
+  title:"What finally arrives at your wall?",
   caption:"What waits at the socket is the same restless tide, reversing itself fifty times every second, patient behind the plastic.",
+  lead:"Tap the socket and see what is waiting behind the plastic.",
   hint:"Tap the socket.",
   svg:`
   <svg viewBox="0 0 400 300" role="img" aria-label="A wall socket humming with alternating current">
@@ -915,8 +932,9 @@ const steps = [
 
 /* 15 — gadgets speak DC */
 {
-  title:"But your gadgets speak DC.",
-  caption:"Phones, laptops, and LEDs are built on chips, and chips demand a steady one-way flow. The wall's tide must be translated first.",
+  title:"Can your gadgets drink the tide?",
+  caption:"They cannot. Phones, laptops, and LEDs are built on chips, and chips demand a steady one-way flow. The wall's tide must be translated first.",
+  lead:"Tap each gadget and see what it waits for.",
   hint:"Tap each gadget.",
   svg:`
   <svg viewBox="0 0 400 300" role="img" aria-label="A phone, a laptop, and an LED bulb">
@@ -952,21 +970,22 @@ const steps = [
 
 /* 16 — rectifier */
 {
-  title:"The rectifier: a one-way gate.",
+  title:"How do you turn a tide into one-way flow?",
   caption:"Four diodes stand like turnstiles. Whichever way the tide pushes, they steer it through the same door — every backward half folds forward.",
-  hint:"Watch the wave fold upward. Drag to slow time.",
+  lead:"Watch the wave pass the four gates. Drag to slow time.",
+  hint:"Watch the wave. Drag to slow time.",
   svg:`
   <svg viewBox="0 0 400 300" role="img" aria-label="AC wave entering a diode bridge, pulsing DC leaving">
     <path id="inWave" fill="none" stroke="#e8762d" stroke-width="3" stroke-linecap="round"/>
-    <text x="30" y="66" font-size="13.5" font-style="italic" fill="#c85f1c" font-family="Georgia,serif">AC in</text>
+    <text x="30" y="50" font-size="13.5" font-style="italic" fill="#c85f1c" font-family="Georgia,serif">AC in</text>
     <g filter="url(#wobbleSoft)" stroke="#2b2620" stroke-width="2.2" fill="#f1e8d7">
       <path id="d1" d="M182 118 l14 12 l-14 12 Z"/><path id="d2" d="M218 118 l-14 12 l14 12 Z"/>
       <path id="d3" d="M182 156 l14 12 l-14 12 Z"/><path id="d4" d="M218 156 l-14 12 l14 12 Z"/>
       <circle cx="200" cy="149" r="34" fill="none" stroke-dasharray="3 6"/>
     </g>
-    <text x="200" y="203" text-anchor="middle" font-size="13.5" font-style="italic" fill="#5c5347" font-family="Georgia,serif">four one-way gates</text>
+    <text x="242" y="154" font-size="13.5" font-style="italic" fill="#5c5347" font-family="Georgia,serif">four one-way gates</text>
     <path id="outWave" fill="none" stroke="#2f7fb8" stroke-width="3" stroke-linecap="round"/>
-    <text x="30" y="252" font-size="13.5" font-style="italic" fill="#1f6392" font-family="Georgia,serif">pulsing DC</text>
+    <text x="30" y="290" font-size="13.5" font-style="italic" fill="#1f6392" font-family="Georgia,serif">pulsing DC</text>
     <circle id="inDot" r="6" fill="#e8762d" stroke="#2b2620" stroke-width="1.8"/>
     <circle id="outDot" r="6" fill="#2f7fb8" stroke="#2b2620" stroke-width="1.8"/>
   </svg>`,
@@ -999,8 +1018,9 @@ const steps = [
 
 /* 17 — capacitor smoothing */
 {
-  title:"The reservoir smooths the bumps.",
+  title:"How do the pulses settle into calm DC?",
   caption:"A capacitor is a little tank that fills at each pulse and leaks between them. Bigger tank, flatter stream — the pulses settle into true DC.",
+  lead:"Drag the tank wall and watch the pulses.",
   hint:"Drag the tank wall to grow it.",
   svg:`
   <svg viewBox="0 0 400 300" role="img" aria-label="Pulses entering a reservoir tank, smooth flow leaving">
@@ -1051,7 +1071,7 @@ const steps = [
 
 /* 18 — the whole loop */
 {
-  title:"The whole loop, end to end.",
+  title:"What is the whole journey, from spin to glow?",
   caption:"Spin, wave, step up, travel, step down, socket, translate — glow. That is the journey hiding behind every light around you.",
   hint:"Tap any stage to revisit it.",
   svg:`
@@ -1082,7 +1102,7 @@ const steps = [
 
 /* 19 — self-check: order */
 {
-  title:"Check yourself: trace the loop.",
+  title:"Can you trace the loop in order?",
   caption:"Tap the stages in the order electricity meets them, from the first spin to your phone.",
   hint:"Start where it all begins.",
   svg:`
@@ -1097,11 +1117,11 @@ const steps = [
       <g class="ordBtn" data-ord="${ord}" style="cursor:pointer">
         <circle cx="${x}" cy="${y}" r="34" fill="#f1e8d7" stroke="#a2947f" stroke-width="1.8"/>
         <path d="${icon}" fill="none" stroke="#2b2620" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
-        <text x="${x}" y="${y+52}" text-anchor="middle" font-size="13.5" font-style="italic" fill="#5c5347" font-family="Georgia,serif">${lb}</text>
-        <circle class="badge" cx="${x+24}" cy="${y-24}" r="11" fill="#2f7fb8" stroke="#f8f2e7" stroke-width="2" opacity="0"/>
-        <text class="badgeT" x="${x+24}" y="${y-19.5}" text-anchor="middle" font-size="12" font-weight="700" fill="#f8f2e7" font-family="Georgia,serif" opacity="0">${ord}</text>
+        <text x="${x}" y="${y+52}" text-anchor="middle" font-size="19" font-style="italic" fill="#5c5347" font-family="Georgia,serif">${lb}</text>
+        <circle class="badge" cx="${x+24}" cy="${y-24}" r="12.5" fill="#2f7fb8" stroke="#f8f2e7" stroke-width="2" opacity="0"/>
+        <text class="badgeT" x="${x+24}" y="${y-17.5}" text-anchor="middle" font-size="21" font-weight="700" fill="#f8f2e7" font-family="Georgia,serif" opacity="0">${ord}</text>
       </g>`).join("")}
-    <text id="ordMsg" x="200" y="288" text-anchor="middle" font-size="15" font-style="italic" fill="#5c5347" font-family="Georgia,serif"></text>
+    <text id="ordMsg" x="200" y="34" text-anchor="middle" font-size="17.5" font-style="italic" fill="#5c5347" font-family="Georgia,serif"></text>
   </svg>`,
   setup(root){
     let expect=1;
@@ -1139,21 +1159,21 @@ const steps = [
   <svg viewBox="0 0 400 300" role="img" aria-label="AC or DC sorting quiz">
     <g id="quizLive">
       <text id="qItem" x="200" y="120" text-anchor="middle" font-size="24" font-weight="700" fill="#2b2620" font-family="Georgia,serif"></text>
-      <text id="qSub" x="200" y="148" text-anchor="middle" font-size="14.5" font-style="italic" fill="#5c5347" font-family="Georgia,serif"></text>
+      <text id="qSub" x="200" y="148" text-anchor="middle" font-size="19" font-style="italic" fill="#5c5347" font-family="Georgia,serif"></text>
       <g id="btnAC" style="cursor:pointer">
-        <rect x="56" y="196" width="128" height="52" rx="26" fill="#e8762d" stroke="#2b2620" stroke-width="2" filter="url(#wobbleSoft)"/>
-        <text x="120" y="229" text-anchor="middle" font-size="19" font-weight="700" fill="#fff8ee" font-family="Georgia,serif">AC</text>
+        <rect x="56" y="196" width="128" height="64" rx="30" fill="#e8762d" stroke="#2b2620" stroke-width="2" filter="url(#wobbleSoft)"/>
+        <text x="120" y="235" text-anchor="middle" font-size="19" font-weight="700" fill="#fff8ee" font-family="Georgia,serif">AC</text>
       </g>
       <g id="btnDC" style="cursor:pointer">
-        <rect x="216" y="196" width="128" height="52" rx="26" fill="#2f7fb8" stroke="#2b2620" stroke-width="2" filter="url(#wobbleSoft)"/>
-        <text x="280" y="229" text-anchor="middle" font-size="19" font-weight="700" fill="#fff8ee" font-family="Georgia,serif">DC</text>
+        <rect x="216" y="196" width="128" height="64" rx="30" fill="#2f7fb8" stroke="#2b2620" stroke-width="2" filter="url(#wobbleSoft)"/>
+        <text x="280" y="235" text-anchor="middle" font-size="19" font-weight="700" fill="#fff8ee" font-family="Georgia,serif">DC</text>
       </g>
     </g>
     <g id="quizDone" opacity="0" style="pointer-events:none">
       <path d="${sinePath(80,120,240,22,1.5)}" fill="none" stroke="#e8762d" stroke-width="3" stroke-linecap="round" filter="url(#wobbleSoft)"/>
       <path d="M80 196 H320" stroke="#2f7fb8" stroke-width="3.5" stroke-linecap="round"/>
       <text id="finalScore" x="200" y="66" text-anchor="middle" font-size="20" font-weight="700" fill="#2b2620" font-family="Georgia,serif"></text>
-      <text x="200" y="252" text-anchor="middle" font-size="15" font-style="italic" fill="#5c5347" font-family="Georgia,serif">the tide and the river — one loop, both yours</text>
+      <text x="200" y="252" text-anchor="middle" font-size="20" font-style="italic" fill="#5c5347" font-family="Georgia,serif" textLength="380" lengthAdjust="spacingAndGlyphs">the tide and the river — one loop, both yours</text>
     </g>
   </svg>`,
   setup(root){
@@ -1171,12 +1191,11 @@ const steps = [
       if(i>=items.length){
         live.setAttribute("opacity","0"); live.style.pointerEvents="none";
         done.setAttribute("opacity","1");
-        const orderPts=Math.max(0,5-(selfState.mistakes||0));
-        const total=orderPts+selfState.quiz;
-        fin.textContent = total>=8 ? `${total} of 9 — you hold the whole loop.`
-          : total>=5 ? `${total} of 9 — the loop is nearly yours.`
-          : `${total} of 9 — walk the loop once more.`;
-        hintEl.textContent = total>=8 ? "Every light around you: you know its journey." : "Step back anytime and replay any stage.";
+        const total=selfState.quiz;
+        fin.textContent = total>=3 ? `${total} of 4 — you hold the whole loop.`
+          : total>=2 ? `${total} of 4 — the loop is nearly yours.`
+          : `${total} of 4 — walk the loop once more.`;
+        hintEl.textContent = total>=3 ? "Every light around you: you know its journey." : "Step back anytime and replay any stage.";
         return;
       }
       qItem.textContent=items[i].n; qSub.textContent=items[i].s;
@@ -1219,18 +1238,81 @@ function buildMap(){
   });
 }
 
+/* v6: keyboard access. Every pointerdown control gets tabindex, role=button, Enter/Space. Drag scenes get a focusable svg that nudges the scene on Enter/Space. */
+function fire(el,type,x,y){
+  el.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,pointerId:99,clientX:x,clientY:y,isPrimary:true}));
+}
+function makeKeyboard(root){
+  const sels="#batBtn,#outBtn,#socketBtn,#btnAC,#btnDC,.ordBtn,#gPhone,#gLap,#gLed";
+  const names={batBtn:"Battery",outBtn:"Wall socket",socketBtn:"Wall socket",btnAC:"AC",btnDC:"DC",gPhone:"Phone",gLap:"Laptop",gLed:"LED"};
+  root.querySelectorAll(sels).forEach(g=>{
+    g.setAttribute("tabindex","0"); g.setAttribute("role","button");
+    const t=g.querySelector("text");
+    g.setAttribute("aria-label",names[g.id]||(t&&t.textContent.trim())||"Choice");
+    g.addEventListener("keydown",e=>{
+      if(e.shiftKey||e.ctrlKey||e.altKey||e.metaKey||e.repeat)return;
+      if(e.key==="Enter"||e.key===" "){e.preventDefault();fire(g,"pointerdown",0,0);fire(g,"pointerup",0,0);}
+    });
+  });
+  const svg=root.querySelector("svg");
+  if(svg && !svg.querySelector(sels)){
+    svg.setAttribute("tabindex","0"); svg.setAttribute("role","button");
+    svg.setAttribute("aria-label","Try it: press Enter or Space to play with this scene");
+    let dir=1;
+    svg.addEventListener("keydown",e=>{
+      if(e.shiftKey||e.ctrlKey||e.altKey||e.metaKey||e.repeat)return;
+      if(e.key!=="Enter"&&e.key!==" ")return;
+      e.preventDefault();
+      const h=svg.querySelector("#knob,#dk,#capKnob,#house,#hse");
+      const r=(h||svg).getBoundingClientRect();
+      let x=r.left+r.width/2,y=r.top+r.height/2;
+      fire(svg,"pointerdown",x,y);
+      for(let i=1;i<=6;i++){
+        fire(svg,"pointermove",x+dir*i*12,y-dir*i*14);
+      }
+      fire(svg,"pointerup",x,y);
+      dir=-dir;
+    });
+  }
+}
+/* v9: answer-after-action. A beat with a neutral prompt shows it on arrival; the answer sentence replaces it once the child's first gesture on the scene ends (kept on Back). The caption box reserves the taller of the two texts so the art never jumps. */
+const revealed=new Set();
+function reserveCap(s){
+  capEl.style.minHeight="";
+  if(!s.lead) return;
+  const shown=capEl.textContent; capEl.textContent=s.caption;
+  const h=capEl.getBoundingClientRect().height;
+  capEl.textContent=shown; if(h>0) capEl.style.minHeight=h+"px";
+}
+function revealAnswer(){
+  const s=steps[current];
+  if(!s||!s.lead||revealed.has(current)) return;
+  revealed.add(current); capEl.textContent=s.caption;
+}
+scene.addEventListener("pointerup",()=>setTimeout(revealAnswer,250));
+scene.addEventListener("pointercancel",()=>setTimeout(revealAnswer,250));
+addEventListener("resize",()=>{const s=steps[current]; if(s) reserveCap(s);});
+/* v9: scene labels that state the answer stay hidden until the child's first press on the scene (they are the reveal, like the caption) */
+const LATE={5:["steam"],6:["faster spin, brighter light"],2:["one direction, always"],3:["one push, then its opposite"],4:["each pushes the way it is made"],7:["one turn","one wave"],9:["a short hop: nearly all of it arrives"],14:["each one waits for DC"],15:["four one-way gates","pulsing DC"],16:["calmer\u2026"]};
+function lateLabels(){
+  const L=LATE[current]; if(!L||revealed.has(current)) return;
+  scene.querySelectorAll("svg text").forEach(t=>{ if(L.includes(t.textContent.trim())) t.setAttribute("data-late","1"); });
+}
+scene.addEventListener("pointerdown",()=>{ scene.querySelectorAll("[data-late]").forEach(t=>t.removeAttribute("data-late")); });
 function render(dir){
   if(!scene._clean) scene._clean=[];
   const s=steps[current];
   scene.innerHTML=s.svg;
   titleEl.textContent=s.title;
-  capEl.textContent=s.caption;
+  capEl.textContent=(s.lead&&!revealed.has(current))?s.lead:s.caption; reserveCap(s);
   hintEl.textContent=s.hint||"";
   scene.classList.remove("step-enter","back");
   void scene.offsetWidth;
   scene.classList.add("step-enter");
   if(dir==="back") scene.classList.add("back");
   s.setup && s.setup(scene);
+  makeKeyboard(scene);
+  lateLabels();
   if(REDUCED){const sv=scene.querySelector("svg"); if(sv&&sv.pauseAnimations)sv.pauseAnimations();}
   [...dotsBox.children].forEach((d,i)=>{
     d.classList.toggle("now",i===current);
@@ -1271,6 +1353,7 @@ overlay.addEventListener("click",e=>{if(e.target===overlay)closeOverlay();});
 /* guarded keyboard navigation */
 document.addEventListener("keydown",e=>{
   if(e.shiftKey||e.ctrlKey||e.altKey||e.metaKey)return;
+  if(e.repeat)return; /* v6: holding a key never skips steps */
   const f=document.activeElement;
   const onBtn=f&&f.tagName==="BUTTON";
   const navBtn=f&&(f===nextBtn||f===backBtn||f===mapBtn);
@@ -1279,11 +1362,9 @@ document.addEventListener("keydown",e=>{
     return;
   }
   if(e.key==="ArrowRight"){
-    if(onBtn&&!navBtn)return;
     if(current===steps.length-1)return; /* last-step no-op */
     e.preventDefault(); next();
   }else if(e.key==="ArrowLeft"){
-    if(onBtn&&!navBtn)return;
     if(current===0)return;
     e.preventDefault(); prev();
   }else if(e.key===" "||e.key==="Enter"){
@@ -1293,6 +1374,51 @@ document.addEventListener("keydown",e=>{
   }
 });
 
+/* v5: SVG text is held to 14px EFFECTIVE (rendered) at every size: font-size = max(authored, 14.2 / screen scale) */
+
+/* v7: every drag/tap handle gets a transparent hit target of at least 46x46 EFFECTIVE px, under the visible handle, kept in sync */
+const NS_="http://www.w3.org/2000/svg";
+function fixHits(){
+  const MIN=46;
+  document.querySelectorAll("#scene svg").forEach(svg=>{
+    let m; try{ m=svg.getScreenCTM(); }catch(_){ return; }
+    if(!m) return; const sc=Math.hypot(m.a,m.b); if(!sc) return;
+    svg.querySelectorAll("#knob circle,#tk,#dk,#capKnob").forEach(c=>{
+      let h=c._hit;
+      if(!h){
+        h=document.createElementNS(NS_,"circle"); h.setAttribute("class","hit"); h.setAttribute("fill","#000"); h.setAttribute("fill-opacity","0"); h.style.cursor="pointer";
+        c.parentNode.insertBefore(h,c); c._hit=h;
+        new MutationObserver(()=>{h.setAttribute("cx",c.getAttribute("cx"));h.setAttribute("cy",c.getAttribute("cy"));}).observe(c,{attributes:true,attributeFilter:["cx","cy"]});
+      }
+      h.setAttribute("cx",c.getAttribute("cx")); h.setAttribute("cy",c.getAttribute("cy"));
+      h.setAttribute("r",Math.max(parseFloat(c.getAttribute("r")),(MIN/2+1)/sc).toFixed(2));
+    });
+    const groups=[...svg.querySelectorAll("#gPhone,#gLap,#gLed,#house,.stageJump")];
+    groups.forEach(g=>{
+      const old=g.querySelector(":scope > rect.hit"); if(old) old.remove();
+      let b; try{ b=g.getBBox(); }catch(_){ return; }
+      const w=Math.max(b.width,MIN/sc), hh=Math.max(b.height,MIN/sc);
+      const r=document.createElementNS(NS_,"rect"); r.setAttribute("class","hit"); r.setAttribute("fill","#000"); r.setAttribute("fill-opacity","0");
+      r.setAttribute("x",(b.x+b.width/2-w/2).toFixed(2)); r.setAttribute("y",(b.y+b.height/2-hh/2).toFixed(2));
+      r.setAttribute("width",w.toFixed(2)); r.setAttribute("height",hh.toFixed(2));
+      g.insertBefore(r,g.firstChild);
+    });
+  });
+}
+function fixSvgText(){
+  fixHits();
+  document.querySelectorAll("svg text").forEach(t=>{
+    const svg=t.ownerSVGElement; if(!svg) return;
+    let m; try{ m=t.getScreenCTM(); }catch(_){ return; }
+    if(!m) return;
+    const sc=Math.hypot(m.a,m.b); if(!sc) return;
+    if(!t.dataset.fs0){ const a=parseFloat(t.getAttribute("font-size")); t.dataset.fs0=isNaN(a)?parseFloat(getComputedStyle(t).fontSize)/sc:a; }
+    const want=Math.max(parseFloat(t.dataset.fs0),14.2/sc);
+    if(Math.abs(parseFloat(t.getAttribute("font-size"))-want)>0.05) t.setAttribute("font-size",want.toFixed(2));
+  });
+}
+{ const _render=render; render=function(dir){ _render(dir); fixSvgText(); requestAnimationFrame(fixSvgText); setTimeout(fixSvgText,150); setTimeout(fixSvgText,600); }; }
+addEventListener("resize",()=>{fixSvgText();setTimeout(fixSvgText,150);});
 buildDots(); buildMap();
 addEventListener("hashchange",()=>{const i=parseInt((location.hash||"").replace("#",""),10); if(!isNaN(i)&&i>=0&&i<steps.length) go(i, i<current?"back":"fwd");});
 current=Math.min(steps.length-1,Math.max(0,parseInt((location.hash||"").replace("#",""),10)||0));
