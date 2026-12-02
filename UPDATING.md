@@ -38,6 +38,7 @@ Update loop for any app:
 | make-it-move/ | Make It Move | https://make-it-move-app.pages.dev/ | Cloudflare Pages (Overflow) | make-it-move-app | wrangler deploy 2026-12-01; v1 r6 first ship. make-it-move.pages.dev was taken globally by an unrelated app, so the project is make-it-move-app |
 | conductors-insulators/ | Conductors and Insulators | https://conductors-insulators.pages.dev/ | Cloudflare Pages (Overflow) | conductors-insulators | wrangler deploy 2026-12-01; cond19 first ship (HEAD 46785a1). Never previously deployed - new project |
 | power-loop-ac-dc/ | The Power Loop (AC to DC) | https://power-loop-ac-dc.pages.dev/ | Cloudflare Pages (Overflow) | power-loop-ac-dc | wrangler deploy 2026-12-01; fix2 first ship. New project (main acct at Pages limit) |
+| sunspot-collision/ | When Sunspots Collide | https://sunspot-collision.pages.dev/ | Cloudflare Pages (Overflow) | sunspot-collision | wrangler deploy 2026-12-02; v3 first ship. New project (main acct at Pages limit). scripts/ holds the test harness, not deployed |
 
 ## Method details
 

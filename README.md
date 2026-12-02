@@ -1,6 +1,6 @@
 # Science Concepts
 
-Twenty-four tactile science apps for ages 7 to 10. One folder per app; each app keeps its own host project and its own live URL. Folder contents mirror the live deployments byte for byte. Math apps live in the sibling repo math-workshop; 3D playgrounds and tech concepts get their own category repos.
+Twenty-five tactile science apps for ages 7 to 10. One folder per app; each app keeps its own host project and its own live URL. Folder contents mirror the live deployments byte for byte. Math apps live in the sibling repo math-workshop; 3D playgrounds and tech concepts get their own category repos.
 
 See UPDATING.md for the deploy-binding table and the update path (edit here first, this repo's main always equals live).
 
@@ -35,3 +35,4 @@ Standing fleet rule: a new app goes into its category repo as a new folder and d
 | make-it-move/ | Make It Move | https://make-it-move-app.pages.dev/ |
 | conductors-insulators/ | Conductors and Insulators | https://conductors-insulators.pages.dev/ |
 | power-loop-ac-dc/ | The Power Loop (AC to DC) | https://power-loop-ac-dc.pages.dev/ |
+| sunspot-collision/ | When Sunspots Collide | https://sunspot-collision.pages.dev/ |
