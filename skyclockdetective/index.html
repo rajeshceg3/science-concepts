@@ -6,7 +6,7 @@
     <title>The Sky Clock Detective</title>
     <meta
       name="description"
-      content="A hand-inked journey about finding a lost pet with satellite beeps, for ages 7 to 10: signals take time, time times speed gives distance, distance clues draw rings, and a wrong clock needs one more clue."
+      content="A hand-inked journey about finding a lost pet with satellite beeps, for ages 7 to 10: signals take time, time times speed gives distance, distances draw rings, and a wrong clock needs one more clue."
     />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='18' r='9' fill='none' stroke='%233d2f26' stroke-width='2'/%3E%3Ccircle cx='16' cy='18' r='4' fill='none' stroke='%23e8735a' stroke-width='1.6'/%3E%3Cpath d='M16 2 l2 4 -2 2 -2 -2 z' fill='%233d2f26'/%3E%3C/svg%3E" />
     <link rel="stylesheet" href="styles.css" />
@@ -14,6 +14,7 @@
   <body>
     <header>
       <span id="brand">The Sky Clock Detective</span>
+      <button id="theme" class="icon-btn" aria-label="Use dark theme" aria-pressed="false" title="Change theme">☾</button>
     </header>
     <main id="workshop">
       <section id="model-stage" aria-label="Map scene">
@@ -24,6 +25,7 @@
         <div id="guide-content" aria-live="polite">
           <h1 id="step-title" tabindex="-1"></h1>
           <p id="step-copy"></p>
+          <p id="stage-msg"></p>
           <div id="answers"></div>
           <div id="feedback"></div>
           <p id="credit" hidden>Source: R. B. Langley, The Mathematics of GPS (GPS World, 1991); NASA Space Place</p>

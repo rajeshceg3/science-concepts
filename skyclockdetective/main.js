@@ -15,7 +15,7 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // use a puzzle whose receiver watch is off by half a second. Transfer is a
 // fresh arrangement with its own hidden clock error.
 const P1 = genPuzzle(12, { nSat: 4 });
-const P2 = genPuzzle(34, { nSat: 4, clockErrorS: 0.5 });
+const P2 = genPuzzle(34, { nSat: 4, clockErrorS: 0.5, minSep: 30 });
 /* the range question is built from the reading the canvas shows, so the label, the question and the right answer always agree */
 const RANGE_T = Math.round(travelTimeS(P1.trueRanges[0]) * 10) / 10;
 const RANGE_KM = Math.round(RANGE_T * 20);
@@ -34,39 +34,34 @@ const RANGE_KM = Math.round(RANGE_T * 20);
   const ringFix = (t) => t.replace(/80/g, String(RANGE_KM));
   questions.ring = { ...questions.ring, title: ringFix(questions.ring.title), why: questions.ring.why.map(ringFix) };
 }
-const P3 = genPuzzle(77, { nSat: 4, clockErrorS: -0.4 });
+const P3 = genPuzzle(77, { nSat: 4, clockErrorS: -0.4, minSep: 30 });
 
 const STEPS = [
-  { id: 'cover', title: 'The Sky Clock Detective',
-    copy: 'A little turtle with a radio tag is lost in the park. Satellites can hear its tag. How can they find one little turtle? Be the detective who finds it.',
+  { id: 'cover', title: 'How can satellites find one little turtle?',
+    copy: 'A little turtle with a radio tag is lost in the park. Satellites can hear its tag. How can they find one little turtle? Find it with beeps and a clock.',
     scene: 'cover' },
-  { id: 'beep', title: 'Send a beep, listen for it',
-    copy: 'One satellite sends a beep to the tag. Tap Send a beep and watch it travel. It is fast, but not instant.',
-    more: 'Real radio signals move at about 300,000 kilometres every second - so fast that the wait is less than a blink. Our pretend signal crawls at 20 map-kilometres a second so you can see the travelling. The idea is the same: far away means a longer wait.',
+  { id: 'beep', title: 'What can one beep tell us?',
+    phoneCopy: 'On this map a signal covers 20 map-kilometres each second, far slower than a real one, so the wait is long enough to see.',
+    copy: 'One satellite sends a beep to the tag. Tap Send a beep. On this map a signal covers 20 map-kilometres each second, far slower than a real one, so the wait is long enough to see.',
     question: 'beep', scene: 'beep' },
-  { id: 'range', title: 'Time times speed is distance',
-    copy: 'Send the beep again and read the clock. Seconds of travel times 20 map-kilometres each second is the distance.',
-    more: 'This is the whole trick behind satellite finding: a signal that keeps perfect time, a speed you know, and a clock. Multiply, and a beep becomes a distance. Real receivers do this multiplication with light-speed and tiny fractions of a second.',
+  { id: 'range', title: 'How does a wait become a distance?',
+    copy: 'Send the beep again and read the clock.',
     question: 'range', scene: 'beep', showRange: true },
-  { id: 'ring', title: 'One distance draws a ring',
-    copy: 'You know one distance. Tap Draw the ring. The turtle could be anywhere on it - every point is that far away.',
-    more: 'On a flat map one distance clue leaves a ring. In the real three-dimensional world it leaves a shell, like the skin of a ball around the satellite. Same idea, one more dimension.',
+  { id: 'ring', title: 'You know how far. Where could the turtle be?',
+    copy: 'You know one distance. Tap Draw the ring.',
     question: 'ring', scene: 'ring' },
-  { id: 'clues', title: 'Several clues leave one spot',
-    copy: 'Three satellites heard the tag. Tap Measure the beeps. Watch three rings meet at one place.',
-    more: 'Two rings cross at two points; a third ring picks the one. Detectives call this trilateration - finding by distances. It is not triangulation, which finds by angles.',
+  { id: 'clues', title: 'How do you pin one spot?',
+    copy: 'Three satellites heard the tag. Tap Measure the beeps.',
     question: 'clues', scene: 'clues' },
-  { id: 'clock', title: 'Uh oh. Your watch is wrong',
-    copy: 'New park. Your cheap watch is off, and look - the rings refuse to meet. Nudge your watch until they kiss at one spot.',
-    more: 'The same wrong watch timed every beep, so every range is wrong together. That is why the fix works: one nudge moves all the rings at once. Satellite clocks are kept honest by the whole system; it is the receiver clock that needs fixing.',
-    phoneCopy: 'New park. Your watch is off, so the rings miss. Nudge it until they meet.',
+  { id: 'clock', title: 'What could go wrong?',
+    copy: 'New park. The rings miss. Nudge your watch until they meet.',
+    phoneCopy: 'New park. The rings miss. Nudge your watch until they meet.',
     question: 'clock', scene: 'clock' },
-  { id: 'fourth', title: 'The fourth clue fixes the clock',
-    copy: 'Same wrong watch. Tap Add the fourth clue. With one clue to spare, the detective can solve for the place and the clock together.',
-    more: 'Four clues, four things to find: across, up, and how wrong the watch is (the real world adds height, so real GPS uses four satellites for x, y, z and clock). The extra clue is spent on the clock itself.',
-    phoneCopy: 'Same wrong watch. One spare clue lets you solve for the place and the clock.',
+  { id: 'fourth', title: 'Can you fix a wrong clock with the same beeps?',
+    copy: 'A wrong watch hides the spot. Tap Add the fourth beep.',
+    phoneCopy: 'A wrong watch hides the spot.',
     question: 'fourth', scene: 'fourth' },
-  { id: 'transfer', title: 'A fresh case', scene: 'transferMap', transfer: true },
+  { id: 'transfer', title: 'One more map: can you find it?', scene: 'transferMap', transfer: true },
 ];
 
 /* ---------- one active zone at a time ---------- */
@@ -80,8 +75,8 @@ const WHY_ACT = {
   ring: 'Draw the ring first',
   measure: 'Measure the beeps first',
   clock: 'Fix the watch first',
-  fourth: 'Add the fourth clue first',
-  look: 'Look at the clues first',
+  fourth: 'Add the fourth beep first',
+  look: 'Look at the beeps first',
 };
 function questionDone(st) {
   const n = stepNeeds(st);
@@ -106,6 +101,14 @@ function markActed() {
   else if (n.action === 'clock') ok = !!scene.fixed;
   else if (n.action === 'fourth') ok = !!scene.fourthAdded;
   else if (n.action === 'look') ok = !!scene.looked;
+  if (ok && n.action === 'clock' && scene.fixHoldUntil && performance.now() < scene.fixHoldUntil) {
+    // hold the "They meet!" confirmation on screen before the question zone swaps in
+    if (!scene.fixTimer) {
+      const sc = scene;
+      scene.fixTimer = setTimeout(() => { if (scene === sc) { scene.fixTimer = null; markActed(); } }, scene.fixHoldUntil - performance.now() + 30);
+    }
+    return;
+  }
   if (ok) {
     journey = reduceJourney(journey, { type: 'acted', step: st.id });
     renderGuide();
@@ -278,22 +281,26 @@ function wrapRows(str, size, x) {
   sctx.restore();
   return rows;
 }
-const CAPTION_TEXT = 'a pretend park; the signal is pretend-slow';
-const MAP_TOP = 40;
+const CAPTION_TEXT = '';
+const MAP_TOP = 44;
+const landShort = () => matchMedia('(orientation: landscape) and (max-height: 450px)').matches;
 function mapBox() {
   // reserve the dock's real height (it wraps to two rows on narrow screens)
   // plus a caption row and margins, so the caption can never meet the dock
-  const dockH = $('scene-dock').offsetHeight || 0;
+  const dockH = landShort() ? 0 : ($('scene-dock').offsetHeight || 0);
   const tight = SH < 260 && matchMedia('(max-width: 760px)').matches; // short phones: trim the margins, keep the map
   if (!isPhone()) { // desktop geometry unchanged
-    const availD = SH - dockH - 12 - (tight ? 26 : 34);
-    const sideD = Math.min(SW - 20, availD - MAP_TOP - 6);
-    return { x0: (SW - sideD) / 2, y0: MAP_TOP + Math.max(0, (availD - MAP_TOP - 6 - sideD) / 2), side: sideD, k: sideD / MAP_SIZE, availH: availD, noCaption: false };
+    const availD = landShort() ? SH - 8 : SH - dockH - 12 - (tight ? 16 : 34);
+    const mRows = scene && scene.id !== 'cover' && typeof mapMessage === 'function' ? wrapRows(mapMessage() || '', 14, 16) : 1;
+    const mTop = landShort() ? 16 : MAP_TOP + (mRows - 1) * 17;
+    const sideD = Math.min(SW - 20, availD - mTop - 6);
+    return { x0: (SW - sideD) / 2, y0: mTop + Math.max(0, (availD - mTop - 6 - sideD) / 2), side: sideD, k: sideD / MAP_SIZE, availH: availD, noCaption: false };
   }
   const msgRows = scene && scene.id !== 'cover' && typeof mapMessage === 'function' && scene.id ? wrapRows(mapMessage() || '', 14, 16) : 1;
   const capRows = scene && scene.id === 'cover' ? 1 : wrapRows(CAPTION_TEXT, 14, 16);
-  const mapTop = MAP_TOP + (msgRows - 1) * 17;
-  let availH = SH - dockH - 12 - (tight ? 26 : 34) - (capRows - 1) * 17; // dock + bottom offset + caption rows/gap
+  const ls = landShort();
+  const mapTop = ls ? 16 : MAP_TOP + (msgRows - 1) * 17;
+  let availH = ls ? SH - 8 : SH - dockH - 12 - (tight ? 16 : 34) - (capRows - 1) * 17; // dock + bottom offset + caption rows/gap
   let side = Math.min(SW - 20, availH - mapTop - 6);
   let noCaption = false;
   if (side < 140 && scene && scene.id !== 'cover') { // the key picture stays large: the pretend-park caption yields the room
@@ -301,7 +308,12 @@ function mapBox() {
     availH = SH - dockH - 12 - 8;
     side = Math.min(SW - 20, availH - mapTop - 6);
   }
+  side = Math.max(60, side);
   const x0 = (SW - side) / 2, y0 = mapTop + Math.max(0, (availH - mapTop - 6 - side) / 2);
+  // portrait phones: the card hugs its contents (message, map, dock) instead of leaving a dead band between map and dock
+  const stageEl = $('model-stage');
+  if (!ls && dockH > 0 && getComputedStyle($('scene-dock')).display !== 'none') stageEl.style.setProperty('max-height', Math.ceil(mapTop + (SW - 20) + 8 + 14 + dockH + 12) + 'px', 'important');
+  else stageEl.style.removeProperty('max-height');
   sceneCanvas.dataset.mapSide = String(Math.round(side)); // read by the phone walk test
   return { x0, y0, side, k: side / MAP_SIZE, availH, noCaption };
 }
@@ -310,21 +322,75 @@ const toPx = (p, box) => [box.x0 + p.x * box.k, box.y0 + p.y * box.k];
 /* ---------- drawing ---------- */
 function drawTurtle(ctx, x, y, seed) {
   ctx.save();
+  ctx.translate(x, y); ctx.scale(1.5, 1.5); ctx.translate(-x, -y);
   wash(ctx, x, y, 7, palette.coral);
   ctx.strokeStyle = palette.ink; ctx.fillStyle = palette.coral; ctx.lineWidth = 1.8;
   inkCircle(ctx, x, y, 7, seed, 0.8);
   ctx.beginPath(); ctx.arc(x + 8, y - 2, 3, 0, 7); ctx.fill(); ctx.stroke();
   ctx.restore();
 }
+
+/* shaded park behind the map: lawn light, a pond, a winding path, trees with soft shadows. Decoration only, kept low contrast. */
+function drawParkArt(box, dark) {
+  const c = sctx, x0 = box.x0 - 8, y0 = box.y0 - 8, S = box.side + 16;
+  const g = c.createLinearGradient(x0, y0, x0 + S * 0.3, y0 + S);
+  if (dark) { g.addColorStop(0, '#2d3a2c'); g.addColorStop(1, '#222a21'); } else { g.addColorStop(0, '#e4ecc9'); g.addColorStop(1, '#cfdcae'); }
+  c.save(); c.fillStyle = g; c.fillRect(x0, y0, S, S);
+  const P = (u, v) => [x0 + u * S, y0 + v * S];
+  // mown stripes
+  c.globalAlpha = dark ? 0.1 : 0.16; c.fillStyle = dark ? '#000' : '#fff';
+  for (let i = 0; i < 6; i += 2) c.fillRect(x0, y0 + (S * i) / 6, S, S / 6);
+  c.globalAlpha = 1;
+  // winding path
+  c.strokeStyle = dark ? '#4a4538' : '#efe2c0'; c.lineWidth = Math.max(8, S * 0.05); c.lineCap = 'round';
+  c.beginPath(); c.moveTo(...P(-0.05, 0.78)); c.bezierCurveTo(...P(0.3, 0.6), ...P(0.45, 0.95), ...P(0.7, 0.72)); c.bezierCurveTo(...P(0.85, 0.6), ...P(0.95, 0.65), ...P(1.05, 0.5)); c.stroke();
+  // pond with highlight
+  const [px, py] = P(0.2, 0.25), pr = S * 0.11;
+  const pg = c.createRadialGradient(px - pr * 0.3, py - pr * 0.3, pr * 0.1, px, py, pr * 1.2);
+  pg.addColorStop(0, dark ? '#4d7188' : '#bfe0ec'); pg.addColorStop(1, dark ? '#2e4757' : '#7fb3c8');
+  c.fillStyle = pg; c.beginPath(); c.ellipse(px, py, pr * 1.3, pr, -0.3, 0, 7); c.fill();
+  c.strokeStyle = dark ? '#8fb4c6' : '#ffffff'; c.globalAlpha = 0.5; c.lineWidth = 1.5; c.beginPath(); c.ellipse(px, py, pr * 1.3, pr, -0.3, 3.6, 5); c.stroke(); c.globalAlpha = 1;
+  // trees: shadow, trunk, two-tone crown
+  const trees = [[0.88, 0.2, 0.07], [0.74, 0.12, 0.05], [0.1, 0.62, 0.06], [0.5, 0.9, 0.05], [0.93, 0.88, 0.06]];
+  for (const [u, v, r] of trees) {
+    const [tx, ty] = P(u, v), tr = S * r;
+    c.fillStyle = 'rgba(0,0,0,0.16)'; c.beginPath(); c.ellipse(tx + tr * 0.5, ty + tr * 0.9, tr * 1.1, tr * 0.45, 0, 0, 7); c.fill();
+    c.fillStyle = dark ? '#5a4635' : '#8a6a4a'; c.fillRect(tx - 1.5, ty, 3, tr * 0.9);
+    c.fillStyle = dark ? '#2f5a3a' : '#6fa05a'; c.beginPath(); c.arc(tx, ty - tr * 0.2, tr, 0, 7); c.fill();
+    c.fillStyle = dark ? '#3f7448' : '#8fbf72'; c.beginPath(); c.arc(tx - tr * 0.3, ty - tr * 0.5, tr * 0.55, 0, 7); c.fill();
+  }
+  // soft vignette keeps the eye on the middle
+  const vg = c.createRadialGradient(x0 + S / 2, y0 + S / 2, S * 0.35, x0 + S / 2, y0 + S / 2, S * 0.75);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, dark ? 'rgba(0,0,0,0.3)' : 'rgba(60,70,30,0.18)');
+  c.fillStyle = vg; c.fillRect(x0, y0, S, S);
+  c.restore();
+}
 function drawSat(ctx, x, y, seed) {
   ctx.save();
-  ctx.strokeStyle = palette.ink; ctx.lineWidth = 1.8;
-  for (const [dx, dy] of [[0, -7], [6, 0], [0, 7], [-6, 0]]) {
-    inkLine(ctx, x, y, x + dx, y + dy, seed + dx * 3 + dy, 0.6);
+  ctx.translate(x, y); ctx.rotate(-0.35 + (seed % 3) * 0.12);
+  const s = 1.25;
+  ctx.scale(s, s);
+  ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.beginPath(); ctx.ellipse(2, 11, 11, 3, 0, 0, 7); ctx.fill();
+  // two solar panels with cell lines
+  for (const side of [-1, 1]) {
+    const px = side < 0 ? -17 : 6;
+    const pg = ctx.createLinearGradient(px, -4, px + 11, 4);
+    pg.addColorStop(0, '#6fa5d8'); pg.addColorStop(1, '#2f5f95');
+    ctx.fillStyle = pg; ctx.strokeStyle = palette.ink; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.rect(px, -4.5, 11, 9); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 0.8;
+    ctx.beginPath(); ctx.moveTo(px + 3.7, -4.5); ctx.lineTo(px + 3.7, 4.5); ctx.moveTo(px + 7.3, -4.5); ctx.lineTo(px + 7.3, 4.5); ctx.moveTo(px, 0); ctx.lineTo(px + 11, 0); ctx.stroke();
   }
-  wash(ctx, x, y, 2.6, palette.sky);
-  ctx.fillStyle = palette.sky;
-  ctx.beginPath(); ctx.arc(x, y, 2.6, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = palette.ink; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-6, 0); ctx.lineTo(-5, 0); ctx.moveTo(5, 0); ctx.lineTo(6, 0); ctx.stroke();
+  // body
+  const bg = ctx.createLinearGradient(-5, -6, 5, 6);
+  bg.addColorStop(0, '#fff2d6'); bg.addColorStop(1, '#d9a85c');
+  ctx.fillStyle = bg; ctx.strokeStyle = palette.ink; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.roundRect(-5, -6, 10, 12, 2); ctx.fill(); ctx.stroke();
+  // dish
+  ctx.beginPath(); ctx.arc(0, 1, 2.4, 0, 7); ctx.fillStyle = '#e8735a'; ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(0, -10); ctx.stroke();
+  ctx.fillStyle = '#e8735a'; ctx.beginPath(); ctx.arc(0, -10.5, 1.5, 0, 7); ctx.fill();
   ctx.restore();
 }
 
@@ -517,21 +583,22 @@ function drawCover() {
   }
   sctx.restore();
   noteRect('coverArt', 14, top, SW - 14, groundY + 8);
-  fitCaption('caption', 'Three clues. One turtle.', 16, box.availH + 24, 14);
+  fitCaption('caption', 'Three beeps. One turtle.', 16, box.availH + 24, 14);
 }
 
 
 function mapMessage() {
   const id = scene.id, puz = puzzleFor(id);
   let msg = '';
+  const done = journey.answers[id] !== undefined; /* the picture must not state a question's answer before the child commits */
   if (id === 'beep') {
     msg = !scene.sent ? 'Tap Send a beep.' : scene.arrived
-      ? `The beep arrived after ${travelTimeS(puz.trueRanges[0]).toFixed(1)} seconds.`
+      ? `The beep arrived after ${travelTimeS(puz.trueRanges[0]).toFixed(1)} seconds.${STEPS[journey.step] && STEPS[journey.step].showRange ? ` ${RANGE_T.toFixed(1)} s × 20 = ${journey.answers[STEPS[journey.step].question] != null ? RANGE_KM + ' map-km' : '?'}` : ''}`
       : `Travelling… ${scene.t.toFixed(1)} s`;
-  } else if (id === 'ring') msg = scene.ringShown ? 'Anywhere on the ring is that far.' : 'One distance is known.';
-  else if (id === 'clues') msg = scene.measured ? 'All three rings meet at one spot.' : 'Three beeps came in.';
+  } else if (id === 'ring') msg = scene.ringShown && done ? 'Anywhere on the ring is that far.' : 'One distance is known.';
+  else if (id === 'clues') msg = scene.measured && done ? 'All three rings meet at one spot.' : scene.measured ? 'Three rings are drawn.' : 'Three beeps came in.';
   else if (id === 'clock') msg = scene.fixed ? (isPhone() ? `Fixed! Nudge ${scene.dialS.toFixed(1)} s: they meet.` : 'They meet. The watch is fixed!') : `Watch nudge: ${scene.dialS.toFixed(1)} s`;
-  else if (id === 'fourth') msg = scene.fourthAdded ? 'Place and clock, solved together.' : 'Same wrong watch, one more clue.';
+  else if (id === 'fourth') msg = scene.fourthAdded && done ? 'Place and watch, found together.' : scene.fourthAdded ? 'Four beeps, same wrong watch.' : 'Same wrong watch, one more beep.';
   else if (id === 'transferMap') msg = 'Three rings, but they will not meet.';
   return msg;
 }
@@ -550,6 +617,7 @@ function drawMap(st) {
   // faint dotted survey grid so the empty park reads as a drawn map, not a blank box
   sctx.save();
   sctx.beginPath(); sctx.roundRect(box.x0 - 8, box.y0 - 8, box.side + 16, box.side + 16, 16); sctx.clip();
+  drawParkArt(box, darkTheme);
   sctx.strokeStyle = palette.ink; sctx.globalAlpha = darkTheme ? 0.12 : 0.1; sctx.lineWidth = 1; sctx.setLineDash([2, 6]);
   for (let g = 1; g < 6; g++) {
     const gx = box.x0 + (box.side * g) / 6, gy = box.y0 + (box.side * g) / 6;
@@ -562,7 +630,8 @@ function drawMap(st) {
 
   // message line (top-left, above the park)
   const msg = mapMessage();
-  if (msg) fitCaption('message', msg, 16, 26, 14);
+  const sm = $('stage-msg');
+  if (landShort()) { if (sm.textContent !== msg) sm.textContent = msg; } else { if (sm.textContent) sm.textContent = ''; if (msg) fitCaption('message', msg, 16, 19, 14); }
 
   // ranges in play for this scene
   let ranges = null;
@@ -631,9 +700,9 @@ function drawMap(st) {
       sctx.strokeStyle = palette.ink; sctx.lineWidth = 2 * (1 - scene.ping) + 0.5;
       sctx.beginPath(); sctx.arc(tx, ty, pr, 0, 7); sctx.stroke(); sctx.restore();
     }
-    if (st.showRange && scene.arrived) {
+    if (false && st.showRange && scene.arrived) { /* the equation now lives in the caption, so no label ever sits on the art */
       const r = puz.trueRanges[0];
-      const label = `${RANGE_T.toFixed(1)} s × 20 = ${RANGE_KM} map-km`;
+      const label = journey.answers[st.question] != null ? `${RANGE_T.toFixed(1)} s × 20 = ${RANGE_KM} map-km` : `${RANGE_T.toFixed(1)} s × 20 = ?`;
       const lsz = 14;
       sctx.save(); sctx.font = `600 ${lsz}px system-ui, sans-serif`;
       const wFull = sctx.measureText(label).width;
@@ -657,7 +726,7 @@ function drawMap(st) {
     }
   }
 
-  if (!box.noCaption) fitCaption('caption', CAPTION_TEXT, 16, box.availH + 24, isPhone() ? 14 : 12);
+  if (CAPTION_TEXT && !box.noCaption) fitCaption('caption', CAPTION_TEXT, 16, box.availH + 24, isPhone() ? 14 : 12);
 }
 function ringsBBox(sats, rr, box) {
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
@@ -717,10 +786,17 @@ function finishDock(dock) {
     lab.className = 'dock-label';
     lab.textContent = 'Answer below to go on ↓';
     dock.appendChild(lab);
-    [...dock.querySelectorAll('button, input')].forEach((b) => { b.disabled = true; });
+    [...dock.querySelectorAll('button, input')].forEach((b) => { b.classList.add('away'); b.inert = true; b.tabIndex = -1; });
   }
 }
+function placeDock() {
+  const dock = $('scene-dock');
+  const want = landShort() ? $('guide-content') : $('model-stage');
+  if (dock.parentElement !== want) { if (landShort()) want.insertBefore(dock, $('answers')); else want.appendChild(dock); }
+}
+matchMedia('(orientation: landscape) and (max-height: 450px)').addEventListener('change', () => { placeDock(); if (typeof draw === 'function') draw(); });
 function buildDock() {
+  placeDock();
   const dock = $('scene-dock');
   dock.innerHTML = '';
   if (!scene) return;
@@ -740,21 +816,25 @@ function buildDock() {
     slider.type = 'range'; slider.min = '-10'; slider.max = '10'; slider.step = '1';
     slider.value = String(Math.round(scene.dialS * 10));
     slider.setAttribute('aria-label', 'Nudge your watch');
-    const syncLab = () => { const full = `Watch nudge: ${scene.dialS.toFixed(1)} s${scene.fixed ? ' - they meet!' : ''}`; lab.textContent = isPhone() ? 'Slide the watch until they meet' : full; slider.setAttribute('aria-valuetext', full); };
+    const syncLab = () => { const full = `Watch nudge: ${scene.dialS.toFixed(1)} s${scene.fixed ? ': they meet!' : ''}`; lab.textContent = scene.fixed ? 'They meet!' : ((isPhone() || landShort()) ? 'Slide the watch until they meet' : full); slider.setAttribute('aria-valuetext', full); wrap.classList.toggle('met', !!scene.fixed); };
     slider.addEventListener('input', () => {
+      const wasFixed = scene.fixed;
       scene.dialS = Number(slider.value) / 10;
       const puz = puzzleFor('clock');
       const corrected = puz.measuredRanges.slice(0, 3).map((r) => r - SIGNAL_KM_S * scene.dialS);
       scene.fixed = solveFix(puz.sats.slice(0, 3), corrected).residual < 0.5;
+      if (scene.fixTimer) { clearTimeout(scene.fixTimer); scene.fixTimer = null; }
+      if (scene.fixed && !wasFixed) scene.fixHoldUntil = performance.now() + 1100;
+      if (!scene.fixed) scene.fixHoldUntil = 0;
       syncLab(); draw(); markActed();
     });
     syncLab();
     wrap.append(lab, slider);
     dock.appendChild(wrap);
   } else if (id === 'fourth') {
-    dock.appendChild(dockButton('Add the fourth clue', () => { scene.fourthAdded = true; }, { pressed: scene.fourthAdded }));
+    dock.appendChild(dockButton('Add the fourth beep', () => { scene.fourthAdded = true; }, { pressed: scene.fourthAdded }));
   } else if (id === 'transferMap') {
-    dock.appendChild(dockButton('Look at the clues', () => { scene.looked = true; }, { pressed: scene.looked }));
+    dock.appendChild(dockButton('Look at the beeps', () => { scene.looked = true; }, { pressed: scene.looked }));
   }
   finishDock(dock);
 }
@@ -782,6 +862,11 @@ function scrollGuideNow(zone, again) {
   if (!sp) { sp = document.createElement('div'); sp.id = 'guide-spacer'; sp.setAttribute('aria-hidden', 'true'); gc.appendChild(sp); }
   sp.style.height = '0px';
   gc.style.maxHeight = '';
+  { /* once answered, drop the instruction paragraph only if the answered state would not fit the free height, so nothing needs folding */
+    const cp = $('step-copy'); gc.classList.remove('tight', 'tighter'); if (cp) cp.style.display = '';
+    gc.classList.remove('alone'); if ($('feedback').textContent && (matchMedia('(max-width: 760px) and (orientation: portrait)').matches || matchMedia('(orientation: landscape) and (max-height: 450px)').matches)) { if (cp) cp.style.display = 'none'; gc.classList.add('alone'); }
+    if (cp && !isPhone() && $('feedback').textContent && !matchMedia('(orientation: landscape) and (max-height: 450px)').matches && !matchMedia('(max-width: 760px) and (orientation: portrait)').matches && gc.scrollHeight > gc.clientHeight + 2) { cp.style.display = 'none'; if (gc.scrollHeight > gc.clientHeight + 2) { gc.classList.add('tight'); if (gc.scrollHeight > gc.clientHeight + 2) gc.classList.add('tighter'); } }
+  }
   const fresh = again ? false : journey.step !== lastRenderedStep;
   if (!again) lastRenderedStep = journey.step;
   let anchor = null;
@@ -792,9 +877,12 @@ function scrollGuideNow(zone, again) {
     const gtop = (e) => e.getBoundingClientRect().top - gc.getBoundingClientRect().top + gc.scrollTop;
     const picked = gc.querySelector('#answers button.picked');
     if (!isPhone()) {
-      if ($('feedback').textContent) anchor = $('feedback');
+      if ($('feedback').textContent) { const fbB = $('feedback').getBoundingClientRect().bottom; anchor = picked && (fbB - picked.getBoundingClientRect().top <= portH - 6) ? picked : $('feedback'); }
       else if (zone && zone.active === 'question') anchor = $('answers');
-    } else if ($('feedback').textContent) anchor = picked || $('feedback');
+    } else if ($('feedback').textContent) {
+      const fbB = $('feedback').getBoundingClientRect().bottom;
+      anchor = picked && (fbB - picked.getBoundingClientRect().top <= portH - 6) ? picked : $('feedback');
+    }
     else if (zone && zone.active === 'question') {
       const h = $('step-title'), c = $('step-copy'), a = $('answers');
       const span = a.getBoundingClientRect().bottom - h.getBoundingClientRect().top;
@@ -802,11 +890,23 @@ function scrollGuideNow(zone, again) {
     }
     void gtop;
   }
-  if (anchor && gc.scrollHeight > portH + 2) {
+  if (anchor && gc.scrollHeight > portH + 2 && !matchMedia('(orientation: landscape) and (max-height: 450px)').matches) {
     const top = anchor.getBoundingClientRect().top - gc.getBoundingClientRect().top + gc.scrollTop;
     const below = gc.scrollHeight - top;
-    sp.style.height = `${Math.max(0, portH - below - (isPhone() ? 0 : 8))}px`;
-    gc.scrollTop = top;
+    sp.style.height = matchMedia('(max-width: 760px) and (orientation: portrait)').matches ? '0px' : `${Math.max(0, portH - below - (isPhone() ? 0 : 8))}px`;
+    let foldTop = top;
+    if (!isPhone() && !matchMedia('(max-width: 760px) and (orientation: portrait)').matches) {
+      /* fold only as far as the content needs: smallest whole-element top that brings the end into view, never past the anchor */
+      const needTop = gc.scrollHeight - sp.offsetHeight - portH;
+      const gb = gc.getBoundingClientRect();
+      const tops = [...gc.querySelectorAll('h1, p, button, summary, .zone-label, details, #feedback p')]
+        .filter((e) => e.getBoundingClientRect().height > 0 && e.id !== 'guide-spacer')
+        .map((e) => e.getBoundingClientRect().top - gb.top + gc.scrollTop)
+        .filter((t) => t >= needTop - 0.5 && t <= top + 0.5).sort((x, y) => x - y);
+      if (tops.length) foldTop = tops[0];
+      sp.style.height = `${Math.max(0, portH - (gc.scrollHeight - sp.offsetHeight - foldTop) - 8)}px`;
+    }
+    gc.scrollTop = foldTop;
   } else {
     gc.scrollTop = 0;
   }
@@ -823,9 +923,14 @@ function scrollGuideNow(zone, again) {
     if (bottom <= gr.top + 60) continue; // keep a usable viewport
     if (bottom <= gr.bottom - 1.5) snap = bottom; else break;
   }
-  if (snap !== null && gr.bottom - snap > 1.5) {
+  if (snap !== null && gr.bottom - snap > 1.5 && isPhone()) {
     gc.style.maxHeight = `${Math.floor(gc.clientHeight - (gr.bottom - snap))}px`;
   }
+  if (anchor && gc.scrollHeight > gc.clientHeight + 2 && !matchMedia('(orientation: landscape) and (max-height: 450px)').matches) {
+    const t2 = anchor.getBoundingClientRect().top - gc.getBoundingClientRect().top + gc.scrollTop;
+    gc.scrollTop = t2; // re-pin after the snap resized the port, so the anchor is never cut at the top
+  }
+  { const pk = gc.querySelector('#answers button.picked'); if (pk && !matchMedia('(orientation: landscape) and (max-height: 450px)').matches) { const r = pk.getBoundingClientRect(), g = gc.getBoundingClientRect(); if (r.top < g.top - 1 && r.bottom > g.top + 1) gc.scrollTop += Math.ceil(r.bottom - g.top) + 1; } } // never leave a chip half cut at the top edge
   updateScrollCues();
 }
 function updateScrollCues() {
@@ -860,7 +965,7 @@ function renderGuide() {
   $('step-title').textContent = st.title;
   const isTransfer = !!st.transfer;
   $('step-copy').textContent = isTransfer
-    ? 'A new park, a new turtle. Look at the three rings first, then answer.'
+    ? (matchMedia('(orientation: landscape) and (max-height: 450px)').matches ? 'Look at the rings, then answer.' : 'A new park, a new turtle. Look at the three rings first, then answer.')
     : (zone.active === 'question' && matchMedia('(max-width: 760px) and (max-height: 650px)').matches
         ? (st.phoneCopy || st.copy).split(/(?<=[.!?])\s+/).filter((t) => !/^Tap /.test(t)).join(' ') /* the tap is already done in the scene zone */
         : st.copy);
@@ -873,13 +978,13 @@ function renderGuide() {
     if (zone.active === 'scene') {
       const lab = document.createElement('p');
       lab.className = 'zone-label';
-      lab.textContent = 'First: try the picture ↑';
+      lab.textContent = 'First: use the map ↑';
       box.appendChild(lab);
     }
     q.choices.forEach((c, i) => {
       const b = document.createElement('button');
       b.textContent = c;
-      if (zone.active === 'scene') b.disabled = true;
+      if (zone.active === 'scene') { b.classList.add('away'); b.inert = true; b.tabIndex = -1; }
       const chosen = isTransfer ? journey.transferChoice : journey.answers[st.question];
       if (chosen === i) { b.setAttribute('aria-pressed', 'true'); b.classList.add('picked'); }
       if ((isTransfer ? journey.transferFeedback : journey.feedbackFor === st.question) && i === q.answer) b.classList.add('correct');
@@ -923,14 +1028,17 @@ function renderGuide() {
     if (i === journey.step) d.className = 'active';
     prog.appendChild(d);
   }
-  $('back').disabled = journey.step === 0;
+  { const bk = $('back'); const gone = journey.step === 0; bk.classList.toggle('away', gone); bk.inert = gone; }
   const next = $('next');
-  next.disabled = !zone.nextEnabled;
-  if (!zone.nextEnabled) next.textContent = zone.why;
+  next.classList.toggle('away', !zone.nextEnabled);
+  next.inert = !zone.nextEnabled;
+  if (!zone.nextEnabled) next.textContent = 'Next';
   else if (journey.step === 0) next.innerHTML = 'Start learning <span aria-hidden="true">→</span>';
   else if (journey.step === STEP_COUNT - 1) next.innerHTML = 'Begin again <span aria-hidden="true">↺</span>';
   else next.innerHTML = 'Next <span aria-hidden="true">→</span>';
-  if (fb) $('feedback').scrollIntoView({ block: 'nearest' });
+  $('answers').classList.toggle('has-fb', !!fb);
+  const shortLand = matchMedia('(orientation: landscape) and (max-height: 450px)').matches;
+  if (fb && !shortLand) $('feedback').scrollIntoView({ block: 'nearest' });
   else $('guide-content').scrollTop = 0; // a fresh step always starts at its top
   $('step-title').focus({ preventScroll: true });
   { const sr = sceneCanvas.parentElement.getBoundingClientRect(); if (Math.abs(sr.width - SW) > 1 || Math.abs(sr.height - SH) > 1) fit(); }
@@ -1027,7 +1135,7 @@ export function journeyEvidence() {
     acted: { ...journey.acted },
     zone: z.active,
     nextEnabled: z.nextEnabled,
-    nextDisabled: $('next').disabled,
+    nextDisabled: $('next').classList.contains('away'),
     nextText: $('next').textContent,
     cue: $('cue').hidden ? null : z.active,
     answersLocked: $('answers').classList.contains('locked'),
@@ -1083,8 +1191,29 @@ window.__scd = { ev: journeyEvidence };
 
 /* Minimal chrome: the title alone heads the page. The theme follows the device, live. */
 {
-  const mq = matchMedia('(prefers-color-scheme: dark)');
-  const sync = () => { document.documentElement.dataset.theme = mq.matches ? 'dark' : ''; syncPalette(); try { draw(); } catch (e) {} };
-  sync();
-  if (mq.addEventListener) mq.addEventListener('change', sync); else mq.addListener(sync);
+  /* light by default; only a saved choice turns dark on */
+  let t = '';
+  try { t = localStorage.getItem('theme') || ''; } catch (e) {}
+  document.documentElement.dataset.theme = t; syncPalette(); try { draw(); } catch (e) {}
+  const tb = $('theme');
+  const paint = () => { const dark = document.documentElement.dataset.theme === 'dark'; tb.textContent = dark ? '☀' : '☾'; tb.setAttribute('aria-pressed', String(dark)); tb.setAttribute('aria-label', dark ? 'Use light theme' : 'Use dark theme'); };
+  paint();
+  tb.addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'dark' ? '' : 'dark';
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem('theme', next); } catch (e) {}
+    syncPalette(); try { draw(); } catch (e) {}
+    paint();
+  });
 }
+
+/* Arrow keys step the journey from anywhere except inside dialogs and text fields. */
+document.addEventListener('keydown', (e) => {
+  if (e.defaultPrevented || e.repeat || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey || !['ArrowRight', 'ArrowLeft'].includes(e.key)) return;
+  const t = e.target;
+  if (t && t !== document.body && t !== document.documentElement && t.closest && t.closest('button, a, input, select, textarea, dialog')) return;
+  if (document.querySelector('dialog[open]')) return;
+  if (e.key === 'ArrowRight' && journey.step === STEP_COUNT - 1) return; /* on the finale Next is the restart: ArrowRight never restarts */
+  const b = $(e.key === 'ArrowRight' ? 'next' : 'back');
+  if (b && !b.inert && !b.classList.contains('away') && b.getClientRects().length) { e.preventDefault(); b.click(); }
+});

@@ -26,9 +26,9 @@ export const questions = {
     choices: ['Somewhere on a ring around the satellite.', 'At one exact spot.', 'Anywhere on the map at all.'],
     answer: 0,
     why: [
-      'Yes. Every point on that ring is 80 away. One distance clue cannot tell which point.',
+      'Yes. The turtle could be anywhere on the ring, because every point on it is 80 away. One distance cannot tell which point.',
       'One distance is not enough for one spot. Lots of points are exactly 80 away.',
-      'Not anywhere - only points 80 away work. That is the ring.',
+      'Not anywhere. Only points 80 away work. That is the ring.',
     ],
   },
   clues: {
@@ -36,7 +36,7 @@ export const questions = {
     choices: ['Where all three rings meet.', 'On any one of the rings.', 'In the middle of the map.'],
     answer: 0,
     why: [
-      'Yes. Each ring is one clue. Only one spot fits all three distances at once.',
+      'Yes. Three rings meet at one place. Each ring comes from one beep, and only one spot fits all three distances at once.',
       'One ring alone leaves many possible spots. It takes all the rings together.',
       'The middle of the map has nothing to do with it. The distances decide.',
     ],
@@ -53,12 +53,12 @@ export const questions = {
   },
   fourth: {
     title: 'With a wrong clock, why does one more satellite help?',
-    choices: ['The extra clue is spent fixing the clock itself.', 'Four is a lucky number.', 'The fourth satellite has a better clock.'],
+    choices: ['The extra beep is spent fixing the clock itself.', 'Four is a lucky number.', 'The fourth satellite has a better clock.'],
     answer: 0,
     why: [
-      'Yes. Now the clues must agree on a place AND on how wrong the clock is. Real GPS works exactly this way, with four or more satellites.',
-      'Not luck - arithmetic. Three clues plus one to spare can pin down place and clock together.',
-      'All the satellite clocks are kept right by the whole system. It is the receiver clock that needs the extra clue.',
+      'Yes. One more beep gives it away: the beeps must agree on a place AND on how wrong the clock is. Real GPS uses four or more satellites.',
+      'Not luck. It is arithmetic. Three beeps plus one to spare can pin down place and clock together.',
+      'All the satellite clocks are kept right by the whole system. It is the receiver clock that needs the extra beep.',
     ],
   },
 };
@@ -73,14 +73,14 @@ export const transfer = {
   answer: 0,
   why: [
     'Exactly. Rings that almost meet but miss are the fingerprint of a clock error. Nudge the clock and they kiss at one spot.',
-    'The satellites know their positions - the whole system tracks them. The suspect is the receiver clock.',
-    'Three honest rings from one place always meet there. When they refuse, a clue is lying - usually the clock.',
+    'The satellites know their positions. The whole system tracks them. The receiver clock is the one in error.',
+    'Three honest rings from one place always meet there. When they refuse to meet, one distance is wrong, usually the watch.',
   ],
 };
 
 export const teachback = {
-  prompt: 'Tell a friend in your own words: how do satellite beeps find the turtle?',
-  reveal: 'One good way to say it: every beep is a tiny clock. Its travel time times the signal speed is a distance, and that distance draws a ring. A few rings meet at one spot. And if the receiver clock is wrong, all the rings slide together - so you spend one extra clue fixing the clock.',
+  prompt: 'How do satellite beeps find the turtle? Say it in your own words.',
+  reveal: 'Every beep is a tiny clock. Its travel time times the signal speed is a distance, and that distance draws a ring. A few rings meet at one spot. And if the receiver clock is wrong, all the rings slide together, so one extra beep fixes the clock.',
 };
 
 export const STEP_COUNT = 8; // 0 cover … 7 transfer

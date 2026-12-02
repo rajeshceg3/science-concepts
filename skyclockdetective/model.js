@@ -24,7 +24,7 @@ export function makeRng(seed) {
 // at the receiver).
 export const MAP_SIZE = 100;
 
-export function genPuzzle(seed, { nSat = 3, clockErrorS = 0 } = {}) {
+export function genPuzzle(seed, { nSat = 3, clockErrorS = 0, minSep = 18 } = {}) {
   if (nSat < 2 || nSat > 6) throw new RangeError('nSat must be 2..6');
   const rng = makeRng(seed);
   for (let attempt = 0; attempt < 200; attempt++) {
@@ -34,7 +34,7 @@ export function genPuzzle(seed, { nSat = 3, clockErrorS = 0 } = {}) {
     }
     const receiver = pts[nSat];
     const sats = pts.slice(0, nSat);
-    if (wellConditioned(sats, receiver)) {
+    if (wellConditioned(sats, receiver, minSep)) {
       const trueRanges = sats.map((s) => dist(s, receiver));
       return {
         seed, nSat, sats, receiver, trueRanges,
@@ -51,11 +51,11 @@ export function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
 
 // Conditioning: every satellite pair far enough apart, and the receiver not
 // sitting on a line with any pair (angles at receiver between 25 and 155 deg).
-function wellConditioned(sats, receiver) {
+function wellConditioned(sats, receiver, minSep = 18) {
   for (const s of sats) if (dist(s, receiver) < 12) return false;
   for (let i = 0; i < sats.length; i++) {
     for (let j = i + 1; j < sats.length; j++) {
-      if (dist(sats[i], sats[j]) < 18) return false;
+      if (dist(sats[i], sats[j]) < minSep) return false;
       const v1 = { x: sats[i].x - receiver.x, y: sats[i].y - receiver.y };
       const v2 = { x: sats[j].x - receiver.x, y: sats[j].y - receiver.y };
       const cos = (v1.x * v2.x + v1.y * v2.y) / (dist(sats[i], receiver) * dist(sats[j], receiver));
