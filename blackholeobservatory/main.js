@@ -42,7 +42,7 @@ const STEPS = [
     more: 'A star\'s surface stops you before you feel all of its mass. Squeeze the same mass small and you can get much closer to all of it, where the pull is much stronger.',
     question: 'squeeze', scene: 'squeeze' },
   { id: 'horizon', title: 'Can the needed speed reach the speed of light?',
-    copy: 'Keep approaching the squeezed lump. Escape speed climbs as you get closer, and light moves 100 steps per tick.',
+    copy: 'The lump is squeezed small. Light moves 100 steps per tick.',
     more: 'Nothing moves faster than light, so inside that closeness nothing can get out, not even light. The boundary is called the event horizon. It is not a surface or a wall, and there is nothing to touch. The drawing is a simple diagram, and what lies inside is not known.',
     question: 'horizon', scene: 'horizon' },
   { id: 'orbit', title: 'Does everything near a black hole fall in?',
@@ -446,11 +446,11 @@ function draw() {
     } else if (id === 'orbit') {
       msg = scene.looped
         ? (answered ? `One full loop: ${SYS.orbitTicks.toFixed(0)} ticks, the same as around the star.` : `One full loop: ${SYS.orbitTicks.toFixed(0)} ticks.`)
-        : 'A planet circles far out.';
+        : 'A planet circles.';
       const esc = SYS.hole.escape(SYS.orbitR).toFixed(1);
       caption = scene.looped ? `escape speed needed out here: ${esc}, nowhere near ${LIGHT_SPEED}` : '';
     } else {
-      msg = scene.looked ? 'The star collapsed into a tiny dark spot.' : 'A faraway planet circles a bright star.'; /* gate v12: neutral pre-pick */
+      msg = scene.looked ? 'The star is a tiny dark spot now.' : 'A faraway planet circles a bright star.'; /* gate v12: neutral pre-pick */
       caption = 'a fresh sky, a fresh question';
     }
     // band-fit: measure the message, then size and center the orbital system in what remains
@@ -522,7 +522,7 @@ function draw() {
         inkText(sctx, label, lx, ly, 12, palette.sky);
         noteText('approach' + rr, label, lx, ly, 12);
       }
-      msg = 'Escape speed climbs as you get closer.';
+      msg = 'The numbers count steps per tick.';
     } else {
       // fully constructive: the bottom text rows anchor to the caption band, the top text
       // is measured after fonts settle, and the hole fills what is left between them.
@@ -973,7 +973,7 @@ function renderGuide() {
   placeTitle();
   const isTransfer = !!st.transfer;
   $('step-copy').textContent = isTransfer
-    ? 'A new sky, a new question. Look at the scene, then answer.'
+    ? 'A new sky, a new question.'
     : ((zone.active === 'question' || zone.active === 'done') && matchMedia('(max-width: 760px)').matches
         ? (st.phoneCopy || st.copy).split(/(?<=[.!?])\s+/).filter((t) => !/^(Tap|Slide|Watch|Show|Weigh) /.test(t)).join(' ') /* the control is already used in the scene zone */
         : st.copy);
