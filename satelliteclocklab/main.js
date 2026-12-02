@@ -12,34 +12,34 @@ const sctx = sceneCanvas.getContext('2d');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const STEPS = [
-  { id: 'cover', title: 'The Satellite-Clock Lab',
+  { id: 'cover', title: 'How can your map be right with clocks that disagree?',
     copy: 'Come try a puzzle with me. Your phone finds you using clocks in the sky, but those clocks don\'t quite agree. How can your map still get your position right?',
     scene: 'cover' },
-  { id: 'pings', title: 'The map listens for ticks',
+  { id: 'pings', title: 'How do ticking satellites find you?',
     copy: 'Remember counting the seconds between lightning and thunder to tell how far the storm is? Your phone plays that game with ticking satellites. Tap Send the ticks and watch it catch them.',
     more: 'The phone measures how long each shout took to arrive. A shout from a nearer satellite arrives sooner. Draw a ring that far around each satellite and the rings cross in exactly one place: you. That is why the clocks must be timed to billionths of a second.',
     question: 'pings', scene: 'pings' },
-  { id: 'fast', title: 'The racing clock',
+  { id: 'fast', title: 'What does speed do to a clock?',
     copy: 'You know how time seems to crawl in a long queue? That is just a feeling, but a racing clock really does tick slower, and scientists measure it. Tap Race the satellite and watch both clocks count.',
     more: 'The moving-clock rule, real this time: a racing clock ticks slower. At GPS speed the satellite clock falls behind by 7 millionths of a second every day. Tiny, but measured again and again. We drew the gap much bigger so you can see it.',
     question: 'fast', scene: 'fastsat' },
-  { id: 'high', title: 'The high clock',
+  { id: 'high', title: 'What does weaker gravity do to a clock?',
     copy: 'Think of gravity like a backpack: the heavier it feels, the slower you go. Way up high the backpack is lighter, and the clock ticks faster. Tap Lift the clock and watch its tick change.',
     more: 'Einstein\'s other rule: weaker gravity, faster clock. High in orbit the satellite clock runs ahead by 45 millionths of a second every day, measured, not guessed. Even one foot of height changes a good clock\'s tick in the lab. The backpack is only a feel for it: gravity changes time itself, not the clock\'s parts.',
     question: 'high', scene: 'lift' },
-  { id: 'both', title: '45 minus 7',
+  { id: 'both', title: 'Which change wins, speed or height?',
     copy: 'Imagine a scorekeeper adding 45 points and taking 7 away each round. The score still grows. The clock\'s two changes work like that, in millionths of a second each day. Tap Weigh the effects and watch which side wins.',
     more: 'Speed slows the clock 7 millionths of a second a day; height speeds it 45. Opposite ways, so they subtract: 45 minus 7 leaves 38 millionths ahead, every single day. That is 38,000 billionths of a second, and the map needs billionths. The scorekeeper is only a counting picture: speed and gravity are the real causes, from the last two steps.',
     question: 'both', scene: 'ledger' },
-  { id: 'drift', title: 'A wandering dot',
+  { id: 'drift', title: 'What happens to the dot on your map if nobody fixes it?',
     copy: 'A watch that gains a second a day feels fine, until you are late for lunch. Now imagine nobody ever fixed the satellite clocks. Tap Skip the fix and watch ten days go by.',
     more: 'The clock error grows 38 millionths of a second every day. The ticks travel at light speed, so each day of error becomes about 10 km of map error. After two minutes the fix is already false; after ten days the dot is 115 km off the road. Real arithmetic, not a story.',
     question: 'drift', scene: 'drift' },
-  { id: 'fix', title: "The engineers' trick",
+  { id: 'fix', title: 'How do engineers keep your map right anyway?',
     copy: 'You know the trick of setting your watch a few minutes fast so you are never late? That is what the engineers really do. Tap Fix the clock, then watch the same ten days.',
     more: 'Before launch, each satellite clock is set to tick a hair slow, exactly 38 millionths of a second a day slow, so once it is racing and high, it ticks right on time. Receivers correct the rest. GPS is Einstein\'s longest-running test, and it passes every day.',
     question: 'fix', scene: 'fix' },
-  { id: 'transfer', title: 'The leaky boat', scene: 'boat', transfer: true },
+  { id: 'transfer', title: 'The leaky boat: what happens to it?', scene: 'boat', transfer: true },
 ];
 
 /* ---------- one active zone at a time ---------- */
@@ -962,6 +962,16 @@ function alignPreTapSheet() {
         else if (rb.height > 0) break;
       }
     }
+    /* v6 (Gate 4): when EVERY row (chips, feedback, teachback) fits whole above
+       the bar, nothing is hidden, so no cue gutter is owed: the port reaches
+       within 8px of the bar. The 36px gutter used to end the port above the
+       last chip while that chip still sat in the bar's gap - an enabled chip
+       outside its port, its taps landing on the guide behind it. */
+    if (q) {
+      const allRows = [...port.querySelectorAll('#answers button, #answers .choice-settled, #feedback, #teachback')].filter((r) => r.getBoundingClientRect().height > 0);
+      const lastRow = allRows[allRows.length - 1];
+      if (lastRow && lastRow.getBoundingClientRect().bottom + 2 <= bar - 6) { foldAfter = lastRow.getBoundingClientRect().bottom + 2; margin2 = 6; restNearBar = true; }
+    }
     const portBottom = Math.min(bar - margin2, foldAfter);
     if (unwrapped) {
       /* the tight-landscape tier reserves a 24px cue gutter as CSS
@@ -1060,7 +1070,7 @@ function renderGuide() {
   /* r12 Gate 4: pre-guess the toy is not needed - the stage naps (96px strip
      portrait, covered by the 2-up question sheet at short landscape) so every
      chip fits above the bar; it springs back when the guess commits. */
-  $('workshop').classList.toggle('preguess', zone.active === 'question' && !journey.acted[st.id]);
+  $('workshop').classList.toggle('preguess', zone.active === 'question'); /* v4: the re-pick state takes the guess layout too (full-width sheet over the napping stage) so the picks always fit (Gate 3 hold) */
   /* r15: the cover keeps its greeting visible even in the tight bands that
      hide pre-tap copy - the hello is the first beat of the coach arc, and
      the cover has no question or chips competing for the space. */
@@ -1074,7 +1084,7 @@ function renderGuide() {
      tier the CSS turns it into a full-width reading page under a napping
      stage ribbon (docs/r14-approaches.md, approach C). The class is toggled
      everywhere; only the short-landscape tier styles it. */
-  $('workshop').classList.toggle('finale', journey.taughtBack === true);
+  $('workshop').classList.toggle('finale', journey.transferFeedback === true); /* v3: the whole answered transfer is the finale - full-width sheet, no cap-and-scroll (Gate 3 hold) */
   fit(); /* settled changes the stage box (phone strip / short-landscape column): refit the canvas before the next draw (r11 item A) */
   const sheet = $('sheet');
   if (sheet && sheet.scrollTop) sheet.scrollTop = 0;
@@ -1241,6 +1251,16 @@ function renderGuide() {
       fb = (g !== undefined && g !== (q.answer ?? 0)) ? q.why[g] : 'The toy showed something else.';
     }
   }
+  /* v5 (Gate 3: no cap-and-scroll feedback): in the open re-pick state the
+     feedback sits under the picks in a short port. Keep only its first sentence
+     (the acknowledgement of the guess/pick); the bar note already says to watch
+     and pick again, so the appended 'Watch what happened...' repeat goes too.
+     The full explanation still lands in the settled reveal after the right pick. */
+  if (fb && st.question && (isTransfer ? journey.transferChoice === null : journey.answers[st.question] === undefined)) {
+    fb = fb.replace(/\s*Watch what happened, then pick once more\.$/, '');
+    const m1 = fb.match(/^.*?[.!?](?=\s|$)/);
+    if (m1) fb = m1[0];
+  }
   if (isTransfer && journey.transferFeedback && journey.transferChoice !== null && !journey.taughtBack) {
     const tb = document.createElement('button');
     tb.id = 'teachback';
@@ -1250,7 +1270,13 @@ function renderGuide() {
     tb.addEventListener('click', () => { journey = reduceJourney(journey, { type: 'teachback' }); renderGuide(); });
     box.appendChild(tb);
   }
-  if (isTransfer && journey.taughtBack) fb += `\n\n${teachback.prompt} ${teachback.reveal}`;
+  if (isTransfer && journey.taughtBack) {
+    if (matchMedia('(min-width: 761px) and (max-height: 600px)').matches) {
+      fb += `\n\n${teachback.revealShort}`; /* v3: the short-landscape finale gets the compact reveal so the feedback never scrolls inside its port (cap-and-scroll, Gate 3 hold) */
+    } else {
+      fb += `\n\n${teachback.prompt} ${teachback.reveal}`;
+    }
+  }
   $('feedback').textContent = fb;
   /* r16 (Gate 4 fix 4, his designed-progress rule Nov 27): the generic
      stepper dots become a TICK TRAIL - one named signal tick per chapter
@@ -1354,6 +1380,21 @@ function renderGuide() {
           const shave = room % lh;
           if (shave > 0.5) gp.style.maxHeight = (gp.clientHeight - shave) + 'px';
         }
+      }
+      /* v4 (Gate 3 hold): in the post-watch "pick once more" state the enabled
+         picks are the action - resting on the chosen chip + feedback scrolled
+         them out above the port (320x568: clipped under the scene strip so real
+         taps hit the scene; 568x320: offscreen entirely, no cue). Rest the
+         question row (or the first pick) at the port top so every pick is
+         visible; the feedback reads below with the scroll cue. */
+      const repickFirst = document.querySelector('#answers button:not([disabled])');
+      if (repickFirst && !revealOpen) {
+        const anchor = document.querySelector('#answers .question') || repickFirst;
+        const t0 = cur2 + (anchor.getBoundingClientRect().top - pr2.top);
+        const maxS0 = gp.scrollHeight - gp.clientHeight;
+        if (t0 > maxS0) spacer.style.height = (t0 - maxS0) + 'px';
+        gp.scrollTop = Math.max(0, t0);
+        return;
       }
       const lo = revealOpen ? 0 : Math.max(cur2 + (fbB - pb2), chosen ? cur2 + (chosen.getBoundingClientRect().bottom - pb2) : 0, 0);
       const rowEls = [$('step-title'), $('step-copy'), document.querySelector('#answers .question'), ...document.querySelectorAll('#answers button, #answers .choice-settled'), fbEl, $('teachback')]
@@ -1535,7 +1576,7 @@ export function journeyEvidence() {
 /* Desktop keyboard journey (standing rule): Right/Space = next, Left = back at >=900px.
    Gated Next stays gated; ignored in inputs/buttons/dialogs and with modifiers. */
 window.addEventListener('keydown', (e) => {
-  if (innerWidth < 900 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+  if (innerWidth < 900 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.repeat) return;
   const t = e.target;
   if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.tagName === 'BUTTON' || t.isContentEditable)) return;
   if (document.querySelector('dialog[open]')) return;

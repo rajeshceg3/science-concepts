@@ -268,6 +268,7 @@ document.querySelectorAll('.tok').forEach(g=>{
   g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();fireTok(g)}});
 });
 document.addEventListener('keydown',e=>{
+  if(e.shiftKey||e.ctrlKey||e.altKey||e.metaKey||!$('#sheet').hidden)return;
   if(e.key==='ArrowRight'&&!nextBtn.hidden&&nextBtn.onclick){e.preventDefault();nextBtn.click()}
   else if(e.key==='ArrowLeft'&&!backBtn.disabled){e.preventDefault();backBtn.click()}
 });
@@ -315,8 +316,6 @@ resetBtn.onclick=()=>{if(!resetArmed){resetArmed=true;resetBtn.classList.add('ar
 backBtn.onclick=()=>{if(step>0){snd.tick();enter(step-1)}};
 document.addEventListener('keydown',e=>{
   if(!$('#sheet').hidden){if(e.key==='Escape')closeSheet();return}
-  if(e.key==='ArrowRight'&&!nextBtn.hidden){e.preventDefault();nextBtn.click()}
-  else if(e.key==='ArrowLeft'&&step>0){e.preventDefault();backBtn.click()}
 });
 
 /* ---------- about sheet ---------- */
@@ -391,7 +390,7 @@ const cards=[
 }},
 
 /* 1 — the gyroscope */
-{vb:[79,82,242,300],par:'xMidYMid meet',cap:'A fast-spinning wheel hates being tipped. Spin it and push on it.',guess:'Tap the wheel to spin it.',next:'Cancel spin',
+{vb:[79,82,242,300],par:'xMidYMid meet',cap:'Is it the spinning wheels? Spin one and push it: a fast-spinning wheel hates being tipped. Maybe that is the secret.',guess:'Tap the wheel to spin it.',next:'Test it',
  analogy:'A spinning wheel resists being tipped. That is the gyroscope effect, but a bike must balance while rolling along.',
  build(){
   showG('#gSpin',true);cue(['#spinTok']);
@@ -417,7 +416,7 @@ const cards=[
 }},
 
 /* 2 — the 2011 experiment: cancel the spin, still stays up */
-{vb:[64,206,246,199],cap:'Backwards wheels cancel the spin. It still stays up!',guess:'Tap the bike to push it.',next:'What does it?',
+{vb:[64,206,246,199],cap:'If spin is the secret, what happens when we cancel the spin? It still stays up. Spin is not the hero.',guess:'Tap the bike to push it.',next:'What does it?',
  analogy:'Cancel the spin and the bike still stays up. That only proves the spin is not the hero; it does not say who is.',
  build(){
   showG('#gTwist',true);cue(['#twistTok']);
@@ -452,7 +451,7 @@ const cards=[
  next:'Meet the trail'},
 
 /* 4 — the trailing touch spot */
-{vb:[60,126,320,276],cap:'The front wheel’s touch spot trails behind the steering line.',guess:'Tap to push the bike.',next:'Tip it over',
+{vb:[60,126,320,276],cap:'What is special about the front wheel? Its touch spot trails behind the steering line, so it can swing and steer by itself.',guess:'Tap to push the bike.',next:'Tip it over',
  analogy:'The touch spot trails behind the steering line. Its real name: trail. That lets the front wheel swing and steer by itself.',
  build(){
   showG('#gTrail',true);cue(['#trailTok']);
@@ -478,7 +477,7 @@ const cards=[
 }},
 
 /* 5 — steer into the fall */
-{vb:[78,188,248,234],cap:'Tip left, and the front wheel steers left. The ground swings the bike back under!',guess:'Tap to tip the bike left.',next:'Watch it loop',
+{vb:[78,188,248,234],cap:'Which way does the front wheel steer when the bike tips left? Tip it and watch: left! The ground swings the bike back under.',guess:'Tap to tip the bike left.',next:'Watch it loop',
  analogy:'Tip left and the front wheel steers left, so the bike steers under its own fall. Riders call this steering into the fall.',
  build(){
   showG('#gLean',true);cue(['#leanTok']);
@@ -505,7 +504,7 @@ const cards=[
 }},
 
 /* 6 — the self-running loop, in causal order */
-{vb:[76,190,284,263],cap:'Lean, steer, catch. On its own, forever. You just pedal and enjoy.',guess:'Watch the loop run.',next:'Three rides',
+{vb:[76,190,284,263],cap:'What happens next, and next? Lean, steer, catch, on its own, forever. You just pedal and enjoy.',guess:'Watch the loop run.',next:'Three rides',
  analogy:'The loop repeats: tip, steer, catch. At walking speed the loop is too weak, which is why slow riding feels wobbly.',
  build(){
   showG('#gLoop',true);cue([]);
@@ -537,7 +536,7 @@ const cards=[
 }},
 
 /* 7 — three rides, one breaks the rules */
-{vb:[20,130,360,322],desk:[20,72,360,322],cap:'The same trick hides in every ride. Well, almost every ride.',guess:'Tap each ride to check it.',next:'Finish',
+{vb:[20,130,360,322],desk:[20,72,360,322],cap:'Does every ride use this trick? Almost every one. Tap each ride to check.',guess:'Tap each ride to check it.',next:'Finish',
  analogy:'A unicycle has no trailing wheel: no trick, all rider. Skilled riders make it look easy. That is training, not physics.',
  build(){
   showG('#gRides',true);
@@ -577,7 +576,7 @@ const cards=[
 }},
 
 /* 8 — finale */
-{vb:[82,205,280,175],cap:'You found the bike’s secret: it steers itself under its own fall!',finale:true,
+{vb:[82,205,280,175],cap:'Can you say the bike’s secret? It steers itself under its own fall!',finale:true,
  guess:'Spot the trailing wheel next ride.',
  analogy:'It still stayed up. The full story is still argued about.',
  build(){

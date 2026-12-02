@@ -124,12 +124,12 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--brass);out
 #sheet{position:fixed;inset:0;z-index:30;background:rgba(43,42,38,.45);display:grid;place-items:center;padding:20px}
 #sheet[hidden]{display:none}
 #sheetCard{background:var(--paper);border-radius:28px;max-width:520px;max-height:86dvh;overflow:hidden;display:flex;flex-direction:column;padding:28px 28px 22px;box-shadow:0 30px 60px -20px rgba(43,42,38,.5);font-size:15.5px;line-height:1.5}
-#sheetBody{overflow:auto;min-height:0;flex:1}
+#sheetBody{overflow:auto;min-height:0;flex:1;mask-image:linear-gradient(to bottom,transparent 0,#000 16px,#000 calc(100% - 22px),transparent 100%);-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 16px,#000 calc(100% - 22px),transparent 100%)}
 #sheetCard h2{margin:0 0 10px;font-size:22px;letter-spacing:-.01em}
 #sheetCard h3{margin:18px 0 8px;font-size:17px}
 #sheetCard p{margin:0 0 8px;color:var(--ink)}
 #sheetCard .refs a{color:var(--copper-d);font-weight:650;display:inline-flex;align-items:center;min-height:44px;padding:4px 6px}
-#btnCloseSheet{margin-top:16px;border:0;border-radius:22px;height:48px;min-width:130px;padding:0 26px;background:var(--copper-d);color:var(--cream);font:inherit;font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 5px 0 #5E2F10;transition:transform .2s var(--spring),box-shadow .2s var(--spring)}
+#btnCloseSheet{margin-top:16px;flex:none;min-height:44px;border:0;border-radius:22px;height:48px;min-width:130px;padding:0 26px;background:var(--copper-d);color:var(--cream);font:inherit;font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 5px 0 #5E2F10;transition:transform .2s var(--spring),box-shadow .2s var(--spring)}
 #btnCloseSheet:active{transform:translateY(4px);box-shadow:0 1px 0 #5E2F10}
 
 /* calm motion */
@@ -173,11 +173,11 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--brass);out
   #corner{position:fixed;top:8px;right:8px}
   #qcard{left:54%;top:0;bottom:64px;border-radius:0;padding:12px 10px 10px;gap:7px;transition:bottom .45s var(--spring)}
   #qtext{font-size:15px;text-align:left;padding-left:56px}
-  #repair{font-size:13px;line-height:1.35}
+  #repair{font-size:14px;line-height:1.35}
   #qcard.done{bottom:158px}
   #qcard.done #chips{gap:8px}
   #qback{top:8px;left:8px;width:44px;height:44px}
-  .chip{min-height:36px;font-size:14px;padding:6px 10px;white-space:nowrap}
+  .chip{min-height:44px;font-size:14px;padding:6px 10px;white-space:nowrap}
   #qtext{font-size:16px;max-width:30ch}
   .chip{min-height:44px;font-size:14.5px;padding:8px 12px;border-radius:20px;width:100%}
   #repair{font-size:14px;max-width:100%}
@@ -200,11 +200,11 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--brass);out
 /* compact sheet: copy scrolls, Close always visible */
 @media (max-width:380px),(max-height:480px){
   #sheet{padding:10px}
-  #sheetCard{padding:14px 16px 12px;font-size:13px;line-height:1.4;max-height:calc(100dvh - 20px)}
+  #sheetCard{padding:14px 16px 12px;font-size:14px;line-height:1.4;max-height:calc(100dvh - 20px)}
   #sheetCard h2{font-size:17px;margin:0 0 5px}
   #sheetCard h3{font-size:14px;margin:8px 0 3px}
-  #sheetCard .refs a{min-height:30px;padding:1px 4px;font-size:12.5px}
-  #btnCloseSheet{margin-top:8px;height:42px;font-size:15px}
+  #sheetCard .refs a{min-height:44px;padding:6px 4px;font-size:14px}
+  #btnCloseSheet{margin-top:8px;height:44px;font-size:15px}
 }
 
 /* rendered-size floor: scene labels never under 13px at 320px width */
@@ -285,11 +285,11 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--brass);out
   #corner{position:fixed;top:8px;right:8px}
   #qcard{left:54%;top:0;bottom:64px;border-radius:0;padding:12px 10px 10px;gap:7px;transition:bottom .45s var(--spring)}
   #qtext{font-size:15px;text-align:left;padding-left:56px}
-  #repair{font-size:13px;line-height:1.35}
+  #repair{font-size:14px;line-height:1.35}
   #qcard.done{bottom:158px}
   #qcard.done #chips{gap:8px}
   #qback{top:8px;left:8px;width:44px;height:44px}
-  .chip{min-height:36px;font-size:14px;padding:6px 10px;white-space:nowrap}
+  .chip{min-height:44px;font-size:14px;padding:6px 10px;white-space:nowrap}
   #qtext{font-size:16px;max-width:30ch}
   .chip{min-height:44px;font-size:14.5px;padding:8px 12px;border-radius:20px;width:100%}
   #repair{font-size:14px;max-width:100%}
@@ -348,3 +348,13 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--brass);out
 
 @media (max-width:600px) and (min-height:481px){#qback{display:none!important}#qcard{top:46%;padding:14px 18px 92px;gap:10px}}
 @media (max-width:600px) and (min-height:481px) and (max-height:700px){#qcard{top:46%;padding:6px 14px 56px;gap:5px}.chip{font-size:15px;line-height:1.2;padding:2px 12px}#qtext{margin-bottom:6px}body:has(#qcard:not([hidden])) #dock{min-height:52px;padding-top:2px;padding-bottom:4px!important}.chip{min-height:44px}#qtext{font-size:16px;line-height:1.2}}
+
+/* v3 desktop layout (proposal approved 2026-12-02): larger caption, larger scene. Desktop widths only; mobile rules untouched. */
+@media (min-width:1000px) and (min-height:561px){
+  #stage{flex:0 0 60%}
+  #panel{justify-content:center;gap:16px}
+  #cap{font-size:30px;line-height:1.25;padding:18px 30px;max-width:26ch;text-align:left}
+  #cap span{margin:0 .12em}
+  #hint{font-size:17px}
+  #next{font-size:19px;height:58px;border-radius:29px}
+}

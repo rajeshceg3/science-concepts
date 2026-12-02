@@ -88,22 +88,24 @@ function showNext(label,fn,finaleStyle){
   nextBtn.classList.add('pop','cue');
   {const hh=$('#hint');hh.style.transition='none';hh.classList.remove('show');hh.style.opacity='0';void hh.offsetWidth;hh.style.transition='';hh.style.opacity=''}
   nextBtn.focus({preventScroll:true});
-  if(keyQueued){keyQueued=false;const e0=epoch;setTimeout(()=>{if(epoch===e0&&!nextBtn.hidden)nextBtn.click()},700)}
 }
 function hideNext(){nextBtn.hidden=true;nextBtn.onclick=null}
 againBtn.onclick=()=>{snd.tick();enter(0)};
 let resetArmed=false,resetTimer=0;
 resetBtn.onclick=()=>{if(!resetArmed){resetArmed=true;resetBtn.classList.add('armed');resetTimer=setTimeout(()=>{resetArmed=false;resetBtn.classList.remove('armed')},2600)}else{clearTimeout(resetTimer);resetArmed=false;resetBtn.classList.remove('armed');snd.tick();enter(0)}};
 backBtn.onclick=()=>{if(step>0){snd.tick();enter(step-1)}};
-let keyQueued=false;
 window.addEventListener('keydown',e=>{
   if(!$('#sheet').hidden){if(e.key==='Escape')closeSheet();return}
-  if(e.key==='ArrowRight'&&tapLock&&nextBtn.hidden){e.preventDefault();keyQueued=true;return}
-  if(e.key==='ArrowRight'&&!nextBtn.hidden){e.preventDefault();nextBtn.click()}
-  else if(e.key==='ArrowRight'&&qcard.hidden&&!tapLock){
-    const ts=[...document.querySelectorAll('.tok')].filter(t=>t._go&&!t.classList.contains('done')&&t.closest('.cardG.vis'));
-    const t=ts.find(x=>x.classList.contains('cue'))||ts[0];
-    if(t){e.preventDefault();hideHintShake();t._go(t)}else{e.preventDefault();keyQueued=true}
+  if(e.shiftKey||e.ctrlKey||e.altKey||e.metaKey)return;
+  if(e.key==='ArrowRight'){
+    if(cards[step]&&cards[step].finale)return;
+    if(tapLock&&nextBtn.hidden)return;
+    if(!nextBtn.hidden){e.preventDefault();nextBtn.click()}
+    else if(qcard.hidden&&!tapLock){
+      const ts=[...document.querySelectorAll('.tok')].filter(t=>t._go&&!t.classList.contains('done')&&t.closest('.cardG.vis'));
+      const t=ts.find(x=>x.classList.contains('cue'))||ts[0];
+      if(t){e.preventDefault();hideHintShake();t._go(t)}
+    }
   }
   else if(e.key==='ArrowLeft'&&step>0){e.preventDefault();backBtn.click()}
 },true);
@@ -227,7 +229,7 @@ const cards=[
 }},
 
 /* 1 — a magnet has two ends */
-{vb:[10,160,400,150],vbD:[75,172,270,126],vbM:[90,178,210,90],vbS:[70,172,260,112],par:'xMidYMid meet',cap:'Every magnet has two ends: N and S.',guess:'Tap the magnet.',next:'Next',
+{vb:[10,160,400,150],vbD:[75,172,270,126],vbM:[90,178,210,90],vbS:[70,172,260,112],par:'xMidYMid meet',cap:'What can push and pull without touching? A magnet, with two ends: N and S.',guess:'Tap the magnet.',next:'Do magnets always pull?',
  build(){
   showG('#gMagnets',true);magReset();
   $('#magFixed').style.opacity=0;$('#magFixedShadow').style.opacity=0;
@@ -247,7 +249,7 @@ const cards=[
 }},
 
 /* 2 — opposite ends pull */
-{vb:[10,160,400,150],par:'xMidYMid meet',cap:'Opposite ends pull: N and S snap together.',guess:'Tap the loose magnet.',next:'Next',
+{vb:[10,160,400,150],par:'xMidYMid meet',cap:'Do magnets always pull? No: opposite ends, N and S, snap together.',guess:'Tap the loose magnet.',next:'And matching ends?',
  build(){
   showG('#gMagnets',true);magReset();
   const inner=$('#magLooseInner'),sh=$('#magLooseShadow');
@@ -266,7 +268,7 @@ const cards=[
 }},
 
 /* 3 — matching ends push */
-{vb:[10,160,400,150],par:'xMidYMid meet',cap:'Matching ends push: S and S shove apart.',guess:'Tap the loose magnet.',next:'Next',
+{vb:[10,160,400,150],par:'xMidYMid meet',cap:'What about matching ends? S and S shove apart.',guess:'Tap the loose magnet.',next:'Can electricity do this?',
  build(){
   showG('#gMagnets',true);magReset();
   const r=$('#lRects').children;r[0].setAttribute('fill','#3D6ED9');r[1].setAttribute('fill','#D94F3D');
@@ -287,7 +289,7 @@ const cards=[
 }},
 
 /* 4 — current */
-{vb:[20,150,360,284],cap:'Electricity flowing round a loop is called current.',guess:'Tap the loose wire end.',next:'Next',
+{vb:[20,150,360,284],cap:'What does electricity do in a wire? It flows round and round: that flow is called current.',guess:'Tap the loose wire end.',next:'Can a flow pull?',
  build(){
   showG('#gCoil2',true);circuitReset(false);
   $('#pills').setAttribute('opacity',0);$('#compShadow').setAttribute('opacity',0);
@@ -306,7 +308,7 @@ const cards=[
 }},
 
 /* 5 — a coil with current is a magnet */
-{vb:[20,150,360,284],cap:'This loop of wire is a coil. With current it pulls the compass needle, so it has an N end and an S end.',guess:'Tap the loose wire end.',next:'Next',
+{vb:[20,150,360,284],cap:'Can flowing current pull like a magnet? Yes: a coil with current pulls the compass needle, so it has an N end and an S end.',guess:'Tap the loose wire end.',next:'Flip the battery?',
  analogy:'Electric current always makes a magnet. A coil adds up its pull.',
  build(){
   showG('#gCoil2',true);circuitReset(false);
@@ -330,7 +332,7 @@ const cards=[
 }},
 
 /* 6 — reversing the current swaps the ends */
-{vb:[-6,150,388,284],cap:'Turn the battery around: the coil’s N and S ends swap.',guess:'Tap the battery.',next:'Next',
+{vb:[-6,150,388,284],cap:'What if we turn the battery around? The coil’s N and S ends swap.',guess:'Tap the battery.',next:'So what pulls the coil?',
  build(){
   showG('#gCoil2',true);circuitReset(true);
   $('#pills').setAttribute('opacity',1);$('#compShadow').setAttribute('opacity',1);
@@ -353,7 +355,7 @@ const cards=[
 }},
 
 /* 7 — the coil twists and gets stuck */
-{vb:[40,50,320,427],cap:'Opposite ends pull the coil round half a turn, until N meets S.',guess:'Tap the coil.',next:'Next',
+{vb:[40,50,320,427],cap:'What happens when the coil sits by the magnet? Opposite ends pull it round half a turn, until N meets S. Then it stops.',guess:'Tap the coil.',next:'Why did it stop?',
  analogy:'Then it stops. A real motor has many coils; ours has one.',
  build(){
   showG('#gMotor',true);$('#streaks').setAttribute('opacity',0);$('#motorLabels').innerHTML='';$('#motorLabels').setAttribute('opacity',0);$('#motorFieldHoles').innerHTML='';
@@ -384,7 +386,7 @@ const cards=[
  next:'Next'},
 
 /* 9 — the swapper turns the current round */
-{vb:[56,22,308,482],vbL:[56,50,308,430],cap:'This part is the swapper. It turns the current around every half turn.',guess:'Tap the coil.',next:'Next',
+{vb:[56,22,308,482],vbL:[56,50,308,430],cap:'Who flips the battery every half turn on its own? This part does: the swapper. It turns the current around every half turn.',guess:'Tap the coil.',next:'So it keeps spinning?',
  build(){
   ['#ringTop','#ringBot'].forEach(q=>$(q).classList.add('rg'));
   showG('#gMotor',true);
@@ -407,7 +409,7 @@ const cards=[
 }},
 
 /* 10 — spin */
-{vb:[40,22,320,482],cap:'The swapper flips it every half turn, so it keeps spinning: a motor!',guess:'Tap the coil.',next:'Next',
+{vb:[40,22,320,482],cap:'How does a motor keep spinning? The swapper flips the current every half turn: flip, pull, flip, pull. A motor!',guess:'Tap the coil.',next:'Where are motors hiding?',
  analogy:'Real motors warm up and batteries run down. Ours never tires.',
  build(){
   showG('#gMotor',true);$('#motorLabels').innerHTML='';$('#motorLabels').setAttribute('opacity',0);$('#motorFieldHoles').innerHTML='';
@@ -440,7 +442,7 @@ const cards=[
 }},
 
 /* 11 — motors hide everywhere */
-{vb:[20,150,360,300],cap:'Fans, toy cars and mixers hide a motor.',guess:'Tap each one.',next:'Next',
+{vb:[20,150,360,300],cap:'Where are motors hiding? Fans, toy cars and mixers each hide a motor.',guess:'Tap each one.',next:'Next',
  analogy:'Not everything that spins has a motor. A wind-up toy uses a spring.',
  build(){
   showG('#gShelf',true);
@@ -528,7 +530,7 @@ function askQuestion(def){
 /* ---------- engine ---------- */
 const seen=new Set();
 function enter(n){
-  epoch++;clearTimeout(idleTimer);keyQueued=false;
+  epoch++;clearTimeout(idleTimer);
   step=n;hideNext();againBtn.hidden=true;document.getElementById('app').classList.toggle('fin',!!cards[n].finale);['#ringTop','#ringBot'].forEach(q=>{const e=$(q);if(e)e.classList.remove('rg')});resetBtn.style.display='';
   qcard.hidden=true;coach('');
   const def=cards[n];

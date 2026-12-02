@@ -12,28 +12,28 @@ const sctx = sceneCanvas.getContext('2d');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const STEPS = [
-  { id: 'cover', title: 'The Moving-Clock Lab',
+  { id: 'cover', title: 'How can both clocks be right?',
     copy: 'Hi, I am your clock coach! Two clocks, built alike. One stays home, one rides very fast. When they meet, they disagree. How can both be right?',
     scene: 'cover' },
-  { id: 'still', title: 'A clock made of light',
+  { id: 'still', title: 'What makes a flash of light a clock?',
     copy: 'Our clock is a flash of light bouncing between two mirrors. Flash up, flash down: one tick. Tap Run the clock and count 6 ticks.',
     question: 'still', scene: 'clock', v: 0, ticks: 6 },
-  { id: 'rule', title: 'The one strange rule',
+  { id: 'rule', title: 'Does anyone measure a different speed for the same flash?',
     copy: 'Before the ride, one rule to hold tight. Tap Measure the flash: what do three watchers get for the same light?',
     question: 'rule', scene: 'rule' },
-  { id: 'cart', title: 'The clock takes a ride',
+  { id: 'cart', title: 'How can two perfect clocks disagree?',
     copy: 'The same clock on a cart at 80% of light speed, fast enough to see the difference. Tap Ride the cart and watch the flash.',
     question: 'expert', scene: 'clock', v: 0.8, ticks: 4 },
-  { id: 'race', title: 'The great clock race',
+  { id: 'race', title: 'What did the clock race prove?',
     copy: 'Home clock and cart clock, started together, stopped together. Tap Race the clocks and watch both counters the whole time.',
     question: 'compare', scene: 'race2' },
-  { id: 'dial', title: 'Turn one dial',
+  { id: 'dial', title: 'Which dial makes the cart clock fall behind less?',
     copy: 'You get to turn one dial and test it. Your idea runs beside the home clock and the cart clock, so you can compare the counts.',
     question: 'dial', scene: 'dial' },
-  { id: 'real', title: 'Real jets, real clocks',
+  { id: 'real', title: 'Did real clocks ever do this?',
     copy: 'Not just a toy story. Scientists flew super-accurate clocks around the world on jets. Tap Fly the jet and watch the counters.',
     question: 'real', scene: 'plane' },
-  { id: 'transfer', title: 'The drummers', scene: 'transferScene', transfer: true },
+  { id: 'transfer', title: 'The drummers: who is behind at the eighth beat?', scene: 'transferScene', transfer: true },
 ];
 
 /* ---------- one active zone at a time ---------- */
@@ -798,8 +798,8 @@ function draw() {
   } else if (st.scene === 'transferScene') {
     const compactLand = innerWidth > 420 && innerWidth <= 760 && innerHeight <= 450; // matches the styles.css short-landscape block (mcl r1)
     const nar = box.k >= 1 && innerWidth <= 380; // 320 portrait at the 212px verdict strip: unscaled, so fixed rows under the two-line message
-    const y1 = nar ? 76 : box.k < 1 ? Math.max(box.cyRef - 14, 78) : Math.max(box.cy - 30, STAGE_TOP + 30, compactLand ? 75 : 0); // gate r5: 320 portrait - the label clears the two-line message
-    const y2 = nar ? 120 : box.k < 1 ? Math.min(Math.max(box.cyRef + 22, y1 + 48), box.availH - 34) : Math.max(Math.min(box.cy + 36, box.availH - 52), y1 + 44); // gate r5: zigzag label off the ground line, line off the caption
+    const y1 = nar ? 76 : (compactLand && box.k < 1) ? 72 : box.k < 1 ? Math.max(box.cyRef - 14, 78) : Math.max(box.cy - 30, STAGE_TOP + 30, compactLand ? 75 : 0); // gate r5: 320 portrait - the label clears the two-line message
+    const y2 = nar ? 120 : (compactLand && box.k < 1) ? 118 : box.k < 1 ? Math.min(Math.max(box.cyRef + 22, y1 + 48), box.availH - 34) : Math.max(Math.min(box.cy + 36, box.availH - 52), y1 + 44); // gate r5: zigzag label off the ground line, line off the caption
     sctx.save(); sctx.strokeStyle = palette.ink; sctx.lineWidth = 1.2;
     inkLine(sctx, 24, y1 + 16, SW - 24, y1 + 16, 500, 0.6);
     inkLine(sctx, 24, y2 + 16, SW - 24, y2 + 16, 501, 0.6);
@@ -1219,7 +1219,7 @@ function drawCover(box) {
   const cntW = sctx.measureText(cntStr).width, labW = sctx.measureText('riding clock').width;
   sctx.restore();
   const rcX = Math.max(8, SW - 16 - cntW - 6);
-  const labX = Math.min(bx - w / 2 + 20, rcX - labW - 16); // the cart label never crosses the pinned counter
+  const labX = Math.max(8, Math.min(bx - w / 2 + 20, rcX - labW - 16)); // the cart label never crosses the pinned counter
   chipText('coverRideLab', 'riding clock', labX, y2 - gap / 2 - 12, 14, palette.ink);
   chipText('coverRideCnt', cntStr, rcX, y2 - gap / 2 - 12, 14, palette.coralInk);
   noteRect('coverClockB', bx - w / 2 + 12, y2 - gap / 2 - 4, bx + w / 2 - 8, wy + wr + 2);
@@ -1388,7 +1388,7 @@ function buildDock() {
     const hold = scene.tested && !scene.seen && journey.acted && journey.acted[st.id] && !$('workshop').classList.contains('replay');
     dock.appendChild(dockButton(hold ? 'Read what it says' : scene.tested ? 'Show it again' : 'Test the idea', () => {
       if (hold) { scene.seen = true; buildDock(); syncScreen(); renderGuide(); return; }
-      scene.seen = !!scene.tested; /* a replay skips the hold, the first test holds */
+      scene.seen = true; /* v3: no hold - one press runs the test and the question follows, like every other scene */
       scene.tm = 0; scene.tested = false;
       startLoop();
     }, { pressed: scene.tested && !hold }));
@@ -1735,6 +1735,12 @@ function renderGuide() {
   // answers box, and the empty-box moment clamps scrollTop back to 0 (Nov 20)
   if (gc && sheet && getComputedStyle(sheet).display === 'contents') {
     const z = zone.active, from = zoneChangedFrom, hasFb = !!fb;
+    if (z === 'done' && hasFb) { /* v5: ONE owner for the post-answer rest - keep an enabled #teachback in view; re-applied after every later settle/snap scroll (80ms..2.6s), same step only */
+          const stp5 = journey.step;
+          const ownRest = () => { if (journey.step !== stp5) return; const g5 = $('guide-content'); const tbE = $('teachback');
+            if (!g5 || !tbE || tbE.disabled || tbE.getBoundingClientRect().height <= 0 || getComputedStyle($('sheet')).display !== 'contents') return;
+            const dt = tbE.getBoundingClientRect().top - g5.getBoundingClientRect().top; if (dt < 0 || dt > g5.clientHeight - 20) g5.scrollTop = Math.max(0, Math.min(g5.scrollHeight - g5.clientHeight, g5.scrollTop + dt - 8)); };
+          ownRest(); [80, 300, 600, 1000, 1500, 2100, 2600].forEach((ms) => setTimeout(ownRest, ms)); }
     requestAnimationFrame(() => {
       const gc2 = $('guide-content');
       if (!gc2 || getComputedStyle($('sheet')).display !== 'contents') return;
@@ -1757,6 +1763,7 @@ function renderGuide() {
           const boundary = rows.find((t) => t >= want - 1);
           gc2.scrollTop = Math.max(0, Math.min(boundary === undefined ? maxS : boundary, maxS));
         }
+
       }
     });
     /* no row may rest sliced at the port's top edge: after the verdict lands
@@ -2043,15 +2050,16 @@ export function journeyEvidence() {
 }
 
 
-/* Desktop keyboard journey (standing rule): Right/Space = next, Left = back at >=900px.
+/* Desktop keyboard journey (standing rule): ArrowRight = next, ArrowLeft = back at every size; last step no-op.
    Gated Next stays gated; ignored in inputs/buttons/dialogs and with modifiers. */
 window.addEventListener('keydown', (e) => {
-  if (innerWidth < 900 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+  if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.repeat) return;
   const t = e.target;
-  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.tagName === 'BUTTON' || t.isContentEditable)) return;
+  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
   if (document.querySelector('dialog[open]')) return;
+  if (e.key === 'ArrowRight' && journey.step === STEP_COUNT - 1 && !['scene', 'review'].includes(zoneState(STEPS[journey.step]).active)) return; /* last step: ArrowRight is a no-op (restart stays a button); a scene verb or reveal still answers to the key */
   const fire = (id) => { const b = $(id); if (b && !b.disabled && !b.classList.contains('gone')) { e.preventDefault(); b.click(); } };
-  if (e.key === 'ArrowRight' || e.key === ' ') fire('next');
+  if (e.key === 'ArrowRight') fire('next');
   else if (e.key === 'ArrowLeft') fire('back');
 });
 

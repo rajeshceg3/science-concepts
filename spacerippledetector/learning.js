@@ -103,14 +103,26 @@ export const transfer = {
 };
 
 export const teachback = {
-  prompt: 'Tell a friend in your own words: if the ripple stretches the detector AND every ruler, how can LIGO measure anything?',
-  reveal: 'One good way to say it: a metal ruler stretches right along with space, so it sees nothing. But light keeps its own pace - on a stretched arm it simply arrives later. And the ripple never stretches everything the same way: one arm grows while the other shrinks, so the two beams come home out of step. The wobble where they meet is the signal. The ruler is not a thing - it is the steady pace of light.',
+  prompt: 'Say it to a friend: if the ripple stretches the detector AND every ruler, how can LIGO feel it?',
+  reveal: 'A ruler stretches along with space, so it sees nothing. Light keeps its own pace, so on a stretched arm it arrives late. One arm grows while the other shrinks, so the beams return out of step. That wobble is the signal.',
 };
 
 export const STEP_COUNT = 8; // 0 cover ... 7 transfer
 
+/* choices shuffle per journey (redesign Nov 30): the right answer was always
+   chip 1 of 3 and the longest - a child could finish by tapping the top card.
+   Order is dealt fresh each run; answers still record the ORIGINAL index, so
+   feedback text and the settled receipt stay anchored to the content. */
+const shuffled = (n) => {
+  const a = Array.from({ length: n }, (_, i) => i);
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+};
 export function createJourney() {
-  return { step: 0, answers: {}, feedbackFor: null, transferChoice: null, transferFeedback: false, taughtBack: false, acted: {}, revealed: {} };
+  const order = {};
+  for (const [id, q] of Object.entries(questions)) order[id] = shuffled(q.choices.length);
+  order.transfer = shuffled(transfer.choices.length);
+  return { step: 0, answers: {}, feedbackFor: null, transferChoice: null, transferFeedback: false, taughtBack: false, acted: {}, revealed: {}, order };
 }
 
 export function reduceJourney(s, a) {

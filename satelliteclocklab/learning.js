@@ -112,13 +112,14 @@ export const transfer = {
   why: [
     'The bailer is working hard, so that feels right. But it scoops only 12 of the 40. The leak is bigger: 40 minus 12 leaves 28 a day, filling.',
     'Two pushes cancel only when they match, like a tie. But 40 and 12 do not match: the difference is 28 a day, and the bigger push wins.',
-    'Exactly right: 40 in, 12 out, 28 a day filling. You used the same shape as the satellite clock: two pushes, opposite ways, and the bigger one always wins by the difference.',
+    'Exactly right: 40 in, 12 out, 28 a day filling. Same shape as the satellite clock: two pushes, and the bigger one wins by the difference.',
   ],
 };
 
 export const teachback = {
   prompt: 'Try telling a friend why the clocks are set a little slow before launch.',
-  reveal: 'You\'ve followed the clock changes all the way to your map. One good way to say it: the map times satellite clocks to billionths of a second. Racing slows them by 7 millionths a day, and weak gravity up high speeds them by 45. Together they land 38 ahead each day, about 10 km of map error, unless somebody fixes it. So the clocks are set slow on purpose before launch, and your blue dot works because of Einstein. What would happen to the map if we skipped that fix?',
+  reveal: 'One good way to say it: racing slows the satellite clocks by 7 millionths of a second a day, and weak gravity up high speeds them by 45. Together they land 38 ahead, about 10 km of map error a day, so the clocks are set slow before launch and your blue dot works. What would happen to the map if we skipped that fix?',
+  revealShort: 'The full story, short: racing slows the clocks by 7, weak gravity speeds them by 45, together 38 ahead, about 10 km of map error a day. The clocks are set slow before launch, and your blue dot works. What if we skipped that fix?',
 };
 
 export const STEP_COUNT = 8; // 0 cover ... 7 transfer

@@ -35,6 +35,7 @@ header {
   gap: 16px;
 }
 header a {
+  display: inline-flex; align-items: center; min-height: 44px; /* v4: 44px tap target */
   font-size: 24px;
   font-weight: 800;
   letter-spacing: -1px;
@@ -105,7 +106,7 @@ button:focus-visible, summary:focus-visible, a:focus-visible {
 }
 .zone-label { font-size: 14px; opacity: 0.72; margin: 0 0 10px; }
 #scene-dock.locked button { visibility: hidden; } /* slot kept: dock height feeds scene geometry (SCL r6 port) */
-.dock-label { flex-basis: 100%; text-align: center; font-size: 13px; opacity: 1; color: var(--coral-ink); font-weight: 600; } /* gate Nov 26: was low-contrast 0.72 ink */
+.dock-label { flex-basis: 100%; text-align: center; font-size: 14px; opacity: 1; color: var(--coral-ink); font-weight: 600; } /* gate Nov 26: was low-contrast 0.72 ink */
 #model-stage {
   position: relative;
   min-width: 0;
@@ -175,6 +176,11 @@ h1 { font-size: clamp(28px, 3vw, 46px); line-height: 1.14; letter-spacing: -0.03
   animation: cue-bob 1.3s ease-in-out infinite;
 }
 @keyframes cue-bob { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, 3px); } }
+/* the zone instruction retires once its moment passes (phone-redesign audit,
+   Nov 30): the copy speaks for the cover and the watch moment only - after the
+   action it is stale text next to the live question, on every port */
+#workshop[data-zone="review"] #step-copy, #workshop[data-zone="question"] #step-copy, #workshop[data-zone="done"] #step-copy { display: none; }
+
 @media (max-width: 760px) {
   /* the sheet port ends at the pinned bar's top, not the viewport bottom */
   /* --cueB (set live by updateScrollCue from the port rect) hangs the fade +
@@ -253,9 +259,12 @@ dialog h2 { line-height: 1.2; }
   html, body { height: 100%; overflow: hidden; }
   header { height: 88px; padding: 12px 18px; align-items: flex-start; }
   header a { font-size: clamp(14px, 4.2vw, 20px); white-space: nowrap; }
+  /* peek-sheet model (redesign Nov 30): one flex column - stage claims the spare,
+     the sheet is exactly its content, the bar rests pinned. No absolute slide-over,
+     no centred voids: every pixel belongs to the toy, the read, or the verb. */
   #workshop {
-    --stageH: max(calc(42svh - 37px), 230px); /* same stage geometry as the old flex layout: 42% of (100svh - 88px header) */
-    display: block;
+    display: flex;
+    flex-direction: column;
     position: relative;
     min-height: 0;
     gap: 0;
@@ -263,30 +272,28 @@ dialog h2 { line-height: 1.2; }
     height: calc(100svh - 88px);
     overflow: hidden;
   }
-  #model-stage { position: absolute; top: 0; left: 14px; right: 14px; height: var(--stageH); min-height: 0; border-radius: 27px; z-index: 2; }
-  #step-copy.settled { display: none; }
-  #guide { position: absolute; inset: 0; overflow: hidden; justify-content: flex-start; padding: 0; }
-  /* v4 (SatelliteClock r1 / Batteries r3 / SS r2.7): the scrollport sits BETWEEN the
-     stage card and the pinned bar; JS sets --sheetB to end it in clear space. */
-  #sheet { display: block; position: absolute; left: 0; right: 0; top: calc(var(--stageH) + var(--peek, 12px)); bottom: var(--sheetB, 130px); padding: 0 10px max(12px, env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
-  /* settled: the sheet covers the stage as a full paper surface; its scrollport
-     ends at the pinned bar's top edge (ruling Nov 20): no chip can EVER render
-     under the bar, mid-slide or at rest - the column is a real scroller above it */
-  #workshop.settled #sheet { top: 0; bottom: calc(var(--barH, 140px) + 34px); padding-top: calc(var(--stageH) + var(--peek, 12px)); } /* +34: cue gutter between the port and the bar (gate 4) */
+  #model-stage { position: relative; margin: 4px 14px 0; flex: 1 1 0; min-height: 96px; border-radius: 27px; transition: opacity 0.25s ease; }
+  /* peek: while the learner reads or answers, the toy stays on screen above the
+     sheet - dimmed to the 0.78 floor, never gone - so the question's referent
+     is always visible. It yields focus, never presence. */
+  #workshop[data-zone="question"] #model-stage, #workshop[data-zone="done"] #model-stage { opacity: 0.78; pointer-events: none; }
+  #guide { position: static; display: flex; flex-direction: column; flex: 0 1 auto; min-height: 0; overflow: visible; padding: 0; }
+  /* the sheet is exactly its content, anchored between the toy and the bar;
+     only when the read outgrows the room does it scroll inside itself */
+  #sheet { display: block; flex: 0 1 auto; min-height: 0; padding: 4px 24px 2px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
   /* cover (gate ruling Nov 21): the first-principles opener must be readable on the
      first screen, so the mobile cover uses the proven series layout (stage card +
      sheet with title + opener + Start), like SatelliteClockLab - no hidden sheet */
-  #guide-content { transition: transform 0.35s var(--out, ease-out); padding: 6px 7px 120px 0; overflow: visible; } /* bottom pad: answers must clear the absolute bar */
-  #workshop.settled #guide-content { transform: translateY(calc(-1 * (var(--stageH) + var(--peek, 12px)))); position: relative; z-index: 3; background: var(--paper); min-height: calc(100svh - 88px); padding-bottom: 24px; }
+  #guide-content { padding: 2px 0 10px; }
   /* settle slide lasts 350ms; keep the chips hidden until it lands so no frame
      ever shows an answer sliced by the pinned bar (ruling Nov 20). Reduced
      motion kills this animation globally, and there the settle is instant. */
-  #workshop.settled #answers { animation: answers-in 160ms ease-out 420ms backwards; }
+  #workshop[data-zone="question"] #answers { animation: answers-in 160ms ease-out 260ms backwards; }
   @keyframes answers-in { from { opacity: 0; } to { opacity: 1; } }
   /* full-width opaque bar: scrolling sheet content can never show glyph fragments in side gutters.
      Phone redesign (owner ask Nov 21): the 66px publish-badge floor is gone - the live site ships
      no badge (checked the served DOM), and the strip read as dead space under Start learning. */
-  #journey-controls { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; background: var(--paper); padding: 8px 24px max(14px, env(safe-area-inset-bottom)); }
+  #journey-controls { position: static; flex: 0 0 auto; margin-top: 0; background: var(--paper); padding: 8px 24px max(14px, env(safe-area-inset-bottom)); }
   /* one breath per screen: the cover offers exactly one way forward - no dots, no back, no reset */
   #workshop.covering #progress,
   #workshop.covering #back,
@@ -306,20 +313,12 @@ dialog h2 { line-height: 1.2; }
   #answers .choice-settled.chosen.wrong { animation: pick-shake 360ms var(--out); }
   @keyframes pick-pop { 0% { transform: scale(0.96); } 55% { transform: scale(1.045); } 100% { transform: scale(1); } }
   @keyframes pick-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 60% { transform: translateX(4px); } 85% { transform: translateX(-2px); } }
-  /* cover: title + opener hang in the middle of the band - generous even space, no void */
-  #workshop.covering #sheet { display: flex; flex-direction: column; justify-content: center; }
-  #workshop.covering #guide-content { padding-bottom: 24px; }
-  /* settled: the step title steps back to a quiet kicker - the question is the read */
-  #workshop.settled h1 { font-size: 15px; line-height: 1.3; font-weight: 700; letter-spacing: 0.01em; opacity: 0.6; margin: 0 0 8px; }
-  /* watch moment: the toy is the lesson - the stage grows into the space the
-     sleeping sheet left behind, instead of leaving a paper void under the card */
-  #workshop[data-zone="scene"], #workshop[data-zone="review"] { --stageH: min(max(calc(100svh - 176px - var(--barH, 120px)), 230px), 470px); }
-  /* r16 (gate 5): the 470px cap left ~100px of paper void between the title
-     and the dots on tall portrait phones - in portrait the stage claims the
-     column so the title drops to just above the dots (landscape unchanged) */
-  @media (orientation: portrait) {
-    #workshop[data-zone="scene"], #workshop[data-zone="review"] { --stageH: min(max(calc(100svh - 176px - var(--barH, 120px)), 230px), 620px); }
-  }
+  /* cover: the card claims the spare room; title + opener sit right under it,
+     Start pinned at the bar - no voids above or below the read */
+  #workshop.covering #guide-content { padding-bottom: 10px; }
+  /* answering zones: the step title steps back to a quiet kicker - the question is the read */
+  #workshop[data-zone="question"] h1, #workshop[data-zone="done"] h1 { font-size: 15px; line-height: 1.3; font-weight: 700; letter-spacing: 0.01em; opacity: 0.6; margin: 0 0 8px; }
+
   #progress { margin-bottom: 12px; }
   h1 { font-size: 27px; margin: 0 0 4px; }
   #step-copy { font-size: 17px; margin: 0 0 5px; }
@@ -334,7 +333,7 @@ dialog h2 { line-height: 1.2; }
 }
 @media (max-width: 360px) {
   header { padding-left: 10px; padding-right: 10px; }
-  header a { font-size: 13px; } /* 13px floor (gate Nov 26): the wordmark never renders under 13px */
+  header a { font-size: 14px; } /* 14px floor is on RENDERED text (gate 4, Nov 30): the wordmark never renders under 14px */
   header { padding: 10px; gap: 8px; }
   header a { font-size: 15px; }
   header a span { display: none; }
@@ -355,9 +354,9 @@ dialog h2 { line-height: 1.2; }
 @media (max-width: 420px) and (max-height: 640px) {
   /* cover at short heights (gate ruling Nov 21): floor the cover stage so the
      full lesson - crash, the L-shaped ear, and the caption - fits the scene card */
-  #workshop.covering { --stageH: 306px; }
   header { height: 52px; }
-  #workshop { height: calc(100svh - 52px); --stageH: max(calc(34svh - 18px), 220px); --peek: 3px; } /* v4: floor 220 so the port can hold heading + question + answer 1 */
+  #workshop { height: calc(100svh - 52px); }
+  #model-stage { min-height: 84px; }
   #guide { padding-top: 6px; padding-bottom: 4px; }
   h1 { font-size: 20px; margin-bottom: 8px; }
   #step-copy { font-size: 15px; line-height: 1.35; margin-bottom: 10px; }
@@ -373,17 +372,15 @@ dialog h2 { line-height: 1.2; }
 @media (max-width: 420px) and (max-height: 600px) {
   /* 320x568 band (v4): the scene card carries the instruction; the pre-tap sheet
      copy yields its space so title + question + answer 1 rest fully visible. */
-  #workshop { --stageH: max(calc(34svh - 18px), 204px); }
-  #workshop:not(.settled):not(.covering) #step-copy { display: none; }
+  #workshop:not([data-zone="question"]):not([data-zone="done"]):not(.covering) #step-copy { display: none; }
   /* r1 fit: long steps (3, 6) put title + question + answer 1 over the port's
      capacity; the title yields pre-tap too (the scene card carries the step
      context) so the question and answer 1 always rest fully visible at 320. */
-  #workshop:not(.settled) #step-title { display: none; }
+  #workshop:not([data-zone="question"]):not([data-zone="done"]) #step-title { display: none; }
 }
 @media (min-width: 421px) and (max-width: 760px) and (max-height: 650px) {
   /* 430-short band (v4): same trade. */
-  #workshop { --stageH: max(calc(34svh - 18px), 204px); }
-  #workshop:not(.settled):not(.covering) #step-copy { display: none; }
+  #workshop:not([data-zone="question"]):not([data-zone="done"]):not(.covering) #step-copy { display: none; }
   #answers .question { font-size: 15px; line-height: 1.25; margin: 2px 0 5px; }
   #answers button { font-size: 14px; padding: 7px 10px; min-height: 44px; }
   #progress { height: 6px; }
@@ -439,9 +436,25 @@ dialog h2 { line-height: 1.2; }
   h1 { font-size: 19px; margin: 0 0 4px; }
   #step-copy { font-size: 14px; margin-bottom: 4px; }
   #feedback { font-size: 15px; }
-  #answers { gap: 6px; } /* fold margin is 4: gaps must exceed it or the fold lands on the previous row's bottom edge */
-  #answers button { font-size: 14px; padding: 7px 10px; min-height: 44px; }
-  #answers .choice-settled { font-size: 14px; padding: 7px 10px; min-height: 44px; }
+  #answers { gap: 5px; } /* fold margin is 4: gaps must exceed it or the fold lands on the previous row's bottom edge */
+  /* gate 3+4 (Nov 30): at 568x320 every chip must be discoverable AND tappable with no
+     scroll gesture - the content is squeezed to fit the room outright (stem at the 14px
+     floor, 1.2 leading, 4px chip padding; 44px targets preserved), and the fold backstop
+     below shows a tappable 8-10px slice of the next chip when a longer stem overflows. */
+  #answers button { font-size: 14px; line-height: 1.2; padding: 4px 10px; min-height: 44px; }
+  #answers .choice-settled { font-size: 14px; line-height: 1.2; padding: 4px 10px; min-height: 44px; }
+  #answers .question { font-size: 14px; line-height: 1.2; margin: 0 0 2px; } /* v3: 6px tighter so a 3-line chip still fits whole at 568x320 */
+  /* answering zones in the band: the kicker yields (yieldable-context rule) - at 320px tall,
+     title + stem + 3 chips + cue lane cannot coexist, and the question is the read */
+  #workshop[data-zone="question"] h1, #workshop[data-zone="done"] h1 { display: none; }
+  /* while answering, the toy is a dimmed backdrop: the read column takes the width so
+     stems wrap to 2 lines and all three chips fit the room (gate 3+4, Nov 30) */
+  #workshop[data-zone="question"], #workshop[data-zone="done"] { grid-template-columns: minmax(0, 0.75fr) minmax(290px, 1.25fr); }
+  /* the cue in answering zones is the chevron alone in its lane below the port: the fade
+     may never rest on an answer chip (gate ruling Nov 30), and the fold's slice + chevron
+     carry the "more below" signal between them */
+  #workshop[data-zone="question"] #guide.cue-below::before, #workshop[data-zone="done"] #guide.cue-below::before { display: none; }
+  #guide-content { padding-top: 0; }
   /* gate 4 r12: dots and buttons are real in-flow rows (dots are a
      journey-controls child), the block pinned to the guide's bottom - an
      absolute dots overlay landed ON the third chip's edge at 844x390 and the
@@ -451,7 +464,7 @@ dialog h2 { line-height: 1.2; }
   #journey-controls { position: static; padding: 2px 0 0; margin-top: auto; flex: none; background: transparent; }
   #next { min-height: 44px; font-size: 15px; padding: 8px 6px; }
   #scene-dock { bottom: 8px; }
-  #scene-dock button { font-size: 13px; padding: 6px 9px; min-height: 44px; }
+  #scene-dock button { font-size: 14px; padding: 6px 9px; min-height: 44px; }
   #workshop.covering #progress, #workshop.covering #back, #workshop.covering #reset { display: none; }
   /* cue anchored to the PORT's bottom edge via the live --cueB measure - the
      base rule anchors to #guide's bottom, which at 844x390 floats the chevron
@@ -497,7 +510,7 @@ h1:focus { outline: none; }
   header a { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .header-tools { flex: none; }
   header { padding-left: 12px; padding-right: 12px; }
-  header a { font-size: 13px; }
+  header a { font-size: 14px; }
   .header-tools { gap: 4px; }
   .header-tools .icon { width: 44px; min-width: 44px; min-height: 44px; font-size: 18px; }
 }
@@ -505,5 +518,10 @@ h1:focus { outline: none; }
 /* <=360: keep the full wordmark beside the tools */
 @media (max-width: 360px) {
   header { padding-left: 10px; padding-right: 10px; }
-  header a { font-size: 13px; } /* 13px floor (gate Nov 26): the wordmark never renders under 13px */
+  header a { font-size: 14px; } /* 14px floor is on RENDERED text (gate 4, Nov 30): the wordmark never renders under 14px */
 }
+
+/* v5 (gate 4): no cue text on the art (the chips say it); full contrast in the answering zones */
+.dock-label { visibility: hidden; }
+#workshop[data-zone="question"] #model-stage, #workshop[data-zone="done"] #model-stage { opacity: 1; }
+#workshop[data-zone="question"] h1, #workshop[data-zone="done"] h1 { opacity: 1; }

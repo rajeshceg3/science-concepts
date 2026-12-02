@@ -12,34 +12,34 @@ const sctx = sceneCanvas.getContext('2d');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const STEPS = [
-  { id: 'cover', title: 'The Space Ripple Detector',
+  { id: 'cover', title: 'How can anyone catch a ripple in space?',
     copy: 'Throw a stone in a pond: ripples race outward. What if space itself could ripple? Would the ruler stretch too?',
     scene: 'cover' },
-  { id: 'pond', title: 'Two stones, one pond',
+  { id: 'pond', title: 'What happens where two ripples cross?',
     copy: 'First, a pond. Tap Drop the stones and watch what their rings do where they cross.',
     more: 'Peak meeting peak makes a bigger wave; peak meeting valley cancels to flat. The crossing pattern carries news of where the stones fell. Light waves make the same pattern - and that is the trick the detector is built on.',
     question: 'pond', scene: 'pond' },
-  { id: 'ripple', title: 'The crash',
+  { id: 'ripple', title: 'What could make space itself ripple?',
     copy: 'Two black holes, circling closer and faster for ages. Tap Crash the pair and watch what escapes.',
     more: 'Real event: September 14, 2015. Two black holes - 29 and 36 times the sun\'s mass - became one, 1.3 billion years ago. The crash shook space itself, and the ripple reached Earth exactly 100 years after Einstein said it should exist. Drawn slow; the real ripple raced here at light speed.',
     question: 'ripple', scene: 'ripple' },
-  { id: 'stretch', title: 'What the ripple does',
+  { id: 'stretch', title: 'What does the ripple do to distances?',
     copy: 'The ripple passes through a grid of dots. Tap Pass the ripple and watch the distances.',
     more: 'The ripple never stretches everything the same way: it pulls one direction while it squeezes the other, then swaps. That difference is the signature - and the reason the detector is an L: when one arm grows, the other shrinks, so comparing them doubles the news.',
     question: 'stretch', scene: 'stretch' },
-  { id: 'ruler', title: 'The ruler puzzle',
+  { id: 'ruler', title: 'Which ruler still tells the truth?',
     copy: 'If space stretches, does the ruler not stretch too? Tap Test both rulers - metal against light.',
     more: 'A metal ruler really does stretch with space - it sees nothing. But light keeps its own pace: on a longer path it simply arrives LATER. The ruler is not a thing. The ruler is the steady pace of light - and time does not stretch.',
     question: 'ruler', scene: 'ruler' },
-  { id: 'arms', title: 'The giant L',
+  { id: 'arms', title: 'How does the L-shaped detector feel a ripple?',
     copy: 'The real detector: an L with 4 km arms and one split laser. Tap Listen for ripples.',
     more: 'Each beam bounces about 300 times - 1,200 km of light path. A ripple makes one trip longer and the other shorter, so the beams come home out of step and the meeting pattern wobbles. On September 14, 2015, that wobble was the first ripple ever felt. One beam is drawn as a single trip; the real light walks 300.',
     question: 'arms', scene: 'arms' },
-  { id: 'tiny', title: 'How tiny is real?',
+  { id: 'tiny', title: 'How tiny is the real stretch?',
     copy: 'So how big is the stretch, really? Tap Zoom to real size.',
     more: 'Over 4 km, the arm grows by about 1/1,000 of a proton\'s width - the smallest measurement ever made. That is why the arms are long and the light bounces 300 times: length turns the unfeelable into a wobble you can count. Every stretch on these screens is drawn enormously bigger.',
     question: 'tiny', scene: 'tiny' },
-  { id: 'transfer', title: 'The far drum', scene: 'drum', transfer: true },
+  { id: 'transfer', title: 'The far drum: how do you know it sounded?', scene: 'drum', transfer: true },
 ];
 
 /* ---------- one active zone at a time ---------- */
@@ -185,9 +185,27 @@ function fitLines(str, s, maxW) {
     while (out.length > 4 && sctx.measureText(out).width > maxW) out = out.slice(0, -5).trimEnd() + '\u2026';
     return [out];
   }
-  let b = words.slice(cut).join(' ');
-  while (b.length > 4 && sctx.measureText(b).width > maxW) b = b.slice(0, -5).trimEnd() + '\u2026';
-  return [words.slice(0, cut).join(' '), b];
+  /* narrow lanes (short-landscape band, stage ~172px): two lines cannot hold the
+     honesty captions and the ellipsis read as a clipped defect (v3 find, Nov 30).
+     Wrap greedily to three lines - the caption anchor already grows UP into the
+     art zone per capLines - and ellipsize only the last line. */
+  const lines = [words.slice(0, cut).join(' ')];
+  let rest = words.slice(cut);
+  while (rest.length && lines.length < 3) {
+    let c2 = 0;
+    for (let i = 1; i <= rest.length; i++) {
+      if (sctx.measureText(rest.slice(0, i).join(' ')).width <= maxW) c2 = i; else break;
+    }
+    if (c2 === 0) break;
+    lines.push(rest.slice(0, c2).join(' '));
+    rest = rest.slice(c2);
+  }
+  if (rest.length) {
+    let b = lines.pop();
+    while (b.length > 4 && sctx.measureText(b).width > maxW) b = b.slice(0, -5).trimEnd() + '\u2026';
+    lines.push(b);
+  }
+  return lines;
 }
 function fitCaption(name, str, x, y, size) {
   const s = Math.max(13, size);
@@ -264,6 +282,18 @@ function fit() {
   draw();
 }
 addEventListener('resize', fit);
+/* the stage's box also changes WITHOUT a window resize: the short-landscape band
+   re-splits its grid columns when the zone flips (answering zones widen the read
+   column, Nov 30 v3). Window resize never fires for that, and a stale SW drew
+   wrapped captions clipped mid-word at the narrower column. Re-fit on the stage
+   box itself; the guard keeps the observer's initial fire and no-ops cheap. */
+let lastFitW = 0, lastFitH = 0;
+new ResizeObserver(() => {
+  const r = sceneCanvas.parentElement.getBoundingClientRect();
+  if (Math.round(r.width) === lastFitW && Math.round(r.height) === lastFitH) return;
+  lastFitW = Math.round(r.width); lastFitH = Math.round(r.height);
+  fit();
+}).observe(sceneCanvas.parentElement);
 
 const STAGE_TOP = 40;
 const TUNED_AH = 139; // the art + fixed chips were tuned for this availH (short-band stage floor with the acted dock)
@@ -308,7 +338,12 @@ function stageBox() {
   const k = Math.min(1, availH / TUNED_AH);
   const cyActual = cyRoom;
   const cyRef = STAGE_TOP + (TUNED_AH - STAGE_TOP) / 2;
-  return { availH, dockH, msgBottom, inBand, capTop, cx: SW / 2, cy: k < 1 ? cyRef : cyActual, cyActual, cyRef, k, v: vCap, portrait: SH > SW * 1.15 };
+  /* desktop art-scale pass (his call, Nov 30): the paper plate stays, but the
+     FIGURES were tuned at phone scale and read small on the desktop plate -
+     per-scene caps below lift on the tall desktop shell (>=761w, never the
+     short-landscape band, which keeps its own tuned sizes). */
+  const desk = matchMedia('(min-width: 761px)').matches && !inBand;
+  return { availH, dockH, msgBottom, inBand, desk, capTop, cx: SW / 2, cy: k < 1 ? cyRef : cyActual, cyActual, cyRef, k, v: vCap, portrait: SH > SW * 1.15 };
 }
 
 /* ---------- clock-drawing helpers ---------- */
@@ -499,9 +534,10 @@ function draw() {
     } else {
       msg = 'Two stones, one pond. Drop them.';
     }
-    caption = 'light waves make this same pattern';
+    caption = zoneState(STEPS[journey.step]).active === 'done' ? 'light waves make this same pattern' : '';
   } else if (st.scene === 'ripple') {
-    const spread = Math.max(1, Math.min(box.v, 1.8));
+    const spread = Math.max(1, Math.min(box.v, box.desk ? 2.7 : 1.8)); // desk: the crash pair + orbit claimed ~1/3 of the plate
+    const pr = box.desk ? 1.45 : 1; // desk: the idle pair itself was small against its own aftermath (both gates, Nov 30)
     const sep = Math.max(0, 44 * spread * (1 - scene.prog * 1.6));
     const hx = box.cx, hy = box.cy + 6 + ((!scene.playing && !scene.merged) ? Math.sin(scene.idle * 1.7) * 2 : 0);
     if (!scene.merged && box.availH >= 260) {
@@ -515,19 +551,19 @@ function draw() {
     }
     if (sep > 2) {
       sctx.save(); sctx.fillStyle = palette.ink;
-      sctx.beginPath(); sctx.arc(hx - sep, hy, 11, 0, 7); sctx.fill();
-      sctx.beginPath(); sctx.arc(hx + sep, hy, 13, 0, 7); sctx.fill();
+      sctx.beginPath(); sctx.arc(hx - sep, hy, 11 * pr, 0, 7); sctx.fill();
+      sctx.beginPath(); sctx.arc(hx + sep, hy, 13 * pr, 0, 7); sctx.fill();
       sctx.restore();
       sctx.save(); sctx.strokeStyle = palette.ink; sctx.lineWidth = 1.1;
-      inkCircle(sctx, hx - sep, hy, 11, 310, 0.3);
-      inkCircle(sctx, hx + sep, hy, 13, 311, 0.3);
+      inkCircle(sctx, hx - sep, hy, 11 * pr, 310, 0.3);
+      inkCircle(sctx, hx + sep, hy, 13 * pr, 311, 0.3);
       sctx.restore();
     } else {
       sctx.save(); sctx.fillStyle = palette.ink;
-      sctx.beginPath(); sctx.arc(hx, hy, 16, 0, 7); sctx.fill();
+      sctx.beginPath(); sctx.arc(hx, hy, 16 * pr, 0, 7); sctx.fill();
       sctx.restore();
       sctx.save(); sctx.strokeStyle = palette.ink; sctx.lineWidth = 1.1;
-      inkCircle(sctx, hx, hy, 16, 312, 0.3);
+      inkCircle(sctx, hx, hy, 16 * pr, 312, 0.3);
       sctx.restore();
     }
     // rings need a real band between message and caption (4px clearance both
@@ -555,7 +591,7 @@ function draw() {
     const breathe = Math.sin(scene.prog * Math.PI * 2);
     const sxx = 1 + 0.28 * breathe * scene.prog;
     const syy = 1 - 0.28 * breathe * scene.prog;
-    const gs = Math.max(1, Math.min(box.v * 0.62, (SW - 100) / (6 * 30 * 1.3), 2.4));
+    const gs = Math.max(1, Math.min(box.v * 0.62, (SW - 100) / (6 * 30 * 1.3), box.desk ? 3.0 : 2.4)); // desk: the SW cap governs, the grid claims its room
     const gx = 30 * gs, gy = 17 * gs;
     const rows = box.availH < 200 ? 1 : (box.availH >= 380 ? 3 : 2); // short stages: compress the grid so the label lane stays clear
     sctx.save(); sctx.fillStyle = palette.ink;
@@ -590,7 +626,7 @@ function draw() {
       sctx.restore();
     }
     if (scene.passed) {
-      chipText('pullLab', 'one way pulls - the other squeezes', 28, box.cy + rows * gy * 1.3 + 20, 13, palette.coralInk);
+      if (SH >= 120) chipText('pullLab', 'one way pulls - the other squeezes', 28, box.cy + rows * gy * 1.3 + 20, 13, palette.coralInk);
       msg = 'One way grows, the other shrinks.';
     } else {
       msg = 'A grid of dots sits in space. Pass a ripple.';
@@ -601,7 +637,7 @@ function draw() {
        thin lines - thicker strokes, a ticked strip with numbered kilometres,
        taller end caps, lanes spread with the room, and an idle light pulse so
        the card is alive before the verb. */
-    const lane = Math.min(Math.max(8, box.availH * 0.28), 104);
+    const lane = Math.min(Math.max(8, box.availH * (box.desk ? 0.34 : 0.28)), box.desk ? 180 : 104); // desk: lanes spread with the taller plate
     const ay = box.cy + (box.k < 1 ? 16 : lane);
     const stretch = scene.prog * 16;
     // the arm, with end caps
@@ -672,11 +708,11 @@ function draw() {
     } else {
       msg = 'One metal ruler, one beam of light. Test both.';
     }
-    caption = 'if everything stretches, what could notice?';
+    caption = zoneState(STEPS[journey.step]).active === 'done' ? 'the metal ruler stretches too - the light does not' : '';
   } else if (st.scene === 'arms') {
     const vx = 64, vy = box.cy - Math.max(16, box.availH * 0.16);      // the corner
     const hx = SW - 40 + scene.prog * 10; // horizontal end (grows)
-    const dy = box.cy + (box.k < 1 ? Math.min(52, Math.max(28, (box.availH - 40) / 2)) : Math.min(220, Math.max(52, box.availH * 0.42))) - scene.prog * 8; // vertical end (shrinks; capped on short stages)
+    const dy = box.cy + (box.k < 1 ? Math.min(52, Math.max(28, (box.availH - 40) / 2)) : Math.min(box.desk ? 300 : 220, Math.max(52, box.availH * 0.42))) - scene.prog * 8; // vertical end (shrinks; capped on short stages)
     sctx.save(); sctx.strokeStyle = palette.ink; sctx.lineWidth = 1.6;
     inkLine(sctx, vx, vy, hx, vy, 340, 0.5);
     inkLine(sctx, vx, vy, vx, dy, 341, 0.5);
@@ -786,7 +822,7 @@ function draw() {
        and the composition goes gently diagonal: drum high, window low, the
        pulse travelling downhill through a taller mote corridor. */
     const portrait = !!box.portrait;
-    const dScale = Math.max(1.15, Math.min(box.v * 0.85, portrait ? 3.0 : 2.2)); // r14: the drum + window were thumbnail-sized at band/desktop; r15: 1.15 floor so 568x320 doesn't shrink it back
+    const dScale = Math.max(1.15, Math.min(box.v * 0.85, portrait ? 3.0 : (box.desk ? 3.0 : 2.2))); // r14: the drum + window were thumbnail-sized at band/desktop; r15: 1.15 floor so 568x320 doesn't shrink it back; desk: the tall plate gets the portrait scale
     const dr = 16 * dScale;
     const ww = 16 * dScale, wh = 20 * dScale;
     const whp = wh * (portrait ? 1.25 : 1);
@@ -903,13 +939,16 @@ function draw() {
   }
 
   if (artTf) { sctx.restore(); artTf = null; }
-  if (msg && !box.inBand) fitCaption('message', msg, 16, 26, 15);
+  /* the reveal is earned (audit Nov 30): no headline on the canvas before the
+     answer - the button is the verb, the h1 is the name, and the stamp lands
+     only after the learner commits */
+  if (msg && !box.inBand && zoneState(STEPS[journey.step]).active === 'done' && !(SW < 340 && msg === 'The boom is gone. The rattle remains.')) fitCaption('message', msg, 16, 26, 15); /* v5: narrow finale - the drum art owns the top; h1 and caption carry the line */
   { // caption keeps its last line on the tuned spot; a wrapped second line grows UP into the art zone (re-laid out to make room)
     sctx.save(); const capLines = fitLines(caption, 13, SW - 24).length; sctx.restore();
     /* dock-aware canvas-bottom anchor: the caption's last line rests just
        above the dock (or the canvas floor when the sheet covers the dock);
        wrapped lines grow UP into the art zone (re-laid out to make room) */
-    fitCaption('caption', caption, 16, SH - box.dockH - 20 - (capLines - 1) * 17, 13);
+    if (SH >= 120) fitCaption('caption', caption, 16, SH - box.dockH - 20 - (capLines - 1) * 17, 13); /* v5: a stage under 120px tall (320x568 finale peek) is art only - the caption crossed the icons */
   }
   markActed();
 }
@@ -1264,6 +1303,7 @@ function snapBandFold(port) {
   const tail = jcEl ? jcEl.getBoundingClientRect().height : 0;
   const roomFull = Math.max(96, Math.round(gR.bottom - pr.top - tail - 6)); // 6: band margins (styles.css, keep in step)
   const room0 = roomFull;
+  if (journey.taughtBack && STEPS[journey.step].transfer) { port.style.maxHeight = room0 + 'px'; port.dataset.foldSig = ''; return; } /* v6: the teach-back is one long read, not rows - it gets the full port, no 96px fold */
   /* scroll-normalized content coords (gate 4 r11 self-test): a scrolled port
      shifts getBoundingClientRect up by scrollTop; a cap computed from shifted
      rows lands mid-row and SLICES it. offset work in content space. */
@@ -1276,7 +1316,7 @@ function snapBandFold(port) {
   const padB = parseFloat(getComputedStyle(port).paddingBottom) || 0;
   const reserve = Math.max(6, padB);
   const rows = [...port.querySelectorAll('#step-title, #step-copy, #answers .question, #answers button, #answers .choice-settled, #feedback, #teachback')]
-    .map((el) => { const r = el.getBoundingClientRect(); return { t: r.top + st, b: r.bottom + st, h: r.height }; })
+    .map((el) => { const r = el.getBoundingClientRect(); return { el, t: r.top + st, b: r.bottom + st, h: r.height }; })
     .filter((r) => r.h > 0);
   /* when content overflows, the cue needs its own lane BELOW the port edge
      and ABOVE the dots row (gate 4 r12: the chevron rested on the dots).
@@ -1284,16 +1324,41 @@ function snapBandFold(port) {
      Overflow = any content below the room, straddling or not (568x320 q4:
      chip 3 started 4px under the room edge - no straddler, no lane, and
      the fade landed on the dots). */
-  const straddlerAt = (rm) => rows.find((r) => r.t < topC + rm - 1 && r.b > topC + rm + 1);
+  const straddlerAt = (rm) => rows.find((r) => r.t < topC + rm - 1 && r.b > topC + rm + 1); /* rows carry .el */
   const contentBottom = rows.reduce((m, r) => Math.max(m, r.b), 0);
   let cap = 0;
   if (contentBottom > topC + room0 - reserve + 1) {
-    const room = Math.max(96, room0 - 34);
-    const s = straddlerAt(room);
-    /* no straddler at the reduced room = a row starts EXACTLY on the fold
-       line (844x390 q6: chip3 top == room edge). Fold at the room itself so
-       the cue lane still gets reserved and the row scrolls up whole. */
-    cap = s ? Math.max(96, Math.round(s.t - topC - 2)) : room; // fold 2px above the cut row: its top is fully clipped, the previous row keeps 4px of gap for its shadow
+    /* answering zones: chips are CONTROLS, not read rows. Gate 3+4 (Nov 30): at
+       568x320 every chip must be discoverable AND tappable with NO scroll gesture.
+       Content is squeezed to fit outright (styles.css band block); when a longer
+       stem still overflows, the fold lands 10px INTO the straddling chip - the
+       slice is inside the port, so it is visible, tappable, and no text is cut -
+       and the cue is the chevron alone in a 24px lane below the port (the fade
+       may never rest on a chip). */
+    const zn = $('workshop').dataset.zone;
+    const answering = zn === 'question' || zn === 'done';
+    const room = Math.max(96, room0 - (answering ? 24 : 34));
+    if (answering) {
+      /* the FIRST row crossing or past the fold gets the fold - a chip wholly below
+         it must still show its tappable 8-10px slice (a chip that starts past the
+         fold is no straddler, gate 4's dead slot, Nov 30) */
+      const nxt = rows.find((r) => r.b > topC + room + 1);
+      if (nxt && nxt.el && nxt.el.matches('#answers button, #answers .choice-settled')) {
+        const slice = Math.round(nxt.t - topC + 10);
+        const maxCap = Math.max(96, room0 - 6); // the fold never reaches into the controls tail
+        cap = slice <= maxCap ? slice : Math.max(96, Math.round(nxt.t - topC - 2));
+      } else if (nxt) {
+        cap = Math.max(96, Math.round(nxt.t - topC - 2));
+      } else {
+        cap = room;
+      }
+    } else {
+      const s = straddlerAt(room);
+      /* no straddler at the reduced room = a row starts EXACTLY on the fold
+         line (844x390 q6: chip3 top == room edge). Fold at the room itself so
+         the cue lane still gets reserved and the row scrolls up whole. */
+      cap = s ? Math.max(96, Math.round(s.t - topC - 2)) : room; // fold 2px above the cut row: its top is fully clipped, the previous row keeps 4px of gap for its shadow
+    }
   }
   /* topC belongs in the signature: noSliceTop can scroll the port AFTER the
      cap is set, shifting the visible window down over the fold row (740x360
@@ -1331,7 +1396,14 @@ function updateScrollCue() {
     if (r.height > 0 && r.bottom > lastBottom) lastBottom = r.bottom;
   }
   const gR = g.getBoundingClientRect();
-  g.style.setProperty('--cueB', Math.max(0, Math.round(gR.bottom - portR.bottom) - 34) + 'px');
+  /* answering zones in the short-landscape band: the cue is the chevron alone in a
+     24px lane below the port (the fade is display:none there - it may never rest on
+     an answer chip, gate ruling Nov 30). Everywhere else the fade keeps its 34px lane. */
+  const wsEl = $('workshop');
+  const bandQ = matchMedia('(min-width: 421px) and (max-width: 900px) and (max-height: 460px)').matches
+    && wsEl && (wsEl.dataset.zone === 'question' || wsEl.dataset.zone === 'done');
+  const lanePx = Math.round(gR.bottom - portR.bottom);
+  g.style.setProperty('--cueB', Math.max(0, lanePx - (bandQ ? 24 : 34)) + 'px');
   /* settled phone: keep --barH honest so the sheet reserves the cue gutter
      above the real bar (cached write - no reflow churn while scrolling) */
   const ws = $('workshop');
@@ -1342,7 +1414,7 @@ function updateScrollCue() {
       $('sheet').style.setProperty('--barH', barH + 'px');
     }
   }
-  g.classList.toggle('cue-below', lastBottom - portR.bottom > 24);
+  g.classList.toggle('cue-below', lastBottom - portR.bottom > 24 && !(bandQ && lanePx < 16)); /* band answering with a sub-16px lane: the chip slice alone says more-below - a chevron on the bar would mislead (gate 4 r12) */
 }
 function queueScrollCue() { if (!cueRaf) cueRaf = requestAnimationFrame(updateScrollCue); }
 for (const id of ['sheet', 'guide-content']) {
@@ -1402,7 +1474,9 @@ function renderGuide() {
     const h = document.createElement('p');
     h.className = 'question';
     h.textContent = q.title;
-    box.appendChild(h);
+    /* the question speaks only in its own zones (audit Nov 30): on desktop it
+       rendered beside the toy from the scene zone on - a spoiler and a rival */
+    if (zone.active === 'question' || zone.active === 'done') box.appendChild(h);
     box.classList.toggle('locked', zone.active === 'scene' || zone.active === 'review');
     // scene zone (Nov 20 livecheck FAIL on cur): chips do not render until the action
     // unlocks the question - locked chips collided with the fixed bar on tall
@@ -1410,14 +1484,15 @@ function renderGuide() {
     // r17: the review zone keeps the same seal - chips render only after he
     // presses Next to reveal the question.
     const answered = isTransfer ? !!journey.transferFeedback : journey.answers[st.question] !== undefined;
-    if (zone.active !== 'scene' && zone.active !== 'review' && !answered) q.choices.forEach((c, i) => {
+    const ord = (journey.order && journey.order[isTransfer ? 'transfer' : st.question]) || q.choices.map((_, i) => i);
+    if (zone.active !== 'scene' && zone.active !== 'review' && !answered) ord.forEach((oi) => {
       const b = document.createElement('button');
-      b.textContent = c;
+      b.textContent = q.choices[oi];
       b.className = 'answer-enter';
       b.addEventListener('click', () => {
         journey = reduceJourney(journey, isTransfer
-          ? { type: 'answerTransfer', choice: i }
-          : { type: 'answer', question: st.question, choice: i });
+          ? { type: 'answerTransfer', choice: oi }
+          : { type: 'answer', question: st.question, choice: oi });
         renderGuide();
       });
       box.appendChild(b);
@@ -1441,6 +1516,17 @@ function renderGuide() {
   let fb = '';
   if (isTransfer && journey.transferFeedback) fb = transfer.why[journey.transferChoice];
   else if (st.question && journey.feedbackFor === st.question) fb = questions[st.question].why[journey.answers[st.question]];
+  /* visual-first (audit Nov 30): a right answer earns its verdict line, not a
+     six-line wall - the full why waits in the About sheet's answer section.
+     A wrong answer keeps the whole correction inline: that IS the lesson. */
+  if (fb && !(isTransfer && journey.taughtBack)) {
+    const qFb = isTransfer ? transfer : questions[st.question];
+    const pickedFb = isTransfer ? journey.transferChoice : journey.answers[st.question];
+    if (pickedFb === (qFb.answer ?? 0)) {
+      const m = fb.match(/^[^.!?]*[.!?]/);
+      if (m && m[0].length < fb.length) fb = m[0];
+    }
+  }
   if (isTransfer && journey.transferFeedback && !journey.taughtBack) {
     const tb = document.createElement('button');
     tb.id = 'teachback';
@@ -1451,7 +1537,19 @@ function renderGuide() {
     box.appendChild(tb);
   }
   if (isTransfer && journey.taughtBack) fb += `\n\n${teachback.prompt} ${teachback.reveal}`;
-  $('feedback').textContent = fb;
+  if (isTransfer && journey.taughtBack) {
+    /* v6: the teach-back rests at the TOP of its own text (prompt first), never at the end of the read */
+    const fbEl = $('feedback'); fbEl.textContent = ''; /* v7: the verdict was on the previous screen - the teach-back screen is only the prompt and the model answer */
+    const sp = document.createElement('span'); sp.id = 'tb-prompt'; sp.style.display = 'block'; sp.style.marginTop = '12px'; sp.textContent = teachback.prompt + ' ' + teachback.reveal; fbEl.appendChild(sp);
+    const restTb = () => {
+      const s = $('tb-prompt'); if (!s) return;
+      const sh = $('sheet'); const port = (sh && getComputedStyle(sh).display !== 'contents') ? sh : $('guide-content');
+      if (!port) return;
+      const maxS = port.scrollHeight - port.clientHeight;
+      port.scrollTop = Math.max(0, Math.min(maxS, port.scrollTop + s.getBoundingClientRect().top - port.getBoundingClientRect().top - 1));
+    };
+    requestAnimationFrame(restTb); setTimeout(restTb, 120); setTimeout(restTb, 600); setTimeout(restTb, 1100);
+  } else $('feedback').textContent = fb;
   // desktop: the port is the scroller - bring the active read into view on zone
   // transitions (question after acting, feedback after answering) so no chip or
   // feedback line ever rests sliced by the port edge (cur 1280 find, Nov 20)
@@ -1656,13 +1754,7 @@ $('theme').addEventListener('click', () => {
   $('theme').textContent = dark ? '☾' : '☀';
   syncPalette(); draw();
 });
-$('about-open').addEventListener('click', () => {
-  const st = STEPS[journey.step];
-  const more = st.more;
-  $('about-step').hidden = !more;
-  if (more) $('about-step-more').textContent = more;
-  $('about').showModal();
-});
+$('about-open').addEventListener('click', () => { $('about').showModal(); });
 $('about-close').addEventListener('click', () => $('about').close());
 
 /* ---------- test evidence ---------- */
@@ -1680,6 +1772,7 @@ export function journeyEvidence() {
     playing: !!(scene && scene.playing),
     dock: [...$('scene-dock').children].map((b) => b.textContent),
     answers: { ...journey.answers },
+    order: journey.order ? { ...journey.order } : null,
     acted: { ...journey.acted },
     zone: z.active,
     nextEnabled: z.nextEnabled,
@@ -1731,15 +1824,16 @@ export function journeyEvidence() {
 }
 
 
-/* Desktop keyboard journey (standing rule): Right/Space = next, Left = back at >=900px.
+/* Desktop keyboard journey (standing rule): ArrowRight = next, ArrowLeft = back, at every size (last step: no-op).
    Gated Next stays gated; ignored in inputs/buttons/dialogs and with modifiers. */
 window.addEventListener('keydown', (e) => {
-  if (innerWidth < 900 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+  if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.repeat) return;
   const t = e.target;
-  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.tagName === 'BUTTON' || t.isContentEditable)) return;
+  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
   if (document.querySelector('dialog[open]')) return;
+  if (e.key === 'ArrowRight' && journey.step === STEP_COUNT - 1 && !['scene', 'review'].includes(zoneState(STEPS[journey.step]).active)) return; /* last step: ArrowRight is a no-op (restart stays a button); a scene verb or reveal still answers to the key */
   const fire = (id) => { const b = $(id); if (b && !b.disabled && !b.classList.contains('gone')) { e.preventDefault(); b.click(); } };
-  if (e.key === 'ArrowRight' || e.key === ' ') fire('next');
+  if (e.key === 'ArrowRight') fire('next');
   else if (e.key === 'ArrowLeft') fire('back');
 });
 
