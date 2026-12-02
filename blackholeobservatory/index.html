@@ -13,11 +13,8 @@
   </head>
   <body>
     <header>
-      <a href="./" aria-label="The Black-Hole Observatory home">The Black-Hole Observatory<span aria-hidden="true">✦</span></a>
-      <div class="header-tools">
-        <button id="theme" class="icon" aria-label="Use dark theme" aria-pressed="false" title="Change theme">☾</button>
-        <button id="about-open" class="icon" aria-label="About this model" title="About this model">ℹ</button>
-      </div>
+      <span id="brand">The Black-Hole Observatory</span>
+      <div class="header-tools"><button id="theme" class="icon-btn" aria-label="Use dark theme" aria-pressed="false" title="Change theme">☾</button><button id="about-open" class="icon-btn" aria-label="About this model" title="About this model">ℹ</button></div>
     </header>
     <main id="workshop">
       <section id="model-stage" aria-label="Observatory scene">
@@ -28,8 +25,10 @@
         <div id="guide-content" aria-live="polite">
           <h1 id="step-title" tabindex="-1"></h1>
           <p id="step-copy"></p>
+          <p id="stage-msg"></p>
           <div id="answers"></div>
           <div id="feedback"></div>
+          <p id="credit" hidden>Sources: NASA Science; ESA Kids</p>
         </div>
         <p id="zone-hint" role="status"></p>
         <div id="journey-controls">
@@ -37,7 +36,6 @@
           <div class="actions">
             <button id="back" class="icon" aria-label="Previous step" title="Previous step">←</button>
             <button id="next">Start learning <span aria-hidden="true">→</span></button>
-            <button id="reset" class="icon" aria-label="Restart journey" title="Restart journey">↺</button>
           </div>
         </div>
       </section>
@@ -54,33 +52,34 @@
       </div>
       <p>
         This is a labelled toy model, not a physics simulation. The numbers
-        come from one honest gravity rule (pull = mass divided by
-        distance-squared), orbits follow Kepler's rule, and the boundary is
-        marked where the simple escape-speed estimate reaches the speed of
-        light. That Newtonian estimate happens to give the same number as the
-        full theory of general relativity, but our boundary drawing is a
-        schematic diagram - nothing inside it is computed or shown as physics.
+        come from one gravity rule, pull equals mass divided by distance times
+        distance. Orbits follow Kepler's rule. The boundary is drawn where the
+        simple escape speed reaches the speed of light. That simple estimate
+        happens to match the full theory of general relativity, but the
+        drawing is only a diagram. Nothing inside the boundary is computed or
+        shown as physics.
       </p>
       <p>
-        What is real: from far away, a black hole's pull is exactly the pull
-        of any object with the same mass; black holes do not suck things in;
-        the event horizon is a point of no return, not a surface; and we find
-        black holes by their effects - stars orbiting something invisible,
-        glowing gas, bent light. Astronomers really did weigh the black hole
-        at the center of the Milky Way by watching stars loop around it (2020
-        Nobel Prize). What matter is like inside the horizon is not known.
+        What is real: from far away, a black hole pulls exactly like any object
+        with the same mass. Black holes do not suck things in. The event
+        horizon is a point of no return, not a surface. We find black holes by
+        their effects: stars orbiting something invisible, glowing gas, and
+        bent light. Astronomers weighed the black hole at the center of the
+        Milky Way by watching stars loop around it, and that won the 2020 Nobel
+        Prize. What matter is like inside the horizon is not known.
       </p>
       <p>
         Left out on purpose: spinning black holes, wormholes, time stretching,
-        and anything inside the horizon. No real observations, locations, or
-        personal details are used; nothing about you leaves this page.
+        and anything inside the horizon. No real observations, locations or
+        personal details are used, and nothing about you leaves this page.
       </p>
       <p>
         Sources: NASA Science's Black Holes pages and ESA Kids' Black Holes
-        pages. Links are in the project readme.
+        pages.
       </p>
       <button id="about-close">Back to the journey</button>
     </dialog>
+    
     <script type="module" src="main.js"></script>
   </body>
 </html>

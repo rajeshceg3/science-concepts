@@ -7,43 +7,43 @@ export const questions = {
     choices: ['The bigger lump.', 'The smaller lump.', 'They pulled the same.'],
     answer: 0,
     why: [
-      'Yes. More mass means a stronger pull at the same distance. That is gravity\'s first rule.',
+      'Yes. More mass means a stronger pull at the same distance.',
       'The small lump has less mass, so its pull is gentler. The big lump wins.',
-      'Not this time. Same distance, different masses - the bigger mass pulls harder.',
+      'Not this time. The distance was the same and the masses were different. The bigger mass pulls harder.',
     ],
   },
   swap: {
-    title: 'The star was swapped for a black hole with the very same mass. What happened to the planet\'s path?',
+    title: 'The star was swapped for a black hole with exactly the same mass. What happened to the planet\'s path?',
     choices: ['Nothing changed. Same pull, same path.', 'The planet got sucked in.', 'The planet flew away.'],
     answer: 0,
     why: [
-      'Exactly. The mass in the middle did not change, so the pull did not change. Black holes do not suck things in.',
-      'Nothing got sucked in. The mass stayed the same, so the pull stayed the same - watch the path, it never moved.',
-      'Flying away would need the pull to weaken. Same mass, same distance, same pull.',
+      'Yes. The star and the black hole have the same mass, so the pull did not change. A black hole does not suck things in from far away.',
+      'Nothing got sucked in. The mass stayed the same, so the pull stayed the same. The path never moved.',
+      'Flying away would need the pull to get weaker. The mass and the distance stayed the same, so the pull did too.',
     ],
   },
   squeeze: {
-    title: 'We squeezed the lump smaller and smaller. The mass never changed. What DID change?',
+    title: 'We squeezed the lump smaller and smaller. The mass never changed. What did change?',
     choices: ['How close a visitor can get to all of it.', 'How heavy it is.', 'How fast time moves.'],
     answer: 0,
     why: [
-      'Right. A spread-out star stops you at its surface. Squeezed small, the same mass lets you come much, much closer - and close in, the pull is fiercer.',
-      'The scale never moved. Same lumps of mass the whole time - that is the point of the experiment.',
-      'Time is not our toy here. What changed is closeness: small things let you stand nearer to all their mass.',
+      'Right. A spread-out star stops you at its surface. The same mass squeezed small lets you come much closer, where the pull is fiercer.',
+      'The mass never moved. It was the same amount the whole time.',
+      'Time is not part of this model. What changed is closeness: a small lump lets you stand nearer to all of its mass.',
     ],
   },
   horizon: {
-    title: 'What is the event horizon?',
+    title: 'At that closeness, escape would need faster than light. What does that mean for anything inside?',
     choices: [
-      'A boundary: inside it, escaping would take faster-than-light, so nothing gets out.',
-      'A solid wall around the black hole.',
-      'The black hole\'s surface, like the ground on Earth.',
+      'Nothing gets out, not even light.',
+      'A solid wall stops it.',
+      'It lands on the black hole\'s surface.',
     ],
     answer: 0,
     why: [
-      'Yes. Escape gets harder as you approach, and at the boundary it would take faster-than-light speed. Even light stays in. It is a point of no return, not a thing.',
-      'There is no wall and nothing to touch. It is a boundary in space - cross it and you cannot come back.',
-      'A black hole has no surface to stand on. The horizon is just the closeness where escape becomes impossible.',
+      'Yes. There, escape speed reaches the speed of light, and nothing is faster, so nothing inside can leave. This boundary is the event horizon.',
+      'There is no wall and nothing to touch. The event horizon is a place in space, and once you cross it you cannot come back.',
+      'A black hole has no surface to stand on. The event horizon is only the closeness where escape becomes impossible.',
     ],
   },
   orbit: {
@@ -51,23 +51,23 @@ export const questions = {
     choices: ['Circling safely, as long as it stays far.', 'Slowly spiralling into the black hole.', 'Getting pulled in all at once.'],
     answer: 0,
     why: [
-      'Yes. From far away, a black hole\'s pull is just the pull of its mass - the same as any star\'s. Far-away orbits are safe orbits.',
-      'Nothing drags it inward. Far away, the pull is ordinary gravity, and ordinary gravity keeps planets in loops.',
-      'There is no sudden grab. Its path is set by the same pull that was there before - quiet and steady.',
+      'Yes. This planet orbits the black hole from far away, and from there it pulls just like any star of the same mass. Far orbits stay safe.',
+      'Nothing drags it inward. Far away the pull is ordinary gravity, and ordinary gravity keeps planets looping.',
+      'There is no sudden grab. The path comes from the same pull as before, quiet and steady.',
     ],
   },
   evidence: {
     title: 'The star is looping around a spot where nothing shines. How do we know something heavy is there?',
     choices: [
-      'The loop weighs it: the star\'s path needs a heavy partner, even an invisible one.',
+      'The loop weighs it: a heavy partner is there.',
       'Telescopes can see the black hole glowing.',
-      'We guess - there is no way to tell.',
+      'We guess. There is no way to tell.',
     ],
     answer: 0,
     why: [
-      'Exactly. A loop needs something to pull on the star. From the loop\'s size and speed we can weigh the invisible partner. Real astronomers did this at the center of our galaxy - and won a Nobel Prize.',
+      'Exactly. Black holes give off no light, so astronomers watch what they do to stars they can see. This loop\'s size and speed weigh the hidden mass.',
       'Black holes give off no light of their own. We find them by what they do to things we can see.',
-      'It is not a guess. The star\'s loop is evidence, and from it we can even work out the hidden mass.',
+      'It is not a guess. The loop is evidence, and from it we can work out the hidden mass.',
     ],
   },
 };
@@ -75,21 +75,21 @@ export const questions = {
 export const transfer = {
   title: 'Far away, a planet circles a bright star. Tonight, astronomers announce the star has collapsed: same mass, squeezed into a black hole. What happens to the planet?',
   choices: [
-    'It keeps circling, on the same path as before.',
-    'It gets sucked straight into the black hole.',
-    'It drifts away into empty space.',
+    'It keeps circling as before.',
+    'It gets sucked straight in.',
+    'It drifts away.',
   ],
   answer: 0,
   why: [
-    'Yes. Same mass, same distance, same pull - the planet\'s path never felt the swap. Only getting close is dangerous, and this planet is far away.',
+    'Yes. Same mass, same distance, same pull, so the planet\'s path never changed. Only getting close is dangerous, and this planet is far away.',
     'There is no sucking. The pull did not grow when the star shrank, because the mass did not change.',
-    'The pull did not vanish - the mass is all still there, just squeezed. Same pull, same path.',
+    'The pull did not vanish. All the mass is still there, only squeezed. Same pull, same path.',
   ],
 };
 
 export const teachback = {
   prompt: 'Tell a friend in your own words: if black holes are invisible, how do astronomers know one is there?',
-  reveal: 'One good way to say it: you watch the things you CAN see. A star looping around an empty spot must be pulled by something heavy - and the loop\'s size and speed even tell you how heavy. Black holes hide, but their pull cannot.',
+  reveal: 'Astronomers watch what they can see. A star looping around an empty spot must be pulled by something heavy, and the size and speed of the loop show how heavy. Black holes hide, but their pull does not.',
 };
 
 export const STEP_COUNT = 8; // 0 cover … 7 transfer

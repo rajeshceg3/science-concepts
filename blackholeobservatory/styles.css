@@ -5,17 +5,6 @@
   --clay: #ffdbac;
   --coral: #e8735a;
   --sky: #2c6c91;
-  /* subject action tokens (deep-space violet) - UX builder block */
-  --lesson-action: #4b3a8f;
-  --lesson-action-ink: #f7f3ff;
-  --lesson-action-hover: #5847a3;
-  --lesson-action-shadow: #2e2358;
-  --lesson-action-off: #e3ddf2;
-  --lesson-action-off-ink: #4f4670;
-  --lesson-action-off-shadow: #b6aad6;
-  --lesson-action-focus: #3d2f26;
-  --coral-ink: #a5422c;
-  --coral-on: #fff9ef;
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --out: cubic-bezier(0.23, 1, 0.32, 1);
 }
@@ -41,20 +30,17 @@ header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 22px 32px;
+  padding: 20px 32px; /* 20px: whole opener rests inside the viewport at 800/900px-tall desktop (gate Nov 21: 1px stage overflow) */
   gap: 16px;
 }
-header a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px; /* 44px tap floor everywhere (gate 2b); header row is already >=44 from the tool buttons, so no neighbour shifts */
+header #brand {
   font-size: 24px;
   font-weight: 800;
   letter-spacing: -1px;
   color: var(--ink);
   text-decoration: none;
 }
-header a span { color: #a5422c; margin-left: 8px; }
+header #brand span { color: #a5422c; margin-left: 8px; }
 .header-tools { display: flex; gap: 8px; align-items: center; }
 button, summary { font: inherit; color: inherit; }
 button {
@@ -70,7 +56,7 @@ button {
 }
 button:hover { background: #ffe4c3; }
 button:active { transform: translate(2px, 3px) scale(0.97); box-shadow: 1px 1px 0 var(--ink); }
-button.gone { visibility: hidden; } /* hidden, not disabled: not-ready controls stay out of the page (user rule) */
+button:disabled { opacity: 0.4; cursor: default; box-shadow: none; }
 button:focus-visible, summary:focus-visible, a:focus-visible {
   outline: 3px solid var(--sky);
   outline-offset: 5px;
@@ -98,19 +84,12 @@ button:focus-visible, summary:focus-visible, a:focus-visible {
   stroke-linejoin: round;
   fill: none;
 }
-/* settled answers: answered choices render as static markers, never faded (gate r3) and never a disabled control (user rule) */
-#answers .answer-enter.settled {
-  background: var(--lesson-action-off); color: var(--lesson-action-off-ink);
-  border: 2px dashed var(--lesson-action-off-ink);
-  border-radius: 17px;
-  box-shadow: none; cursor: default;
-}
-#answers .answer-enter.settled[aria-pressed="true"] {
-  background: var(--coral-ink); color: var(--coral-on);
-  border-style: solid; border-color: var(--ink);
-}
+
 .zone-label { font-size: 14px; opacity: 0.72; margin: 0 0 10px; }
-.dock-label { flex-basis: 100%; text-align: center; font-size: 14px; opacity: 0.72; }
+
+.dock-label { flex-basis: 100%; text-align: center; font-size: 13px; opacity: 0.72; }
+#next:disabled { opacity: 0.7; box-shadow: none; cursor: default; }
+.away { visibility: hidden !important; }
 #model-stage {
   position: relative;
   min-width: 0;
@@ -151,7 +130,7 @@ button:focus-visible, summary:focus-visible, a:focus-visible {
   background: #fff8ed;
   box-shadow: 2px 3px 0 var(--ink);
 }
-#scene-dock button[aria-pressed="true"] { background: var(--coral-ink); color: var(--coral-on); }
+#scene-dock button[aria-pressed="true"] { background: var(--coral); color: #2a1b14; }
 #guide {
   display: flex;
   flex-direction: column;
@@ -160,11 +139,11 @@ button:focus-visible, summary:focus-visible, a:focus-visible {
   min-width: 0;
 }
 h1 { font-size: clamp(28px, 3vw, 46px); line-height: 1.14; letter-spacing: -0.035em; margin: 0 0 22px; font-weight: 780; }
-#step-copy { font-size: clamp(18px, 1.65vw, 23px); line-height: 1.5; margin: 0 0 22px; }
+#step-copy, #step-copy-2 { font-size: clamp(18px, 1.65vw, 23px); line-height: 1.5; margin: 0 0 22px; }
 #answers { display: grid; gap: 12px; }
-#answers .answer-enter { text-align: left; font-size: 18px; line-height: 1.3; padding: 15px 17px; }
-#answers .answer-enter[aria-pressed="true"] { background: var(--coral-ink); color: var(--coral-on); }
-#answers .answer-enter.correct { border-color: #3f7d46; animation: correctPop 420ms var(--spring); }
+#answers button { text-align: left; font-size: 18px; line-height: 1.3; padding: 15px 17px; box-sizing: border-box; min-height: 44px; }
+#answers button[aria-pressed="true"] { background: var(--coral); color: #2a1b14; }
+#answers button.correct { border-color: #3f7d46; animation: correctPop 420ms var(--spring); }
 @keyframes correctPop { 0% { transform: scale(1); } 40% { transform: scale(1.045); } 100% { transform: scale(1); } }
 #feedback { font-size: 20px; line-height: 1.5; margin: 20px 0 0; }
 #feedback:empty { display: none; }
@@ -185,18 +164,15 @@ details p { font-size: 18px; line-height: 1.55; }
 #progress i.active { background: #a94a34; width: 26px; border-radius: 8px; }
 .actions { display: flex; align-items: center; gap: 12px; }
 #next {
-  background: var(--lesson-action);
-  color: var(--lesson-action-ink);
-  border-color: var(--lesson-action);
+  background: #a5422c;
+  color: #fffaf0;
   font-size: 20px;
   font-weight: 700;
   min-height: 58px;
   flex: 1;
   max-width: 290px;
 }
-#next:hover { background: var(--lesson-action-hover); border-color: var(--lesson-action-hover); }
-#next:focus-visible { outline: 3px solid var(--lesson-action-focus); outline-offset: 3px; }
-#next:active { box-shadow: 0 2px 0 var(--lesson-action-shadow); }
+#next:hover { background: #8c3625; }
 #next span { margin-left: 10px; }
 .icon {
   min-width: 45px;
@@ -220,21 +196,14 @@ dialog {
 dialog::backdrop { background: #3d2f2688; }
 dialog h2 { line-height: 1.2; }
 .answer-enter { animation: answer-in 240ms var(--spring); }
-/* native-app easing (his call Nov 24): controls fade and settle, never snap */
-@media (prefers-reduced-motion: no-preference) {
-  #next, #back { transition: opacity .26s cubic-bezier(.33,1,.68,1), transform .26s cubic-bezier(.33,1,.68,1), background .18s ease-out, box-shadow .12s ease-out; }
-  #next.gone, #back.gone { opacity: 0; transform: translateY(6px); transition: opacity .18s ease-out, transform .18s ease-out, visibility 0s .18s; }
-}
 @keyframes answer-in {
   from { opacity: 0.4; transform: translateY(7px) scale(0.98); }
   to { opacity: 1; transform: none; }
 }
 @media (max-width: 760px) {
   html, body { height: 100%; overflow: hidden; }
-  header { height: 88px; padding: 12px 18px; align-items: center; }
-  /* r4: the title was a no-wrap flex item wider than its share and pushed the
-     tools offscreen at 390 (body 442px) - let it shrink and wrap within budget */
-  header a { font-size: clamp(16px, 4.5vw, 20px); white-space: normal; min-width: 0; line-height: 1.15; flex: 0 1 auto; }
+  header { height: 88px; padding: 12px 18px; align-items: flex-start; }
+  header #brand { font-size: 20px; white-space: nowrap; }
   #workshop {
     display: flex;
     flex-direction: column;
@@ -246,22 +215,22 @@ dialog h2 { line-height: 1.2; }
   #model-stage { height: 42%; min-height: 230px; flex: none; border-radius: 27px; }
   #guide { flex: 1; min-height: 0; padding: 18px 10px 10px; justify-content: flex-start; }
   #guide-content { overflow: auto; min-height: 0; overscroll-behavior: contain; padding: 0 7px 3px 0; scrollbar-width: thin; }
-  #journey-controls { flex: none; margin-top: 15px; }
+  #journey-controls { flex: none; margin-top: 15px; margin-bottom: 72px; } /* 72px: clear the 196x64 publish badge bottom-right (gate Nov 21) */
   #progress { margin-bottom: 12px; }
-  h1 { font-size: 29px; }
-  #step-copy { font-size: 19px; }
-  #answers .answer-enter { font-size: 17px; padding: 12px 14px; min-height: 48px; }
-  #next { min-height: 52px; font-size: 18px; padding: 10px 8px; }
-  #feedback { font-size: 20px; }
+  h1 { font-size: 27px; }
+  #step-copy, #step-copy-2 { font-size: 18px; }
+  #answers button { font-size: 17px; padding: 12px 14px; min-height: 48px; }
+  #next { min-height: 52px; font-size: 17px; padding: 10px 8px; }
+  #feedback { font-size: 19px; }
   .actions { gap: 7px; }
   #scene-dock { bottom: 10px; gap: 8px; }
-  #scene-dock button { font-size: 16px; min-height: 46px; padding: 8px 11px; }
+  #scene-dock button { font-size: 15px; min-height: 46px; padding: 8px 11px; }
 }
 @media (max-width: 360px) {
   #ground { width: 64px; border-radius: 12px; }
   header { padding: 10px; gap: 8px; }
-  header a { font-size: 15px; }
-  header a span { display: none; }
+  header #brand { font-size: 15px; }
+  header #brand span { display: none; }
   h1 { font-size: 22px; line-height: 1.15; margin-bottom: 14px; }
   .actions { gap: 6px; }
   .icon { width: 40px; min-width: 40px; padding: 0; }
@@ -271,22 +240,21 @@ dialog h2 { line-height: 1.2; }
   #journey-controls { margin-top: 10px; }
   #progress { margin-bottom: 8px; }
   #answers { gap: 8px; }
-  #answers .answer-enter { font-size: 16px; padding: 8px 10px; }
+  #answers button { font-size: 16px; padding: 8px 10px; min-height: 44px; }
   #scene-dock button { font-size: 14px; padding: 7px 9px; }
 }
 @media (max-width: 760px) and (max-height: 650px) {
   #model-stage { height: 34%; min-height: 200px; }
-  #model-stage.stage-roomy { height: 44%; min-height: 236px; }
-  /* middle tier: subject gets room, the guide port keeps enough for the step copy */
-  #model-stage.stage-mid { height: 38%; min-height: 214px; }
+  #model-stage:has([data-scene-id="cover"]) { height: 28%; min-height: 138px; } /* gate Nov 21: yield 11px so the opener copy is not clipped */
+  #model-stage:has([data-scene-id="cover"]) { height: 20%; min-height: 88px; } /* bho4: two cover paragraphs + Start fit without a mid-line cut */
   #guide { padding: 10px 10px 6px; }
-  #journey-controls { margin-top: 8px; }
+  #journey-controls { margin-top: 8px; margin-bottom: 68px; }
   #progress { margin-bottom: 6px; }
   #next { min-height: 46px; }
-  h1 { font-size: 23px; margin-bottom: 6px; }
-  #step-copy { font-size: 16px; line-height: 1.45; margin-bottom: 12px; }
+  h1 { font-size: 22px; margin-bottom: 8px; }
+  #step-copy, #step-copy-2 { font-size: 15px; line-height: 1.45; margin-bottom: 10px; }
   #answers { gap: 6px; }
-  #answers .answer-enter { font-size: 15px; line-height: 1.22; padding: 6px 10px; min-height: 34px; }
+  #answers button { font-size: 14px; line-height: 1.22; padding: 6px 10px; min-height: 44px; }
   .zone-label { font-size: 13px; margin: 0 0 4px; }
   #feedback { font-size: 16px; line-height: 1.45; margin-top: 12px; }
 }
@@ -297,7 +265,7 @@ dialog h2 { line-height: 1.2; }
   #guide { min-height: 0; padding: 8px 0 0; justify-content: flex-start; }
   #guide-content { min-height: 0; overflow: auto; padding: 0 7px 4px 0; scrollbar-width: thin; }
   h1 { font-size: 26px; margin-bottom: 12px; }
-  #step-copy, #feedback { font-size: 18px; }
+  #step-copy, #step-copy-2, #feedback { font-size: 18px; }
   #journey-controls { margin-top: 12px; flex: none; }
   #progress { margin-bottom: 10px; }
   #next { padding: 10px; font-size: 17px; }
@@ -306,23 +274,21 @@ dialog h2 { line-height: 1.2; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
-:root[data-theme="dark"] { --paper: #232221; --stage: #26241f; --ink: #f1e4d0; --clay: #514238; --coral: #ed9979; --sky: #9ccce4; color-scheme: dark;
-  --lesson-action: #b8a4f5; --lesson-action-ink: #1c1633; --lesson-action-hover: #a48ff0; --lesson-action-shadow: #6a58b0;
-  --lesson-action-off: #3a3452; --lesson-action-off-ink: #cfc6ea; --lesson-action-off-shadow: #26222f; --lesson-action-focus: #e5dcff;
-  --coral-ink: #8f4a38; --coral-on: #fff4e8; }
+:root[data-theme="dark"] { --paper: #232221; --stage: #26241f; --ink: #f1e4d0; --clay: #514238; --coral: #ed9979; --sky: #9ccce4; color-scheme: dark; }
 :root[data-theme="dark"] body::after { opacity: 0.1; }
 :root[data-theme="dark"] button { border-color: #bca48b; background: #514238; box-shadow: 2px 3px 0 #151310; }
 :root[data-theme="dark"] button:hover { background: #655040; }
 :root[data-theme="dark"] .icon { background: transparent; box-shadow: none; border-color: transparent; }
-/* dark #next colors come from the dark --lesson-action tokens above */
+:root[data-theme="dark"] #next { background: #eaa07d; color: #2f221c; border-color: #eaa07d; }
+:root[data-theme="dark"] #next:hover { background: #f2b798; }
 :root[data-theme="dark"] summary { color: #d8bea0; }
 :root[data-theme="dark"] dialog { background: #39312b; color: #f1e4d0; }
 :root[data-theme="dark"] #progress i { background: #80705e; }
 :root[data-theme="dark"] #progress i.active { background: #eaa07d; }
 :root[data-theme="dark"] #ground { background: #2c2925; border-color: #bca48b; box-shadow: 2px 3px 0 #151310; }
 :root[data-theme="dark"] #scene-dock button { background: #39312b; color: #f1e4d0; }
-:root[data-theme="dark"] #scene-dock button[aria-pressed="true"] { background: var(--coral-ink); color: var(--coral-on); }
-:root[data-theme="dark"] header a span { color: #ed9979; }
+:root[data-theme="dark"] #scene-dock button[aria-pressed="true"] { background: #ed9979; color: #2a1b14; }
+:root[data-theme="dark"] header #brand span { color: #ed9979; }
 
 h1:focus { outline: none; }
 #model-stage { touch-action: pan-y; }
@@ -347,36 +313,31 @@ h1:focus { outline: none; }
   0%, 100% { box-shadow: 0 0 0 0 rgba(232, 115, 90, 0); }
   40% { box-shadow: 0 0 0 6px rgba(232, 115, 90, 0.35); }
 }
-.watch-slider { display: flex; align-items: center; gap: 10px; padding: 2px; }
-.watch-slider .dock-label { white-space: nowrap; font-size: 14px; }
-.watch-slider input[type=range] { flex: 1 1 auto; min-width: 120px; accent-color: var(--coral); min-height: 44px; }
+.watch-slider { display: flex; flex-direction: column; gap: 6px; padding: 4px 2px; }
+.watch-slider input[type=range] { width: 100%; accent-color: var(--coral, #e8735a); min-height: 32px; }
 @media (prefers-reduced-motion: reduce) {
   #scene-dock.chip-flash, #answers.chip-flash { background: rgba(232, 115, 90, 0.18); border-radius: 12px; }
 }
 
 /* scroll cues: more content above/below the guide port */
+#guide-content.has-above { box-shadow: inset 0 14px 10px -12px rgba(0, 0, 0, 0.35); }
+@media (max-width: 760px) {
+  /* scrolled content fades out below the title row instead of being hard-cut */
+  #guide-content.has-above { -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0), #000 8px); mask-image: linear-gradient(to bottom, rgba(0,0,0,0), #000 8px); }
+  #guide-content.has-below:not(.has-above) { -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0), #000 14px); mask-image: linear-gradient(to top, rgba(0,0,0,0), #000 14px); }
+  #guide-content.has-above.has-below { -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0), #000 8px, #000 calc(100% - 14px), rgba(0,0,0,0)); mask-image: linear-gradient(to bottom, rgba(0,0,0,0), #000 8px, #000 calc(100% - 14px), rgba(0,0,0,0)); }
+}
+#guide-content.has-below { box-shadow: inset 0 -14px 10px -12px rgba(0, 0, 0, 0.35); }
+#guide-content.has-above.has-below { box-shadow: inset 0 14px 10px -12px rgba(0, 0, 0, 0.35), inset 0 -14px 10px -12px rgba(0, 0, 0, 0.35); }
+
 #feedback p { margin: 0 0 8px; }
 #feedback p:last-child { margin-bottom: 0; }
-
-/* non-cover journey: pin the controls to the guide bottom so appearing feedback
-   recenters nothing - no layout jump moves a target under a tap (user rule) */
-#workshop:not(.covering) #guide { justify-content: flex-start; }
-#workshop:not(.covering) #journey-controls { margin-top: auto; }
 
 /* A snapped guide port must contain its children on desktop too. */
 #guide-content { overflow: auto; min-height: 0; }
 @media (min-width: 761px) and (min-height: 601px) {
-  #workshop { height: calc(100svh - 89px); min-height: 0; } /* header measures 89px here (gate 2b: 1px overflow) */
+  #workshop { height: calc(100svh - 88px); min-height: 0; }
   #model-stage, #guide { min-height: 0; }
-}
-
-/* cramped-stage dock compaction: must stay last to win over earlier blocks */
-@media (max-width: 760px) and (max-height: 650px) {
-  #scene-dock { gap: 5px; bottom: 8px; align-items: center; width: calc(100% - 8px); }
-  #scene-dock button { font-size: 12.5px; min-height: 38px; padding: 5px 7px; white-space: nowrap; }
-  #scene-dock .dock-label { font-size: 11px; white-space: nowrap; margin: 0; }
-  #scene-dock .watch-slider { gap: 6px; }
-  #scene-dock .watch-slider .dock-label { font-size: 12px; }
 }
 
 /* hidden by default; the phone rules below open it in scene/question zones */
@@ -384,114 +345,425 @@ h1:focus { outline: none; }
 
 /* Space Ripple pilot pattern: one thing at a time, one way forward (phone only) */
 @media (max-width: 760px) {
-  #guide-content { flex: 1; display: flex; flex-direction: column; max-height: none !important; }
+  #guide-content { flex: 1; display: flex; flex-direction: column; max-height: none !important; } /* pin the bar: no bottom-snap on phone */
+  /* cover: no dots, back, or reset yet; the opener centers in the space it has */
   #workshop.covering #progress, #workshop.covering #back, #workshop.covering #reset { display: none; }
   #workshop.covering #next { flex: 1; }
   #workshop.covering #step-title { margin-top: auto; }
   #workshop.covering #answers { margin-bottom: auto; }
+  /* the served DOM carries no publish badge; the 72px floor guarded air */
   #journey-controls { margin-bottom: 14px; }
+  /* the reset arrow leaves the phone bar; the last step's Begin again still serves */
   #reset { display: none; }
+  /* a gated Next becomes a hint line, not a dead button */
   #zone-hint { margin: 0 0 10px; font-size: 15px; text-align: center; opacity: 0.78; }
   #workshop[data-zone="scene"] #zone-hint, #workshop[data-zone="question"] #zone-hint { display: block; }
-  /* an empty hint (answered, next live) keeps its line reserved, like the done zone:
-     the nav row never jumps when guidance clears (his call Nov 24) */
-  #zone-hint:empty { visibility: hidden; }
-  #zone-hint:empty::before { content: "\00a0"; }
-  /* done zone: keep the hint line reserved (hidden) so the nav row never jumps when guidance clears */
-  #workshop[data-zone="done"] #zone-hint { display: block; visibility: hidden; }
-  #workshop[data-zone="done"] #zone-hint::before { content: "\00a0"; }
   #workshop[data-zone="scene"] #next, #workshop[data-zone="question"] #next { display: none; }
+  /* the picture is the whole moment: the stage takes the freed height */
   #workshop[data-zone="scene"] #model-stage { flex: 1 1 auto; height: auto; min-height: 230px; max-height: 470px; }
   #workshop[data-zone="scene"] #guide { flex: none; }
   #workshop[data-zone="scene"] #guide-content { flex: none; }
-  #workshop[data-zone="scene"] #step-copy, #workshop[data-zone="scene"] #answers { display: none; }
+  /* the watch moment is the picture alone; copy and locked chips sleep until it is done */
+  #workshop[data-zone="scene"] #step-copy, #workshop[data-zone="scene"] #step-copy-2, #workshop[data-zone="scene"] #answers { display: none; }
+  /* the question is the work; the step title steps back to a kicker */
   #workshop[data-zone="question"] #step-title { font-size: 15px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.72; }
-  #workshop[data-zone="question"] #scene-dock { display: none; }
-  #workshop[data-zone="done"] #answers .answer-enter:not(.picked) { display: none; }
-  #workshop[data-zone="done"] #answers .answer-enter.picked { animation: chipPop 420ms var(--spring); }
-  #workshop[data-zone="done"] #answers .answer-enter.picked:not(.correct) { animation: chipShake 400ms ease; }
+  /* answered: unpicked choices fold away and the pick is the receipt */
+  #workshop[data-zone="done"] #answers button:not(.picked):not(#teachback) { display: none; }
+  #workshop[data-zone="done"] #answers button.picked { animation: chipPop 420ms var(--spring); }
+  #workshop[data-zone="done"] #answers button.picked:not(.correct) { animation: chipShake 400ms ease; }
   @keyframes chipPop { 0% { transform: scale(1); } 40% { transform: scale(1.05); } 100% { transform: scale(1); } }
   @keyframes chipShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
   @media (prefers-reduced-motion: reduce) {
-    #workshop[data-zone="done"] #answers .answer-enter.picked { animation: none; }
+    #workshop[data-zone="done"] #answers button.picked { animation: none; }
   }
 }
-@media (max-width: 760px) and (max-height: 650px) {
-  #model-stage #scene-dock { flex-wrap: nowrap; overflow-x: auto; gap: 3px; bottom: 6px; max-width: calc(100% - 12px); padding: 2px; scrollbar-width: none; justify-content: safe center; }
-  #model-stage #scene-dock button { font-size: 12px; min-height: 36px; min-width: 34px; padding: 4px 8px; white-space: nowrap; flex: none; }
-}
 
-/* gate round 2: 44px touch targets and a 14px floor on phones */
+/* gate lessons (Falling Satellite): short phones get a compact one-row dock; no dock while the question has the stage */
 @media (max-width: 760px) {
-  #theme, #about-open, #back, #reference { min-width: 44px; min-height: 44px; }
-  #scene-dock button, #model-stage #scene-dock button { min-height: 44px !important; min-width: 44px; font-size: 14px !important; }
-  #scene-dock .dock-label, #scene-dock .watch-slider .dock-label { font-size: 14px !important; }
-  .watch-slider input[type=range], #scene-dock input[type=range] { min-height: 44px; height: 44px; }
-  #answers .answer-enter { min-height: 44px !important; }
-  #zone-hint { font-size: 15px; margin: 6px 0 8px; flex: none; }
+  #workshop[data-zone="question"] #scene-dock { display: none; }
 }
 @media (max-width: 760px) and (max-height: 650px) {
-  #workshop[data-zone="question"] #step-title { display: block; font-size: 14px; margin: 0 0 4px; }
-  #workshop[data-zone="question"] #model-stage { min-height: 74px; height: 13%; flex: none; }
-  /* done zone on phones is the text phase: pick + feedback + controls. The stage hides
-     (a small stage crams the canvas caption into overlap; the scene just played). */
-  #workshop[data-zone="done"] #model-stage { display: none; }
-  #workshop[data-zone="question"] #step-copy { font-size: 16px; line-height: 1.32; margin: 0 0 8px; }
-  #workshop[data-zone="question"] #answers { gap: 6px; margin: 0; }
-  #zone-hint { margin: 2px 0 4px; }
+  #model-stage #scene-dock { flex-wrap: nowrap; overflow-x: auto; gap: 3px; bottom: 6px; max-width: calc(100% - 12px); padding: 2px; scrollbar-width: none; justify-content: flex-start; }
+  #model-stage #scene-dock button { font-size: 14px; min-height: 44px; min-width: 44px; padding: 4px 8px; white-space: nowrap; flex: none; }
 }
 
-@media (max-width: 760px) and (min-height: 651px) {
-  #workshop[data-zone="question"] #model-stage { min-height: 74px; height: 13%; max-height: 120px; flex: none; }
-  #workshop[data-zone="done"] #model-stage { display: none; }
-  #workshop[data-zone="question"] #step-copy { font-size: 16px; line-height: 1.32; margin: 0 0 8px; }
-  #workshop[data-zone="question"] #answers { gap: 6px; margin: 0; }
-  #workshop[data-zone="question"] #step-title { margin: 0 0 2px; }
-}
-@media (max-width: 600px) {
-  header a { display: inline-flex; align-items: center; min-height: 44px; }
-}
-@media (max-width: 760px) and (max-height: 400px) {
-  /* arrival rule Nov 24: two columns at short landscape - the stage keeps the left
-     band at full height, and the guide column carries question + every answer above
-     the pinned controls (LM pattern; was a 66px scroll strip with answers cut off).
-     Kept last in the sheet so it wins ties against the phone question-zone rules. */
-  header { height: 52px; padding: 8px 14px; }
-  #workshop { height: calc(100svh - 52px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(290px, 1fr); grid-template-rows: minmax(0, 1fr); gap: 12px; padding: 0 12px 4px; }
-  #model-stage, #model-stage.stage-roomy, #model-stage.stage-mid { height: auto; min-height: 0; }
-  #workshop[data-zone="question"] #model-stage { height: auto; min-height: 0; }
-  #model-stage:has([data-scene-id="cover"]) { height: auto; min-height: 0; }
-  #guide { min-height: 0; padding: 2px 0; }
-  #guide-content { flex: 1 1 auto; min-height: 0; overflow: auto; scrollbar-width: thin; }
-  #journey-controls { flex: none; margin-top: 6px; margin-bottom: 2px; }
-  #progress { margin-bottom: 6px; }
-  /* unanswered-only keying: dots and the step title hide while the question owns the
-     sheet and return as soon as it is answered (data-zone flips question -> done) */
-  #workshop[data-zone="question"] #progress { display: none; }
-  #workshop[data-zone="question"] #step-title { display: none; }
-  #workshop[data-zone="question"] #step-copy { font-size: 14px; line-height: 1.25; margin: 0 0 2px; }
-  #workshop[data-zone="question"] #answers { gap: 2px; margin: 0; }
-  /* done zone repeats the answered question in #step-copy; at this height that
-     repeat is what overflows the guide column, so the settled chip + feedback carry it */
-  #workshop[data-zone="done"] #step-copy { display: none; }
-  h1 { font-size: 20px; margin-bottom: 4px; }
-  #step-copy { font-size: 14px; line-height: 1.28; margin-bottom: 4px; }
-  #answers { gap: 3px; }
-  #answers .question { font-size: 14px; line-height: 1.3; margin: 0 0 4px; }
-  #answers .answer-enter, #answers .choice-settled { font-size: 14px; line-height: 1.25; padding: 5px 10px; min-height: 44px; }
-  #zone-hint { font-size: 13px; line-height: 1.2; margin: 0 0 2px; }
-  #feedback { font-size: 15px; line-height: 1.35; margin-top: 8px; }
-  #next { min-height: 44px; padding: 8px 6px; }
+/* gate round 2: 14px floor everywhere on phones; the watch label never wraps and never shrinks the map */
+@media (max-width: 760px) {
+  #scene-dock button, #model-stage #scene-dock button, #scene-dock .dock-label { font-size: 14px !important; }
+  #scene-dock .watch-slider .dock-label { white-space: nowrap; opacity: 0.85; } /* visible instruction; the value rides in the canvas message and the slider's spoken value */
 }
 
-/* arrival rule at 320x568: the evidence step's third answer rendered ~30px into the
-   guide scrollport's clipped region (the rect-vs-dock probe read +1 and missed it).
-   Buy the room from the dots (hidden only while the question owns the sheet - they
-   return after answering), answer gaps, chip padding and copy margins - never type. */
-@media (max-width: 360px) and (max-height: 650px) {
-  #workshop[data-zone="question"] #progress { display: none; }
+/* once answered on a short phone, the receipt and its feedback are the idea; the question copy has done its job */
+@media (max-width: 760px) and (max-height: 700px) {
+  #workshop[data-zone="done"] #step-copy, #workshop[data-zone="done"] #step-copy-2 { display: none; }
+}
+@media (max-width: 760px) { #guide-spacer { flex: none; } }
+
+/* gate round 2: 44px touch targets on phones */
+@media (max-width: 760px) {
+  #theme, #about-open, #back { min-width: 44px; min-height: 44px; }
+  #scene-dock button, #model-stage #scene-dock button { min-height: 44px !important; min-width: 44px; }
+  #answers button { min-height: 44px !important; }
+  .watch-slider input[type=range] { min-height: 44px; height: 44px; }
+}
+@media (max-width: 760px) and (max-height: 600px) {
+  #workshop[data-zone="question"] #step-title { margin-top: 0; margin-bottom: 4px; } /* kicker row stays: the paragraph has folded, not the title */
+}
+
+/* gate round 3: answered states give the picture the dock's room; the first choice shows whole at 320 */
+@media (max-width: 760px) {
+  #workshop[data-zone="done"] #scene-dock { display: none; }
+}
+@media (max-width: 760px) and (max-height: 600px) {
+  #workshop[data-zone="question"] #step-copy, #step-copy-2 { font-size: 16px; line-height: 1.28; margin-bottom: 8px; }
+  #workshop[data-zone="question"] #model-stage { height: 30%; min-height: 176px; }
+}
+
+/* gate cc2: desktop floors, plain title, credit */
+header #brand { text-decoration: none; color: inherit; }
+.dock-label, .watch-slider .dock-label, #scene-dock .dock-label { font-size: 14px; }
+.watch-slider input[type=range] { min-height: 44px; height: 44px; }
+.zone-label, #zone-hint { font-size: 14px; }
+#credit { margin: 6px 0 0; font-size: 14px; opacity: 0.72; text-align: center; }
+@media (max-width: 760px) and (max-height: 650px) {
+  #workshop[data-last="true"][data-zone="done"] #scene-dock { display: none; }
+  #workshop[data-last="true"][data-zone="done"] #model-stage { min-height: 74px; height: 13%; flex: none; }
+}
+
+/* gate cc3 */
+#next:disabled { opacity: 1; background: transparent; color: var(--ink); border-style: dashed; box-shadow: none; }
+#zone-hint { opacity: 1; color: var(--ink); }
+#answers.locked button, #scene-dock.locked button { opacity: 0.75; }
+@media (max-width: 760px) and (max-height: 650px) {
+  /* the question is visible, so the hint line would repeat it: drop it and give the map the room */
+  #workshop[data-zone="question"] #zone-hint { display: none; }
+  #workshop[data-zone="question"] #model-stage { height: 36%; min-height: 214px; }
+  /* last step, answered: only the teach-back prompt and its model answer stay in view */
+  #workshop[data-last="true"][data-zone="done"] #feedback p:not(:nth-last-child(-n+2)) { display: none; }
+  #workshop[data-last="true"][data-zone="done"] #feedback { margin-top: 6px; }
+}
+@media (max-width: 760px) and (max-height: 950px) {
+  /* question zone: Back shares the row with the progress dots, so all the choices fit above the fold */
+  #workshop[data-zone="question"] #journey-controls { display: flex; align-items: center; gap: 6px; margin-top: 2px; margin-bottom: 8px; }
+  #workshop[data-zone="question"] #progress { flex: 1 1 auto; margin: 0; }
+  #workshop[data-zone="question"] #journey-controls .actions { flex: none; margin: 0; }
+  #workshop[data-zone="question"] #answers { gap: 5px; }
+}
+@media (max-width: 760px) and (max-height: 950px) {
+  /* gate cc4: the title row was 88px with the title alone at the top; shrink it so the choices fit */
+  header { height: 44px !important; padding: 8px 10px !important; }
+  #workshop { height: calc(100svh - 44px) !important; }
+}
+@media (max-width: 760px) and (max-height: 950px) {
+  #workshop[data-zone="question"] #model-stage { min-height: 226px; }
+  #workshop[data-zone="question"] #guide { padding-bottom: 0; padding-top: 4px; }
+  #workshop[data-zone="question"] #journey-controls { margin-bottom: 0; }
+}
+@media (max-width: 760px) and (max-height: 950px) {
+  #workshop[data-zone="question"] #answers button { padding-top: 3px; padding-bottom: 3px; }
+}
+/* lesson-action tokens: Next and the finale are the sky blue of the satellite subject, local to this app */
+:root { --lesson-action: #4b3a8f; --lesson-action-ink: #f7f3ff; --lesson-action-shadow: #2e2358; --lesson-action-off: #e3ddf2; --lesson-action-off-ink: #4f4670; --lesson-action-off-shadow: #b6aad6; --lesson-action-focus: #3d2f26; }
+:root[data-theme="dark"] { --lesson-action: #c1b4f2; --lesson-action-ink: #1d1636; --lesson-action-shadow: #7d6fc0; --lesson-action-off: #2f2c28; --lesson-action-off-ink: #cdbfa9; --lesson-action-off-shadow: #151310; --lesson-action-focus: #e4defa; }
+:root #next, :root[data-theme="dark"] #next { background: var(--lesson-action); color: var(--lesson-action-ink); border-color: var(--lesson-action-shadow); box-shadow: 2px 3px 0 var(--lesson-action-shadow); }
+:root #next:hover, :root[data-theme="dark"] #next:hover { background: var(--lesson-action); filter: brightness(1.06); }
+:root #next:active, :root[data-theme="dark"] #next:active { box-shadow: 1px 1px 0 var(--lesson-action-shadow); }
+:root #next:focus-visible, :root[data-theme="dark"] #next:focus-visible { outline: 3px solid var(--lesson-action-focus); outline-offset: 4px; }
+:root #next:disabled, :root[data-theme="dark"] #next:disabled { background: var(--lesson-action-off); color: var(--lesson-action-off-ink); border-color: var(--lesson-action-off-ink); border-style: dashed; box-shadow: none; opacity: 1; filter: none; }
+@media (max-width: 760px) and (max-height: 650px) {
+  /* gate cc6: the teach-back map stays a readable map on short phones (it had collapsed to one satellite mark) */
+  #workshop[data-last="true"][data-zone="done"] #model-stage { min-height: 156px; height: 27%; flex: none; }
+  #workshop[data-last="true"][data-zone="done"] #feedback p:not(:last-child) { display: none; }
+  #workshop[data-last="true"][data-zone="done"] #step-title { font-size: 20px; margin: 4px 0; }
+}
+/* cc10: no faded text anywhere. Locked and disabled controls are solid, dashed, and 4.5:1 or better in both modes */
+:root button:disabled, :root #answers.locked button, :root #scene-dock.locked button { opacity: 1; }
+:root button:disabled:not([aria-pressed="true"]):not(.picked), :root #answers.locked button:not([aria-pressed="true"]), :root #scene-dock.locked button:not([aria-pressed="true"]) { background: var(--lesson-action-off); color: var(--lesson-action-off-ink); border-style: dashed; border-color: var(--lesson-action-off-ink); box-shadow: none; }
+:root .icon:disabled { background: transparent; border-style: solid; border-color: transparent; color: var(--lesson-action-off-ink); }
+
+/* gate Nov 25: short landscape - guide copy beside the stage in two columns,
+   so the answered-state feedback keeps real height (was 3-28px at 568x320/740x360) */
+/* short landscape (phones on their side): header is slim, dots live in it, the guide column gets the height */
+@media (orientation: landscape) and (max-height: 450px) {
+  header { height: 50px; padding: 0 18px; align-items: center; }
+  header #brand { font-size: 18px; }
+  #workshop { display: grid; height: calc(100svh - 50px); padding-bottom: max(12px, env(safe-area-inset-bottom)); gap: 18px; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.3fr); min-height: 0; }
+  #guide { padding: 4px 0 0; }
+  #guide-content { padding: 0 4px 0 0; flex: 1 1 auto; max-height: none; }
+  #journey-controls { margin: 8px 0 8px; }
+  h1 { font-size: 20px; line-height: 1.15; margin-bottom: 6px; }
+  #step-copy, #step-copy-2 { font-size: 15px; line-height: 1.4; margin-bottom: 8px; }
+  #answers { gap: 6px; }
+  #answers button { font-size: 14px; line-height: 1.2; padding: 4px 10px; min-height: 44px; }
+  .zone-label { font-size: 13px; margin: 0 0 4px; }
+  #feedback { font-size: 15px; line-height: 1.4; margin-top: 8px; }
+  #next { min-height: 46px; font-size: 16px; padding: 6px 10px; }
+  #scene-dock button { min-height: 44px; font-size: 14px; }
+}
+@media (orientation: landscape) and (max-height: 450px) and (max-width: 700px) {
+  #workshop { grid-template-columns: minmax(0, 0.55fr) minmax(0, 1.45fr); gap: 12px; padding-left: 10px; padding-right: 10px; }
+  #step-copy, #step-copy-2 { font-size: 14px; line-height: 1.3; margin-bottom: 6px; }
+  h1 { font-size: 18px; margin-bottom: 4px; }
+  #answers { gap: 4px; }
+  #answers button { font-size: 13px; line-height: 1.15; padding: 2px 8px; }
+  #next { min-height: 44px; }
+}
+@media (orientation: landscape) and (max-height: 450px) {
+  #answers.has-fb button:not(.picked):not(#teachback) { display: none; }
+  #guide-content { scroll-padding: 0; }
+}
+@media (orientation: landscape) and (max-height: 450px) {
+  #workshop[data-zone="question"] #step-copy, #workshop[data-zone="question"] #step-copy-2, #workshop[data-zone="done"] #step-copy, #workshop[data-zone="done"] #step-copy-2 { font-size: 15px; line-height: 1.35; margin-bottom: 6px; }
+  #workshop[data-zone="scene"] #guide-content { flex: 1 1 auto; }
+}
+@media (orientation: landscape) and (max-height: 450px) and (max-width: 700px) {
+  #workshop { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); }
+  #workshop[data-zone="question"] #step-copy, #workshop[data-zone="question"] #step-copy-2, #workshop[data-zone="done"] #step-copy, #workshop[data-zone="done"] #step-copy-2 { font-size: 13px; line-height: 1.3; margin-bottom: 4px; }
+}
+#theme { margin-left: auto; width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; font-size: 21px; }
+@media (orientation: landscape) and (max-height: 450px) { header { padding-right: 14px; } }
+@media (orientation: landscape) and (max-height: 450px) { header { height: 50px !important; padding: 0 14px 0 18px !important; } #theme { margin-top: 0; } }
+@media (orientation: landscape) and (max-height: 450px) {
+  #workshop { grid-template-rows: minmax(0, 1fr); }
+  #guide, #model-stage { min-height: 0; height: 100%; max-height: 100%; }
+}
+@media (orientation: landscape) and (max-height: 450px) {
+  #workshop { box-sizing: border-box; height: calc(100svh - 50px) !important; min-height: 0 !important; max-height: calc(100svh - 50px); overflow: hidden; }
+}
+@media (min-width: 761px) { #guide-content { padding-bottom: 12px; } }
+.zone-label, #zone-hint { font-size: 15px !important; font-weight: 600; opacity: 1 !important; color: var(--ink); }
+@media (orientation: landscape) and (max-height: 450px) {
+  #guide-content, #workshop[data-zone="scene"] #guide-content { flex: 0 1 auto !important; }
+  #journey-controls { margin-top: 10px; }
+  #zone-hint { display: block !important; margin: 8px 0 0; text-align: left; }
+}
+@media (orientation: landscape) and (max-height: 450px) {
+  #answers button.away { display: none; }
+  #workshop[data-zone="scene"] #zone-hint { display: none !important; }
+  #workshop[data-zone="scene"] #answers { display: block !important; }
+}
+@media (orientation: landscape) and (max-height: 450px) {
+  #zone-hint { display: none !important; }
+  #guide-content, #workshop[data-zone="question"] #guide-content { flex: 1 1 auto !important; min-height: 0; }
+  #workshop[data-zone="scene"] #guide-content { flex: 0 1 auto !important; }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  #model-stage, #workshop[data-zone] #model-stage { height: auto !important; flex: 1 1 auto !important; min-height: 200px; max-height: none !important; }
+  #guide { flex: 0 1 auto !important; }
+  #guide-content, #workshop[data-zone] #guide-content { flex: 0 1 auto !important; max-height: 48svh; }
+  #journey-controls { margin-top: 12px; }
+}
+#workshop[data-zone="scene"] #zone-hint { display: none !important; }
+#scene-dock button { white-space: nowrap; }
+/* the Back button leaves no ghost space: the primary action aligns with the text column edge */
+#back.away { display: none !important; }
+/* the step title's own row on portrait phones (moved out of the scrolling port by placeTitle) */
+@media (max-width: 760px) and (orientation: portrait) {
+  #workshop > #step-title { flex: none; margin: 12px 14px 4px; }
+  #workshop[data-zone="scene"] > #step-title { text-align: center; margin-bottom: 8px; }
+}
+/* short landscape, question zone: the paragraph has done its job in the scene; title + chips + card fit one frame */
+@media (orientation: landscape) and (max-height: 450px) {
+  #workshop[data-zone="question"] #step-copy, #workshop[data-zone="question"] #step-copy-2 { display: none; }
+}
+@media (orientation: landscape) and (max-height: 450px) {
+  #scene-dock { width: max-content; max-width: calc(100% - 12px); flex-wrap: nowrap; }
+  #scene-dock button { padding: 6px 12px; font-size: 14px; }
+}
+@media (orientation: landscape) and (max-height: 450px) {
+  #guide { justify-content: center; }
+  #workshop:not([data-zone="question"]):not([data-zone="done"]) #guide-content { flex: 0 1 auto !important; }
+}
+#answers .zone-label { display: none !important; }
+#back { border-radius: 50%; border: 2px solid var(--ink); background: #fff8ed; box-shadow: 2px 3px 0 var(--ink); width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; font-size: 22px; }
+:root[data-theme="dark"] #back { background: #3a352d; }
+#progress i { background: #8b7a68 !important; opacity: 1; }
+:root[data-theme="dark"] #progress i { background: #b3a28f !important; }
+#progress i.active { background: #a5422c !important; }
+:root[data-theme="dark"] #progress i.active { background: #ed9979 !important; }
+@media (max-width: 760px) and (orientation: portrait) and (max-height: 640px) {
+  #model-stage, #workshop[data-zone] #model-stage { min-height: 140px; }
+}
+@media (orientation: landscape) and (max-height: 450px) {
+  .watch-slider .dock-label { display: none; }
+  #scene-dock .watch-slider { min-width: 150px; }
+}
+
+/* v7: map message rides in the guide in short landscape so the map fills the card; slider and cue restyled */
+#stage-msg { display: none; margin: 0 0 8px; font-size: 15px; font-weight: 600; line-height: 1.3; }
+@media (orientation: landscape) and (max-height: 450px) { #stage-msg:not(:empty) { display: block; } .watch-slider .dock-label { display: none; } }
+.watch-slider { width: min(300px, calc(100vw - 72px)); max-width: 100%; box-sizing: border-box; min-width: 0; }
+.watch-slider .dock-label, #scene-dock .watch-slider .dock-label { white-space: normal; text-align: center; }
+.watch-slider input[type=range] { width: 100%; min-width: 0; box-sizing: border-box; margin: 0; }
+@media (orientation: landscape) and (max-height: 450px) { #scene-dock .watch-slider { width: 190px; min-width: 150px; } }
+@keyframes cuePulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(60, 40, 30, 0); } 40% { box-shadow: 0 0 0 5px rgba(60, 40, 30, 0.18); } }
+@keyframes chipFlash { 0% { background: rgba(60, 40, 30, 0.14); } 100% { background: transparent; } }
+@media (orientation: landscape) and (max-height: 450px) { #workshop[data-zone="question"] #stage-msg, #workshop[data-zone="done"] #stage-msg { display: none !important; } }
+
+/* v8: short landscape: the card is square and holds only the map; the dock rides in the text column */
+@media (orientation: landscape) and (max-height: 450px) {
+  #workshop { grid-template-columns: calc(100svh - 62px) minmax(0, 1fr) !important; }
+  #model-stage { justify-self: stretch; }
+  #guide-content > #scene-dock { position: static; transform: none; width: auto; max-width: 100%; margin: 4px 0 8px; justify-content: flex-start; flex-wrap: wrap; overflow: visible; padding: 0; bottom: auto; }
+  #workshop[data-zone="question"] #scene-dock, #workshop[data-zone="done"] #scene-dock { display: none; }
+  #guide-content > #scene-dock .watch-slider { width: min(230px, 100%); min-width: 0; } #guide-content > #scene-dock .dock-label { text-align: left !important; padding: 0 !important; }
+  .watch-slider .dock-label { display: block; }
+  #stage-msg { margin-bottom: 4px; }
+}
+/* v8: range control with a visible track in both themes */
+.watch-slider input[type=range] { -webkit-appearance: none; appearance: none; background: transparent; accent-color: auto; }
+.watch-slider input[type=range]::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: #8b7a68; border: 1px solid var(--ink); }
+.watch-slider input[type=range]::-moz-range-track { height: 8px; border-radius: 4px; background: #8b7a68; border: 1px solid var(--ink); }
+.watch-slider input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -11px; border-radius: 50%; background: var(--coral, #e8735a); border: 2px solid var(--ink); }
+.watch-slider input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; background: var(--coral, #e8735a); border: 2px solid var(--ink); }
+:root[data-theme="dark"] .watch-slider input[type=range]::-webkit-slider-runnable-track { background: #cdbca7; border-color: #f1e4d0; }
+:root[data-theme="dark"] .watch-slider input[type=range]::-moz-range-track { background: #cdbca7; border-color: #f1e4d0; }
+:root[data-theme="dark"] .watch-slider input[type=range]::-webkit-slider-thumb { background: #ed9979; border-color: #f1e4d0; }
+:root[data-theme="dark"] .watch-slider input[type=range]::-moz-range-thumb { background: #ed9979; border-color: #f1e4d0; }
+/* v8: 320 breathing room for the title */
+@media (max-width: 400px) { header { padding: 12px 14px 8px 16px !important; } }
+@media (orientation: landscape) and (max-height: 450px) and (max-width: 700px) {
+  #workshop[data-zone="question"], #workshop[data-zone="done"] { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr) !important; }
+}
+@media (orientation: landscape) and (max-height: 450px) { #feedback { margin-top: 5px; } #answers { gap: 5px; } }
+.dock-label, .watch-slider .dock-label, #scene-dock .dock-label { opacity: 1 !important; }
+#credit { opacity: 0.88; font-size: 14px; }
+/* v10: a correct pick reads green, a wrong pick reads warm amber; the source line gets room in short landscape */
+#answers button.picked.correct[aria-pressed="true"] { background: #cfe8cf; color: #1d2b1d; border-color: #3f7d46; }
+#answers button.picked:not(.correct)[aria-pressed="true"] { background: #f6d9a8; color: #2a1b14; }
+:root[data-theme="dark"] #answers button.picked.correct[aria-pressed="true"] { background: #2f5a36; color: #f1e4d0; border-color: #8cc79a; }
+:root[data-theme="dark"] #answers button.picked:not(.correct)[aria-pressed="true"] { background: #6b4a22; color: #f1e4d0; }
+@media (orientation: landscape) and (max-height: 450px) { #workshop[data-zone="done"] #step-copy, #workshop[data-zone="done"] #step-copy-2 { display: none; } #credit { margin-top: 4px; } }
+/* v10: the 44px theme button gets its own row height in portrait phones so it never overlaps the card */
+@media (max-width: 760px) and (orientation: portrait) {
+  header { height: 58px !important; padding: 7px 14px 7px 16px !important; align-items: center !important; }
+  #workshop { height: calc(100svh - 58px) !important; }
+}
+
+/* Black-Hole Observatory shell additions */
+.header-tools { display: flex; gap: 8px; align-items: center; margin-left: auto; }
+.header-tools #theme { margin-left: 0; }
+#theme, #about-open { width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; font-size: 21px; border-radius: 50%; }
+#about-open { font-size: 20px; }
+:root[data-theme="dark"] #about-open { background: #3a352d; }
+#about-close { min-height: 48px; }
+header #brand { flex: 1 1 auto; min-width: 0; font-size: 16px; line-height: 1.15; }
+.header-tools { flex: 0 0 auto; }
+header #brand { white-space: normal; overflow-wrap: anywhere; letter-spacing: -0.5px; }
+@media (max-width: 360px) { header { gap: 8px !important; padding-left: 12px !important; padding-right: 10px !important; } header #brand { font-size: 15px; } .header-tools { gap: 6px; } }
+@media (orientation: landscape) and (max-height: 450px) {
+  #workshop[data-zone="question"] #guide-content { font-size: 14px; line-height: 1.25; }
+  #workshop[data-zone="question"] #guide-content p { margin: 0 0 4px; font-size: 14px; line-height: 1.25; }
   #workshop[data-zone="question"] #answers { gap: 4px; }
-  #workshop[data-zone="question"] #answers .answer-enter { padding: 4px 10px; }
-  #workshop[data-zone="question"] #step-title { margin: 0 0 2px; }
-  #workshop[data-zone="question"] #step-copy { margin: 0 0 4px; }
+  #workshop[data-zone="question"] #answers button { min-height: 44px; padding-top: 4px; padding-bottom: 4px; margin: 0; }
+  #workshop[data-zone="question"] #journey-controls { margin-top: 4px; }
+}
+@media (orientation: landscape) and (max-height: 450px) and (max-width: 700px) {
+  /* Back rides in the dock row under the chips, clear of the art card and off the bottom edge */
+  #workshop[data-zone="question"] #journey-controls { position: static; margin: 12px 0 8px; }
+  #workshop[data-zone="question"] #guide { padding-bottom: 0; }
+}
+@media (orientation: landscape) and (max-height: 450px) { #scene-dock .watch-slider .dock-label { display: none; } }
+#answers button { line-height: 1.3; padding-top: 9px; padding-bottom: 9px; height: auto; }
+/* bho2: picked receipt never leaves a half-cut title above it */
+#guide-content #step-title { scroll-margin-top: 0; }
+@media (orientation: landscape) and (max-height: 450px) and (max-width: 700px) {
+  #workshop[data-zone="question"] #guide-content, #workshop[data-zone="question"] #guide-content p, #workshop[data-zone="question"] #answers button, #workshop[data-zone="done"] #answers button, #workshop[data-zone="done"] #feedback { font-size: 15px !important; }
+}
+
+/* phones: once answered, the answer sits alone with its explanation, so nothing scrolls or hides under a fade */
+.alone #step-title { display: none; }
+.alone #answers button:not(.picked):not(#teachback) { display: none; }
+.alone #answers { gap: 6px; }
+.alone #feedback { margin-top: 8px; }
+.alone #feedback p { margin-top: 0; margin-bottom: 8px; }
+.alone #credit { margin: 2px 0 0; line-height: 1.25; }
+
+.alone #feedback p.ack { display: none; }
+.alone #feedback { font-size: 15px; line-height: 1.35; }
+@media (max-width: 760px) and (orientation: portrait) {
+  #workshop[data-zone="done"] #step-title { font-size: 15px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.72; margin-top: 0; margin-bottom: 4px; line-height: 1.2; }
+}
+.alone #teachback { margin-top: 6px !important; }
+@media (max-width: 760px) and (orientation: portrait) {
+  #workshop[data-last="true"][data-zone="done"] #step-title { font-size: 15px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.72; margin: 0 0 4px; line-height: 1.2; }
+}
+.alone #answers button { padding-top: 8px; padding-bottom: 8px; min-height: 44px; }
+.alone #feedback { margin-top: 4px; }
+.alone #credit { margin: 0; line-height: 1.15; }
+.alone #feedback { font-size: 14px; line-height: 1.3; }
+@media (orientation: landscape) and (max-height: 450px) { #step-copy { line-height: 1.25; margin-bottom: 4px; } #answers button { padding-top: 7px; padding-bottom: 7px; min-height: 44px; } }
+@media (orientation: landscape) and (max-height: 450px) { #workshop[data-zone="question"] #step-title { font-size: 14px; letter-spacing: 0.02em; line-height: 1.2; } }
+@media (orientation: landscape) and (max-height: 450px) { #credit { margin: 0; line-height: 1.15; font-size: 14px; } .alone #feedback p { margin-bottom: 4px; } .alone #feedback { margin-top: 2px; } .alone #answers { gap: 3px; } #answers { gap: 3px; } }
+@media (orientation: landscape) and (max-height: 450px) { #workshop[data-zone="question"] #credit { display: none; } #answers, .alone #answers { gap: 2px; } #answers button { padding-top: 5px; padding-bottom: 5px; } .alone #feedback p { margin-bottom: 3px; } }
+@media (orientation: landscape) and (max-height: 450px) { #answers button { line-height: 1.15; } #credit { line-height: 1.05; } }
+@media (orientation: landscape) and (max-height: 450px) { .alone #feedback { margin-top: 0; } .alone #teachback { margin-top: 2px !important; } }
+
+/* gate v9: an empty hint line takes no room at any size */
+#zone-hint:empty { display: none !important; margin: 0 !important; }
+/* gate v9: at wide sizes the guide reads in two columns, question left and feedback right, so nothing scrolls */
+@media (min-width: 761px) {
+  #workshop { grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: clamp(16px, 2.5vw, 40px); }
+  #guide-content { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(14px, 2vw, 28px); align-content: start; }
+  #step-title, #step-copy, #step-copy-2, #stage-msg { grid-column: 1 / -1; }
+  #answers { grid-column: 1; }
+  #feedback, #credit { grid-column: 2; }
+  #guide-spacer { display: none !important; }
+  h1 { font-size: clamp(22px, 2.2vw, 34px); margin-bottom: 12px; }
+  #step-copy, #step-copy-2 { font-size: clamp(16px, 1.3vw, 20px); margin-bottom: 12px; }
+  #feedback { font-size: 16px; line-height: 1.4; }
+}
+@media (min-width: 761px) and (max-width: 1099px) {
+  #guide { padding-top: 16px; padding-bottom: 12px; }
+  h1 { margin-bottom: 8px; }
+  #step-copy, #step-copy-2 { margin-bottom: 8px; }
+  #feedback { font-size: 15px; line-height: 1.34; }
+  #answers button { font-size: 15px; padding: 10px 12px; }
+  /* answered already: the instruction copy sleeps, as on phones, so the words fit the panel */
+  #workshop[data-zone="done"] #step-copy, #workshop[data-zone="done"] #step-copy-2 { display: none; }
+}
+@media (min-width: 761px) and (max-width: 1099px) and (max-height: 600px) {
+  h1 { font-size: 24px; margin-bottom: 6px; }
+  #feedback { font-size: 14px; line-height: 1.28; }
+  #answers button { padding: 8px 10px; }
+  #credit { grid-column: 1 / -1; margin: 4px 0 0; } /* full width: one line, not three, in the tight band */
+  #step-copy, #step-copy-2 { line-height: 1.4; margin-bottom: 6px; } /* gate v11: 10px trim so scene and question copy fits */
+  #guide { padding-top: 2px; }
+  #journey-controls { margin-top: 4px; }
+  #progress { margin-bottom: 6px; }
+}
+
+/* gate v11: the transfer receipt fits a short phone - tighter receipt margins at phone sizes */
+@media (max-width: 760px) {
+  #teachback { margin-top: 2px !important; }
+  #workshop[data-last="true"][data-zone="done"] #feedback { margin-top: 2px; }
+  #workshop[data-last="true"] #credit { margin-top: 2px; }
+}
+@media (max-width: 760px) {
+  #workshop[data-last="true"] #journey-controls { margin-bottom: 6px; } /* gate v11: 8px more room for the transfer receipt */
+}
+
+/* gate v12: the question is the work - full-weight dark title on portrait phones, as on desktop */
+@media (max-width: 760px) and (orientation: portrait) {
+  #workshop[data-zone="question"] #step-title, #workshop[data-zone="done"] #step-title, #workshop[data-last="true"][data-zone="done"] #step-title {
+    font-size: 18px; font-weight: 700; letter-spacing: 0; text-transform: none; opacity: 1; line-height: 1.22; margin: 0 0 6px;
+  }
+}
+
+/* gate v12: chips never stretch to match the feedback column */
+@media (min-width: 761px) {
+  #guide-content { align-items: start; }
+}
+/* gate v12: teachback receipt reads as one column - picked chip, then the whole explanation, no inner scroll */
+@media (min-width: 761px) {
+  #workshop[data-taught="true"] #guide-content { grid-template-columns: minmax(0, 1fr); }
+  #workshop[data-taught="true"] #answers, #workshop[data-taught="true"] #feedback, #workshop[data-taught="true"] #credit { grid-column: 1 / -1; }
+  #workshop[data-taught="true"] #answers button:not(.picked):not(#teachback) { display: none; }
+  #workshop[data-taught="true"] #feedback { font-size: 14px; line-height: 1.26; margin-top: 6px; }
+  #workshop[data-taught="true"] #feedback p { margin: 0 0 4px; }
+  #workshop[data-taught="true"] #credit { margin-top: 0; }
+}
+@media (max-width: 760px) {
+  #workshop[data-taught="true"] #feedback { font-size: 15px; line-height: 1.3; margin-top: 4px; }
+  #workshop[data-taught="true"] #feedback p { margin: 0 0 4px; }
 }
