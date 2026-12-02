@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Where does a battery keep its energy? Close a circuit and follow the energy, one small experiment at a time.">
+<title>Batteries and the Big Loop</title>
+<link rel="icon" href="data:,">
+<script src="learning-theme.js"></script>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="stage" aria-label="A rechargeable battery and a little lamp on a workbench"></div>
+<header id="hud"><div id="wordmark">Batteries</div><nav aria-label="Quiet controls"><button id="btnTheme" type="button">Light</button><button id="btnInfo" type="button">About</button></nav></header>
+<footer id="dock">
+<div id="progress" aria-label="Journey progress">1 of 7</div>
+<div id="callout" aria-live="polite"></div>
+<div id="hint"></div>
+<div id="actions"><button id="btnBack" type="button" style="visibility:hidden">Back</button><button id="btnNext" type="button" style="visibility:hidden">Next</button></div>
+</footer>
+<div id="sheet" hidden><section id="sheetCard" role="dialog" aria-modal="true" aria-labelledby="aboutTitle"><div id="sheetBody"><h1 id="aboutTitle" tabindex="-1">A push, saved for later.</h1><p>A battery stores chemical energy. Its two terminals provide a voltage, an electrical push. A closed conducting path lets charge keep moving and transfers energy to the lamp.</p><p>The dots show the circuit's activity, not the speed of individual electrons. Charge is not used up by the bulb. The brightness here is an illustration, not a measurement.</p><p>This model uses rechargeable cells. Never try to recharge a battery that was not made for charging.</p></div><button id="btnReset" type="button">Start over</button><button id="btnCloseSheet" type="button">Close</button></section></div>
+<script src="three-local.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
