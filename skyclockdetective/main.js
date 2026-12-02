@@ -87,7 +87,7 @@ function zoneState(st) {
   const n = stepNeeds(st);
   if (!n) return { active: 'none', nextEnabled: true };
   if (!journey.acted[st.id]) return { active: 'scene', nextEnabled: false, why: WHY_ACT[n.action] };
-  if (!questionDone(st)) return { active: 'question', nextEnabled: false, why: 'Answer the question first' };
+  if (!questionDone(st)) return { active: 'question', nextEnabled: false, why: '' };
   return { active: 'done', nextEnabled: true };
 }
 function markActed() {
@@ -782,10 +782,6 @@ function finishDock(dock) {
   const locked = zone.active === 'question';
   dock.classList.toggle('locked', locked);
   if (locked) {
-    const lab = document.createElement('span');
-    lab.className = 'dock-label';
-    lab.textContent = 'Answer below to go on ↓';
-    dock.appendChild(lab);
     [...dock.querySelectorAll('button, input')].forEach((b) => { b.classList.add('away'); b.inert = true; b.tabIndex = -1; });
   }
 }
@@ -975,6 +971,12 @@ function renderGuide() {
   const q = isTransfer ? transfer : st.question ? questions[st.question] : null;
   box.classList.toggle('locked', zone.active === 'scene');
   if (q) {
+    if (zone.active === 'question' && !isTransfer) {
+      const stem = document.createElement('p');
+      stem.className = 'q-stem';
+      stem.textContent = st.title;
+      box.appendChild(stem);
+    }
     if (zone.active === 'scene') {
       const lab = document.createElement('p');
       lab.className = 'zone-label';
