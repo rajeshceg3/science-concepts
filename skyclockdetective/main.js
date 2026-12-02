@@ -42,23 +42,23 @@ const STEPS = [
     scene: 'cover' },
   { id: 'beep', title: 'What can one beep tell us?',
     phoneCopy: 'On this map a signal covers 20 map-kilometres each second, far slower than a real one, so the wait is long enough to see.',
-    copy: 'One satellite sends a beep to the tag. Tap Send a beep. On this map a signal covers 20 map-kilometres each second, far slower than a real one, so the wait is long enough to see.',
+    copy: 'One satellite sends a beep to the tag. On this map a signal covers 20 map-kilometres each second, far slower than a real one, so the wait is long enough to see.',
     question: 'beep', scene: 'beep' },
   { id: 'range', title: 'How does a wait become a distance?',
-    copy: 'Send the beep again and read the clock.',
+    copy: 'The beep goes out again, and the clock counts the wait.',
     question: 'range', scene: 'beep', showRange: true },
   { id: 'ring', title: 'You know how far. Where could the turtle be?',
-    copy: 'You know one distance. Tap Draw the ring.',
+    copy: 'You know one distance. One ring holds every spot that far away.',
     question: 'ring', scene: 'ring' },
   { id: 'clues', title: 'How do you pin one spot?',
-    copy: 'Three satellites heard the tag. Tap Measure the beeps.',
+    copy: 'Three satellites heard the tag. Each beep is one more ring.',
     question: 'clues', scene: 'clues' },
   { id: 'clock', title: 'What could go wrong?',
-    copy: 'New park. The rings miss. Nudge your watch until they meet.',
-    phoneCopy: 'New park. The rings miss. Nudge your watch until they meet.',
+    copy: 'New park. The rings miss.',
+    phoneCopy: 'New park. The rings miss.',
     question: 'clock', scene: 'clock' },
   { id: 'fourth', title: 'Can you fix a wrong clock with the same beeps?',
-    copy: 'A wrong watch hides the spot. Tap Add the fourth beep.',
+    copy: 'A wrong watch hides the spot.',
     phoneCopy: 'A wrong watch hides the spot.',
     question: 'fourth', scene: 'fourth' },
   { id: 'transfer', title: 'One more map: can you find it?', scene: 'transferMap', transfer: true },
@@ -71,12 +71,12 @@ function stepNeeds(st) {
   return { action, question: st.transfer ? 'transfer' : st.question || null };
 }
 const WHY_ACT = {
-  beep: 'Send the beep first',
-  ring: 'Draw the ring first',
-  measure: 'Measure the beeps first',
-  clock: 'Fix the watch first',
-  fourth: 'Add the fourth beep first',
-  look: 'Look at the beeps first',
+  beep: '',
+  ring: '',
+  measure: '',
+  clock: '',
+  fourth: '',
+  look: '',
 };
 function questionDone(st) {
   const n = stepNeeds(st);
@@ -592,14 +592,14 @@ function mapMessage() {
   let msg = '';
   const done = journey.answers[id] !== undefined; /* the picture must not state a question's answer before the child commits */
   if (id === 'beep') {
-    msg = !scene.sent ? 'Tap Send a beep.' : scene.arrived
+    msg = !scene.sent ? 'No beep yet.' : scene.arrived
       ? `The beep arrived after ${travelTimeS(puz.trueRanges[0]).toFixed(1)} seconds.${STEPS[journey.step] && STEPS[journey.step].showRange ? ` ${RANGE_T.toFixed(1)} s × 20 = ${journey.answers[STEPS[journey.step].question] != null ? RANGE_KM + ' map-km' : '?'}` : ''}`
       : `Travelling… ${scene.t.toFixed(1)} s`;
   } else if (id === 'ring') msg = scene.ringShown && done ? 'Anywhere on the ring is that far.' : 'One distance is known.';
   else if (id === 'clues') msg = scene.measured && done ? 'All three rings meet at one spot.' : scene.measured ? 'Three rings are drawn.' : 'Three beeps came in.';
-  else if (id === 'clock') msg = scene.fixed ? (isPhone() ? `Fixed! Nudge ${scene.dialS.toFixed(1)} s: they meet.` : 'They meet. The watch is fixed!') : `Watch nudge: ${scene.dialS.toFixed(1)} s`;
-  else if (id === 'fourth') msg = scene.fourthAdded && done ? 'Place and watch, found together.' : scene.fourthAdded ? 'Four beeps, same wrong watch.' : 'Same wrong watch, one more beep.';
-  else if (id === 'transferMap') msg = 'Three rings, but they will not meet.';
+  else if (id === 'clock') msg = scene.fixed ? (isPhone() ? `Fixed! A ${scene.dialS.toFixed(1)} s nudge: they meet.` : 'They meet. The watch is fixed!') : `Watch nudge: ${scene.dialS.toFixed(1)} s`;
+  else if (id === 'fourth') msg = scene.fourthAdded && done ? 'The place and the watch, found together.' : scene.fourthAdded ? 'Four beeps now.' : 'The rings still miss.';
+  else if (id === 'transferMap') msg = 'Three rings.';
   return msg;
 }
 function drawMap(st) {
@@ -812,7 +812,7 @@ function buildDock() {
     slider.type = 'range'; slider.min = '-10'; slider.max = '10'; slider.step = '1';
     slider.value = String(Math.round(scene.dialS * 10));
     slider.setAttribute('aria-label', 'Nudge your watch');
-    const syncLab = () => { const full = `Watch nudge: ${scene.dialS.toFixed(1)} s${scene.fixed ? ': they meet!' : ''}`; lab.textContent = scene.fixed ? 'They meet!' : ((isPhone() || landShort()) ? 'Slide the watch until they meet' : full); slider.setAttribute('aria-valuetext', full); wrap.classList.toggle('met', !!scene.fixed); };
+    const syncLab = () => { const full = `Watch nudge: ${scene.dialS.toFixed(1)} s${scene.fixed ? ': they meet!' : ''}`; lab.textContent = scene.fixed ? 'They meet!' : full; /* v14: neutral readout at every size */ slider.setAttribute('aria-valuetext', full); wrap.classList.toggle('met', !!scene.fixed); };
     slider.addEventListener('input', () => {
       const wasFixed = scene.fixed;
       scene.dialS = Number(slider.value) / 10;
@@ -956,12 +956,13 @@ function renderGuide() {
   ws.classList.toggle('covering', st.id === 'cover');
   ws.dataset.last = String(journey.step === STEP_COUNT - 1);
   const cr = $('credit'); if (cr) cr.hidden = journey.step !== STEP_COUNT - 1;
+  ws.dataset.taught = String(!!journey.taughtBack);
   const hint = $('zone-hint');
   if (hint) hint.textContent = zone.nextEnabled ? '' : (zone.why || '');
   $('step-title').textContent = st.title;
   const isTransfer = !!st.transfer;
   $('step-copy').textContent = isTransfer
-    ? (matchMedia('(orientation: landscape) and (max-height: 450px)').matches ? 'Look at the rings, then answer.' : 'A new park, a new turtle. Look at the three rings first, then answer.')
+    ? (matchMedia('(orientation: landscape) and (max-height: 450px)').matches ? 'Three rings, one spot.' : 'A new park, a new turtle. Three rings, one spot.')
     : (zone.active === 'question' && matchMedia('(max-width: 760px) and (max-height: 650px)').matches
         ? (st.phoneCopy || st.copy).split(/(?<=[.!?])\s+/).filter((t) => !/^Tap /.test(t)).join(' ') /* the tap is already done in the scene zone */
         : st.copy);
@@ -977,12 +978,7 @@ function renderGuide() {
       stem.textContent = st.title;
       box.appendChild(stem);
     }
-    if (zone.active === 'scene') {
-      const lab = document.createElement('p');
-      lab.className = 'zone-label';
-      lab.textContent = 'First: use the map ↑';
-      box.appendChild(lab);
-    }
+    /* v13: no instruction line; the live scene and the missing Next carry it */
     q.choices.forEach((c, i) => {
       const b = document.createElement('button');
       b.textContent = c;
