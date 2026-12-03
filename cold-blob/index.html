@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Follow one drop of Gulf Stream water as it sinks through ten ocean depth zones and joins the deep return current of the Atlantic conveyor.">
+<title>Cold Blob: The Ocean Conveyor</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2306111f'/%3E%3Cpath d='M9 36q10-12 23-12t23 12' fill='none' stroke='%23ffad67' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M12 44q11 9 22 9t18-9' fill='none' stroke='%2378d9ff' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='43' cy='24' r='5' fill='%23d8fbff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<main class="app" aria-labelledby="app-title">
+  <canvas id="scene" role="img" aria-label="An animated dive through the ocean. A glowing water parcel sinks from the sunlit surface to the dark deep, past reef fish, jellyfish and glowing deep-sea animals."></canvas>
+  <div id="chip" class="chip" aria-live="off"><span id="chip-depth">0 m</span><span id="chip-temp">26 °C</span><span id="chip-atm">1 atm</span></div>
+  <button id="info" class="round info" type="button" aria-label="Open sources and limits">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 9c8 4 12 11 12 20s-4 13-12 10c-8-3-12-11-12-20S16 13 24 9Z"/><path d="M24 17v10"/><circle cx="24" cy="32" r="1.8"/></svg>
+  </button>
+  <section id="panel" class="panel" aria-live="polite">
+    <button id="back" class="round back" type="button" aria-label="Back one step" hidden>
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M30 12 18 24l12 12"/></svg>
+    </button>
+    <h1 id="app-title" class="cover-title">Cold Blob</h1>
+    <h2 id="q-title"></h2>
+    <p id="q-copy" class="copy"></p>
+    <div id="choices" class="choices" role="group" aria-labelledby="q-title"></div>
+    <p id="hint" class="hint" role="status"></p>
+    <button id="primary" class="primary" type="button">Begin</button>
+  </section>
+  <p id="status" class="sr-only" aria-live="polite"></p>
+</main>
+<dialog id="about" aria-labelledby="about-title">
+  <form method="dialog" class="about-card">
+    <div class="about-top"><p>sources and limits</p>
+      <button class="close round" value="close" autofocus aria-label="Close sources and limits"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 14l20 20M34 14L14 34"/></svg></button></div>
+    <h2 id="about-title">How the ocean conveyor works</h2>
+    <p>A simplified picture of the Atlantic Meridional Overturning Circulation, or AMOC: warm water moves north at the surface, cools and sinks in the North Atlantic, then colder deep water moves south.</p>
+    <p class="about-extra">One drop stands in for a broad, branching system. Colours, temperatures, pressures and light follow ten ocean depth zones as round teaching values, not the drop's real readings. The cold patch south of Greenland is one clue in a wider pattern of meltwater, winds and heat transport.</p>
+    <h3>Sources</h3>
+    <ul class="sources">
+      <li><a href="https://oceanservice.noaa.gov/facts/amoc.html">NOAA Ocean Service: the AMOC</a></li>
+      <li><a href="https://oceanservice.noaa.gov/facts/conveyor.html">NOAA Ocean Service: the conveyor belt</a></li>
+      <li><a href="https://www.whoi.edu/ocean-learning-hub/ocean-topics/how-the-ocean-works/ocean-circulation/amoc/">Woods Hole: understanding the AMOC</a></li>
+      <li><a href="https://www.psu.edu/news/earth-and-mineral-sciences/story/north-atlantics-cold-blob-may-contain-climate-nuance">Penn State: the cold blob</a></li>
+    </ul>
+  </form>
+</dialog>
+<script src="./app.js"></script>
+</body>
+</html>
