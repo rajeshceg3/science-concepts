@@ -12,28 +12,28 @@ const sctx = sceneCanvas.getContext('2d');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const STEPS = [
-  { id: 'cover', title: 'The Curved-Path Lab',
-    copy: 'Hi, I am your path coach! Light always takes the straightest path. Yet starlight grazing the Sun arrives bent, and we measured it. How can a straight line curve?',
+  { id: 'cover', title: 'How can a straight line curve?',
+    copy: 'Hi, I am your path coach! Light always takes the straightest path. Yet starlight grazing the Sun arrives bent, and we measured it. Let us find out how.',
     scene: 'cover' },
-  { id: 'flat', title: 'A straight roll',
-    copy: 'Start with ordinary flat ground. Tap Roll the ball and watch its path.',
+  { id: 'flat', title: 'What does a ball do on flat ground?',
+    copy: 'First: ordinary flat ground. Where does a rolling ball go?',
     question: 'flat', scene: 'flat' },
-  { id: 'dip', title: 'Roll past the dip',
-    copy: 'A heavy ball sits on the floor and makes a dip. Tap Roll past the dip and watch two rolls, one far and one close.',
+  { id: 'dip', title: 'What happens when the ground has a dip?',
+    copy: 'A heavy ball sits on the floor and makes a dip. One roll passes far from it, one close.',
     question: 'dip', scene: 'dip' },
-  { id: 'picture', title: 'The dip is a picture',
-    copy: 'Time for the honest step. Tap Put the Sun in and watch the lines, then read what the picture really means.',
+  { id: 'picture', title: 'What is the dip really a picture of?',
+    copy: 'Time for the honest step. The dip is a picture of something invisible.',
     question: 'picture', scene: 'grid' },
-  { id: 'sunlight', title: 'Starlight meets the Sun',
-    copy: 'Starlight passes the Sun, one ray grazing close and one far away. Tap Shine the starlight and compare the two paths.',
+  { id: 'sunlight', title: 'Does the Sun really bend starlight?',
+    copy: 'Starlight passes the Sun, one ray grazing close and one far away.',
     question: 'expert', scene: 'sun' },
-  { id: 'eclipse', title: 'The eclipse test',
-    copy: 'How do you check a bend that tiny? Hide the Sun. Tap Watch the eclipse and look for the stars.',
+  { id: 'eclipse', title: 'How do you check a bend that tiny?',
+    copy: 'A bend that tiny needs the Sun hidden. In an eclipse, stars appear beside it.',
     question: 'eclipse', scene: 'eclipse' },
-  { id: 'lens', title: 'A lens made of gravity',
-    copy: 'Now go huge: a whole cluster of galaxies between us and a faraway galaxy. Tap Look through the cluster.',
+  { id: 'lens', title: 'What happens when something far bigger bends light?',
+    copy: 'Now the huge view: a whole cluster of galaxies sits between us and a faraway galaxy.',
     question: 'lens', scene: 'lens' },
-  { id: 'transfer', title: 'The globe walkers', scene: 'globe', transfer: true },
+  { id: 'transfer', title: 'The globe walkers: do straight paths always stay apart?', scene: 'globe', transfer: true },
 ];
 
 /* ---------- one active zone at a time ---------- */
@@ -45,15 +45,6 @@ function stepNeeds(st) {
   }[st.id];
   return { action, question: st.transfer ? 'transfer' : st.question || null };
 }
-const WHY_ACT = {
-  roll: 'Roll the ball first',
-  dip: 'Roll past the dip first',
-  curve: 'Put the Sun in first',
-  shine: 'Shine the starlight first',
-  eclipse: 'Watch the eclipse first',
-  look: 'Look through the cluster first',
-  walk: 'Walk the world first',
-};
 function guessMade(st) {
   const n = stepNeeds(st);
   if (!n || !n.question) return true;
@@ -70,9 +61,9 @@ function zoneState(st) {
   /* Socratic order (the user's rule): the question comes FIRST; the toy stays
      locked until a guess is committed; then touch and watch; a wrong guess earns
      one more try. Next only on the learner's press. */
-  if (!guessMade(st)) return { active: 'question', nextEnabled: false, why: 'Make your guess first' };
-  if (!journey.acted[st.id]) return { active: 'scene', nextEnabled: false, why: WHY_ACT[n.action] };
-  if (!questionDone(st)) return { active: 'question', nextEnabled: false, why: 'Pick once more' };
+  if (!guessMade(st)) return { active: 'question', nextEnabled: false };
+  if (!journey.acted[st.id]) return { active: 'scene', nextEnabled: false };
+  if (!questionDone(st)) return { active: 'question', nextEnabled: false };
   return { active: 'done', nextEnabled: true };
 }
 function markActed() {
@@ -351,7 +342,7 @@ function draw() {
     sctx.save(); sctx.fillStyle = palette.coral;
     sctx.beginPath(); sctx.arc(bx, floorY - 8, 7, 0, 7); sctx.fill();
     sctx.restore();
-    msg = scene.rolled ? 'Straight as a ruler, nothing bent it.' : 'Flat ground. Roll the ball.';
+    msg = scene.rolled ? 'Straight as a ruler, nothing bent it.' : 'Flat ground, one ball.';
     caption = 'the simplest ground in the world';
   } else if (st.scene === 'dip') {
     const cdip = SW / 2 + 40;
@@ -403,9 +394,9 @@ function draw() {
       }
       msg = 'Closer to the dip, harder the bend.';
     } else {
-      msg = 'One heavy ball, one dip. Roll twice.';
+      msg = 'One heavy ball, one dip.';
     }
-    caption = 'the ground changed shape, so the path did';
+    caption = scene.rolled ? 'the ground changed shape, so the path did' : '';
   } else if (st.scene === 'grid') {
     const sunY = box.cy + 2;
     const sag = (yk) => scene.prog * 16 * Math.exp(-Math.abs(yk - sunY) / 26);
@@ -442,16 +433,16 @@ function draw() {
     if (scene.curved && box.k === 1 && box.availH >= 170) {
       // needs real room between the grid bottom and the caption; at tight
       // availH the caption already carries the honesty note
-      const sheetPlan = planCaption('(a picture: space itself curves, no real sheet)', 16, box.hArt + 6, 14);
-      const capPlan = planCaption('the picture is honest: it is only a picture', 16, box.availH + 24, 14, box.availH + (innerWidth <= 420 ? 48 : 30));
+      const sheetPlan = planCaption('(a picture: space curves, no real sheet)', 16, box.hArt + 6, 14);
+      const capPlan = planCaption('the picture is honest: only a picture', 16, box.availH + 24, 14, box.availH + (innerWidth <= 420 ? 48 : 30));
       const gridBot = layoutMarks.gridArt ? layoutMarks.gridArt.y1 : box.hArt;
       if (sheetPlan.top >= gridBot + 2 && sheetPlan.bottom <= capPlan.top + 0.5) {
-        fitCaption('sheetLab', '(a picture: space itself curves, no real sheet)', 16, box.hArt + 6, 14);
+        fitCaption('sheetLab', '(a picture: space curves, no real sheet)', 16, box.hArt + 6, 14);
       } // else: the caption carries the honesty note, as at availH < 170
     }
     // one line at 320 so the wrapped-message band never meets the model label (gate r3 hold)
-    msg = scene.curved ? 'The Sun curves space around it.' : 'Empty space bends nothing.';
-    caption = 'the picture is honest: it is only a picture';
+    msg = scene.curved ? 'The Sun curves space around it.' : 'A flat grid of empty space.';
+    caption = 'the picture is honest: only a picture';
   } else if (st.scene === 'sun') {
     const sunX = 110, sunY = box.cy - 10 - (innerHeight <= 450 && innerWidth > 420 ? 6 : 0);
     const grazeBend = drawnBendDegrees(R_SUN) * Math.PI / 180;      // toy: 24 degrees
@@ -511,7 +502,7 @@ function draw() {
       noteText('grazeLab', gl, 28, gly2, 14);
       msg = 'Both bend. Grazing bends most.'; // short form: the long line wrapped at the compact band and met the far ray (gate r2)
     } else {
-      msg = 'One ray near, one ray far. Shine it.';
+      msg = 'One ray near, one ray far.';
     }
     caption = 'real bend: dime-wide, a mile away';
   } else if (st.scene === 'eclipse') {
@@ -556,7 +547,7 @@ function draw() {
       noteText('newLab', nl, labX(28), nly, 14);
       msg = 'Stars shifted, as predicted.';
     } else {
-      msg = 'The Moon hides the glare. Watch the stars.';
+      msg = 'The Moon hides the glare.';
     }
     caption = 'really photographed, at every total eclipse';
   } else if (st.scene === 'lens') {
@@ -630,9 +621,9 @@ function draw() {
       noteText('arcLab', al, labX(28), aly, 14);
       msg = 'The far galaxy smears into an arc.';
     } else {
-      msg = 'A huge cluster hides in front. Look.';
+      msg = 'A huge cluster hides in front.';
     }
-    caption = 'Hubble photographs weigh the invisible.';
+    caption = scene.looked ? 'Hubble photographs weigh the invisible.' : '';
   } else if (st.scene === 'globe') {
     const cx2 = box.cx, cy2 = box.cy - 4;
     const gr = Math.min(innerWidth >= 1000 ? 120 : 52, Math.max(30, Math.floor((box.hArt - 100) / 2))); // r7: the desktop stage has room, so the globe grows
@@ -678,7 +669,7 @@ function draw() {
       }
       msg = 'Both walked straight, yet closer!';
     } else {
-      msg = 'Two walkers, one world. Walk north.';
+      msg = 'Two walkers, one world.';
     }
     caption = 'straightest paths on a curved world';
   }
@@ -966,7 +957,7 @@ function finishDock(dock) {
   if (locked) {
     const lab = document.createElement('p');
     lab.className = 'dock-label';
-    lab.textContent = 'Make your guess first';
+    lab.textContent = 'The toy waits for your guess'; /* v8: scene text is a statement, never a pre-action imperative (gate 4) */
     dock.appendChild(lab);
     [...dock.querySelectorAll('button')].forEach((b) => { b.disabled = true; });
   }
@@ -991,7 +982,7 @@ function buildDock() {
   } else if (st.scene === 'eclipse') {
     dock.appendChild(dockButton(scene.eclipsed ? 'Show it again' : 'Watch the eclipse', () => { scene.eclipsed = false; rerun(); }, { pressed: scene.eclipsed }));
   } else if (st.scene === 'lens') {
-    dock.appendChild(dockButton(scene.looked ? 'Show it again' : 'Look through the cluster', () => { scene.looked = false; rerun(); }, { pressed: scene.looked }));
+    dock.appendChild(dockButton(scene.looked ? 'Show it again' : 'Through the cluster', () => { scene.looked = false; rerun(); }, { pressed: scene.looked }));
   } else if (st.scene === 'globe') {
     dock.appendChild(dockButton(scene.walked ? 'Show it again' : 'Walk the world', () => { scene.walked = false; rerun(); }, { pressed: scene.walked }));
   }
@@ -1137,7 +1128,7 @@ function renderGuide() {
   $('step-copy').textContent = zone.active === 'question' && !acted
     ? ''
     : zone.active === 'scene'
-      ? (isTransfer ? 'Your guess is in. Now walk the world and watch.' : st.copy)
+      ? (isTransfer ? 'The walkers set off.' : st.copy)
       : (st.id === 'cover' ? st.copy : '');
   /* desktop port, question zone: the intro copy is stale once the question
      arrives, and the scroll-to-question clamp (maxS) can leave its last line
@@ -1277,7 +1268,7 @@ function renderGuide() {
     const tb = document.createElement('button');
     tb.id = 'teachback';
     tb.className = 'icon-text';
-    tb.textContent = 'Say it in your own words';
+    tb.textContent = 'Can you say it in your own words?';
     tb.style.marginTop = '16px';
     tb.addEventListener('click', () => {
       journey = reduceJourney(journey, { type: 'teachback' }); renderGuide();
@@ -1408,7 +1399,7 @@ function renderGuide() {
   next.classList.toggle('gone', nextGone);
   next.tabIndex = nextGone ? -1 : 0;
   const note = $('gate-note');
-  if (note) { note.textContent = nextGone ? zone.why : ''; note.hidden = !nextGone; }
+  if (note) { note.textContent = ''; note.hidden = true; } /* v3: no instruction copy in the bar; the dock label carries the action */
   syncBarH(); // the note and Next visibility change the bar height per state: keep --barH live or the settled sheet slides under the bar (gate r5, 320 step 3)
   // a hidden Next keeps a short one-line label: the why lives only in the gate-note -
   // a wrapping hidden label inflates the actions row (gate r4: bar swallowed chip 3)
@@ -1638,13 +1629,20 @@ export function journeyEvidence() {
 /* Desktop keyboard journey (standing rule): Right/Space = next, Left = back at >=900px.
    Gated Next stays gated; ignored in inputs/buttons/dialogs and with modifiers. */
 window.addEventListener('keydown', (e) => {
-  if (innerWidth < 900 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+  if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.repeat) return;
   const t = e.target;
-  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.tagName === 'BUTTON' || t.isContentEditable)) return;
+  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
   if (document.querySelector('dialog[open]')) return;
+  if (e.key === 'ArrowRight' && journey.step === STEP_COUNT - 1 && !['scene', 'review'].includes(zoneState(STEPS[journey.step]).active)) return; /* last step: ArrowRight is a no-op (restart stays a button); a scene verb or reveal still answers to the key */
   const fire = (id) => { const b = $(id); if (b && !b.disabled && !b.classList.contains('gone')) { e.preventDefault(); b.click(); } };
-  if (e.key === 'ArrowRight' || e.key === ' ') fire('next');
-  else if (e.key === 'ArrowLeft') fire('back');
+  if (e.key === 'ArrowRight') fire('next');
+  else if (e.key === 'ArrowLeft') {
+    /* v7 (gate 3E): ArrowLeft mid-animation tore down step state (feedback never
+       arrived, data-screen lost, Next could not recover). Mid-animation Back is a
+       no-op now; the pointer Back control keeps its own gating. */
+    if (scene && scene.playing) return;
+    fire('back');
+  }
 });
 
 /* ---------- go ---------- */

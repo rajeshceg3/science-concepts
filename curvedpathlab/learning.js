@@ -13,9 +13,9 @@ export const questions = {
     ],
     answer: 2,
     why: [
-      "A spiral needs something steering the ball, and flat ground has nothing to steer it. Look at the roll again: no turn at all.",
-      "There is no middle on flat ground, so nothing to curve toward. Roll it again and watch the trail stay ruler straight.",
-      "Think of a flashlight beam across a room: straight, because nothing bends the room. The ball is the beam, flat ground is the empty room. Our toy is a picture, and real floors are never perfect."
+      "A spiral needs something steering the ball, and flat ground has nothing to steer it. The roll shows no turn at all.",
+      "There is no middle on flat ground, so nothing to curve toward. The trail stays ruler straight.",
+      "A flashlight beam across a room is straight, because nothing bends the room. The ball is the beam, flat ground is the empty room. Our toy is a picture, and real floors are never perfect. So what happens when the ground has a dip?"
     ]
   },
   dip: {
@@ -27,9 +27,9 @@ export const questions = {
     ],
     answer: 2,
     why: [
-      "Far rolls feel a weaker pull, so they bend less. Roll again and compare: the far trail is almost straight.",
-      "They are not equal, though it is a fair guess. Put the two trails side by side and watch: the close one swings much harder.",
-      "Picture a marble circling a funnel: the nearer it gets, the harder it turns. The ball is the marble, the dip is the funnel wall. The ground changed shape, though a funnel is only a picture."
+      "Far rolls feel a weaker pull, so they bend less. The far trail is almost straight.",
+      "They are not equal, though it is a fair guess. Side by side, the close trail swings much harder.",
+      "A marble circling a funnel turns harder the nearer it gets. The ball is the marble, the dip is the funnel wall. The ground changed shape, though a funnel is only a picture. So what is the dip really a picture of?"
     ]
   },
   picture: {
@@ -41,9 +41,9 @@ export const questions = {
     ],
     answer: 0,
     why: [
-      "Think of a stretched trampoline: it shows how a heavy ball makes a dip. The Sun is the heavy ball, the grid is space. Real space curves every way, and a flat sheet only shows one slice.",
+      "A stretched trampoline shows how a heavy ball makes a dip. The Sun is the heavy ball, the grid is space. Real space curves every way, and a flat sheet only shows one slice. So does the Sun really bend starlight?",
       "A rubber sheet is the picture, not the thing. Nothing like it sits under the stars, and the label on screen says so.",
-      "No magnets here: the path bends because the ground it rolls on changed shape. Put the Sun in and the lines bend with no pulling at all."
+      "No magnets here: the path bends because the ground it rolls on changed shape. With the Sun in, the lines bend with no pulling at all."
     ]
   },
   expert: {
@@ -51,13 +51,13 @@ export const questions = {
     choices: [
       "Light gets tired near big stars.",
       "The Sun sucks it in like a giant vacuum cleaner.",
-      "Light takes the path, and it bends there."
+      "Light follows the straightest path, and that path is curved."
     ],
     answer: 2,
     why: [
-      "Light never tires. Where you measure it, it keeps its speed, and it takes the straightest path. Shine it again and watch both rays: the path is what changed.",
-      "A vacuum is a fun picture, but nothing sucks the light in or pulls it off course. Look again: the course itself is curved.",
-      "A plane on the shortest route over a round Earth looks bent on a flat map. The ray is the plane, curved space is the globe. A globe is only a picture of it."
+      "Light never tires. Where you measure it, it keeps its speed, and it takes the straightest path. Both rays keep their speed: the path is what changed.",
+      "A vacuum is a fun picture, but nothing sucks the light in or pulls it off course. The course itself is curved.",
+      "A plane on the shortest route over a round Earth looks bent on a flat map. The ray is the plane, curved space is the globe. A globe is only a picture of it. So how could anyone check a bend that tiny?"
     ]
   },
   eclipse: {
@@ -69,13 +69,13 @@ export const questions = {
     ],
     answer: 0,
     why: [
-      "A spoon in a glass looks bent. The star is the spoon, the bent path is the glass. But this is only a picture: the spoon bends because of the glass, starlight because of curved space.",
-      "Stars can look still, but these do move. Compare the dotted old spots with the bright new ones: outward, every single one.",
-      "Not quite. The bent path makes a star look farther from the Sun than it is. Watch again: every bright spot lands outside its dotted old one."
+      "A spoon in a glass looks bent. The star is the spoon, the bent path is the glass. Only a picture: the spoon bends in glass, starlight in curved space. So what happens when something far bigger bends the light?",
+      "Stars can look still, but these do move. Every bright new spot sits outward from its dotted old one.",
+      "Not quite. The bent path makes a star look farther from the Sun than it is. Every bright spot lands outside its dotted old one."
     ]
   },
   lens: {
-    title: "A whole cluster of galaxies bends far light into arcs. How do you think that helps us weigh invisible stuff?",
+    title: "A whole cluster of galaxies bends far light into arcs. What do you think those arcs can tell us?",
     choices: [
       "Only visible things can bend light.",
       "The arcs are pretty but tell us nothing.",
@@ -84,8 +84,8 @@ export const questions = {
     answer: 2,
     why: [
       "It seems only seen things could bend light, but invisible mass bends it too. That is the trick: we find dark matter by its bending.",
-      "The arcs are pretty, and they are also a measuring tool. Look at the bend again: its size tells the mass that causes it.",
-      "Think of a bathroom scale: the needle moves further for a heavier load. The bend is the needle, the hidden mass is the load. Astronomers call it gravitational lensing. A scale is only a loose match."
+      "The arcs are pretty, and they are also a measuring tool. The size of the bend tells the mass that causes it.",
+      "A bathroom scale's needle moves further for a heavier load. The bend is the needle, the hidden mass is the load. Astronomers call it gravitational lensing. A scale is only a loose match. So do two straight paths always stay apart?"
     ]
   }
 };
@@ -99,9 +99,9 @@ export const transfer = {
   ],
   answer: 2,
   why: [
-    "There is no edge, and nobody falls off. Walk it again and watch the paths lean together as the world curves.",
-    "On a flat map they would stay apart, but the world is round. Both paths head to the same pole.",
-    "Nobody turned, yet two straight paths meet at the pole. Walkers are light rays, the globe is curved space. A globe is only two dimensional, so it is a loose picture."
+    "There is no edge. The paths lean together as the world curves.",
+    "On a flat map they would stay apart, but the world is round: both paths head to the same pole.",
+    "Nobody turned, yet two straight paths meet at the pole. Walkers are light rays, the globe is curved space, a loose picture."
   ]
 };
 

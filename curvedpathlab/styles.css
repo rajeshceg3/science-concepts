@@ -174,7 +174,8 @@ summary {
 details p { font-size: 18px; line-height: 1.55; }
 #journey-controls { margin-top: 32px; }
 #progress { display: flex; gap: 10px; align-items: center; margin-bottom: 20px; min-height: 14px; }
-#progress-name { font-size: 13px; font-weight: 700; color: #6d5545; white-space: nowrap; }
+#progress-name { font-size: 14px; font-weight: 700; color: #6d5545; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex-shrink: 1; } /* v4: a long chapter name pushed the track past the bar's right edge (body h-scroll at 800/1024 on dip, lens, globe) */
+#progress .track { min-width: 60px; flex-shrink: 1; }
 #progress .track { display: flex; gap: 5px; flex: 1; align-items: center; }
 #progress .seg { display: block; flex: 1; height: 4px; border-radius: 2px; box-shadow: inset 0 0 0 1.5px #8f7a62; }
 #progress .seg.done { background: #a58f76; box-shadow: none; }
@@ -346,16 +347,45 @@ dialog h2 { line-height: 1.2; }
   #journey-controls { flex: none; }
 }
 
+/* v4 (gate 4 r6): short-desktop result screens take the phone result-screen pattern -
+   the verdict shows the answer and the feedback, not the question again; X markers are
+   evidence, not tap targets, so they slim down. The double-miss reveal was 167px taller
+   than the port at 800x600 and right-answer results overshot by 19px at 1024x768. */
+@media (min-width: 761px) and (max-height: 800px) {
+  #workshop[data-screen="result"] #answers .question { display: none; }
+  #workshop[data-screen="result"] #answers .choice-settled.wrong { min-height: 0; padding: 3px 10px; font-size: 14px; line-height: 1.2; }
+  #workshop[data-screen="result"] #feedback { font-size: 16px; line-height: 1.3; }
+  #workshop.settled #answers button, #workshop.settled #answers .choice-settled { min-height: 44px; }
+}
+@media (min-width: 761px) and (max-height: 600px) {
+  #workshop[data-screen="result"] #feedback { font-size: 15px; line-height: 1.25; }
+  #workshop[data-screen="result"] #guide-content { padding-bottom: 0; }
+}
+
+/* v7 (gate 4 r8): the 601-820px height band keeps every font-size at the base
+   values and buys guide height from spacing alone: dip/picture asks overflowed
+   gc 401-410/370 at 1024x768, slicing chip 1 out of the hit area. */
+@media (min-width: 761px) and (min-height: 601px) and (max-height: 820px) {
+  #guide { padding: 12px 4px; }
+  h1 { margin-bottom: 12px; }
+  #journey-controls { margin-top: 14px; }
+  #progress { margin-bottom: 10px; }
+  #answers { gap: 10px; }
+  #answers button { padding: 12px 15px; }
+}
 @media (min-width: 761px) and (max-height: 600px) {
   header { padding: 10px 24px; }
-  #workshop { height: calc(100svh - 82px); min-height: 290px; padding: 0 24px 12px; gap: 24px; grid-template-columns: minmax(0, 1.1fr) minmax(330px, 1fr); }
+  #workshop { height: calc(100svh - 82px); min-height: 290px; padding: 0 24px 8px; gap: 24px; grid-template-columns: minmax(0, 1.1fr) minmax(330px, 1fr); }
   #model-stage { min-height: 0; }
   #guide { min-height: 0; padding: 8px 0 0; justify-content: flex-start; }
   #guide-content { min-height: 0; overflow: auto; padding: 0 7px 4px 0; scrollbar-width: thin; }
-  h1 { font-size: 26px; margin-bottom: 12px; }
+  h1 { font-size: 26px; margin-bottom: 8px; }
   #step-copy, #feedback { font-size: 18px; }
-  #journey-controls { margin-top: 12px; flex: none; }
-  #progress { margin-bottom: 10px; }
+  /* v6 (gate 4 r7): give the guide column back ~16px so the longest result and ask
+     states fit the port at 800x600 with no inner scroll (was 404/397 sunlight result,
+     400/397 lens result, 406/397 eclipse ask). Type stays put; the bar trims its margins. */
+  #journey-controls { margin-top: 6px; flex: none; }
+  #progress { margin-bottom: 4px; }
   #next { padding: 10px; font-size: 17px; }
   #scene-dock { bottom: 10px; }
 }
@@ -653,6 +683,26 @@ h1:focus { outline: none; }
 @media (min-width: 761px) and (min-height: 451px) { #replay { display: none !important; } } /* desktop: the stage dock button is the replay */
 #workshop[data-screen="result"] #answers .question { display: none !important; } /* the verdict screen shows the answer and the verdict, not the question again */
 
+/* v4 (gate 4 r6): the result screen's X markers are EVIDENCE of what he tried, never
+   tap targets, so they take the fleet's slim retry-marker treatment. Two wrong tries
+   plus the reveal line were 25-43px taller than the sheet at 320x568 (and 10-37px at
+   568x320), forcing a scrollbar; slimming the markers and tightening the sheet pad
+   fits every result state with room to spare. The right row keeps its full size. */
+@media (max-width: 760px), (max-height: 450px) {
+  #workshop[data-screen="result"] #answers .choice-settled.wrong { min-height: 0 !important; padding: 3px 10px !important; font-size: 14px !important; line-height: 1.2 !important; }
+  #workshop[data-screen="result"] #teachback { margin-top: 8px !important; }
+}
+@media (max-width: 760px) and (min-height: 451px) {
+  #workshop[data-screen]:not([data-screen="watch"]) #sheet { padding: 6px 14px 8px !important; }
+}
+/* v4 (gate 4 r6): the 568x320 finale (two X markers + right row + teach-back press)
+   still overshot the sheet by 9px; take the last of it from result-screen spacing. */
+@media (max-height: 450px) {
+  #workshop[data-screen="result"] #teachback { margin-top: 4px !important; }
+  #workshop[data-screen="result"] #answers { gap: 2px !important; }
+  #workshop[data-screen]:not([data-screen="watch"]) #sheet { padding-bottom: 2px !important; }
+}
+
 /* landscape phone, watch screen: the art was tuned for a narrower stage, so the card keeps a toy-sized width and sits centred (rays no longer sweep off the card) */
 @media (max-height: 450px) and (min-width: 480px) {
   #workshop[data-screen="watch"] #model-stage { left: 0 !important; right: 0 !important; margin-inline: auto !important; width: min(440px, calc(100% - 20px)) !important; }
@@ -673,3 +723,37 @@ h1:focus { outline: none; }
 
 #workshop.teach #feedback { white-space: pre-line; }
 #workshop.teach #teachback2 { display: block; min-height: 44px; }
+
+/* v3: cover on phones: the intro copy must fit without inner scroll (gate 4 v2 item 4) */
+#workshop.covering #guide-content { min-height: 0; }
+@media (max-width: 420px) and (max-height: 640px) {
+  #workshop.covering:not([data-screen]) { --stageH: 190px; }
+}
+#workshop.covering:not([data-screen]) #guide-content { padding-bottom: 12px; }
+@media (max-width: 760px) and (min-height: 451px) { #workshop.covering:not([data-screen]) #sheet { bottom: calc(var(--barH, 90px) + 4px); } }
+/* v4: result feedback fits the sheet on small phones without inner scroll (double-miss finale) */
+@media (max-width: 420px) and (max-height: 640px) {
+  #workshop[data-screen="result"] #feedback { font-size: 14px !important; line-height: 1.3 !important; margin-top: 4px !important; }
+  #workshop[data-screen="result"] #answers { gap: 4px !important; }
+  #workshop[data-screen] #sheet { padding-top: 6px !important; padding-bottom: 6px !important; }
+}
+
+/* v8: wrong-guess repair states (repair + question + chips) ran 10-31px over the
+   guide port at 1440x900. Room comes from shell chrome, never from type. */
+@media (min-width: 761px) and (min-height: 601px) and (max-height: 940px) {
+  #guide { padding-top: 12px; padding-bottom: 12px; }
+  #journey-controls { margin-top: 12px; }
+  #progress { margin-bottom: 10px; }
+}
+
+/* v8: the wrong-guess repair on globe walkers ran 41px over the guide port at
+   800x600. Chrome yields (button floor, guide padding, chip gap/padding); type
+   stays at the band's sizes. */
+@media (min-width: 761px) and (max-height: 600px) {
+  #guide { padding-top: 2px; }
+  h1 { margin-bottom: 4px; }
+  #journey-controls { margin-top: 4px; }
+  #next { min-height: 44px; }
+  #answers { gap: 6px; }
+  #answers button { padding: 12px 15px; }
+}
