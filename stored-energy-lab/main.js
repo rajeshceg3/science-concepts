@@ -16,23 +16,23 @@ const STEPS = [
     copy: 'A battery has no moving parts. How does it make a toy go - and why does the toy stop?',
     scene: 'cover' },
   { id: 'store', title: 'Where the go waits',
-    copy: 'Nothing is plugged in, yet the fan can spin. Tap Fill the store and see where the go waits.',
+    copy: 'Nothing is plugged in, yet the fan can spin. Where does the go wait?',
     more: 'A battery carries its go in a store. Fill the store earlier and the go waits inside until you ask for it. One AA keeps about 15,000 joules - enough to light a small torch bulb for hours. The store is called chemical energy: go kept in the way tiny parts are arranged.',
     question: 'store', scene: 'store' },
   { id: 'path', title: 'The open gate',
-    copy: 'The store is full, but the fan stays still. Tap Close the loop and find out what the go needs to travel.',
+    copy: 'The store is full, but the fan stays still. What does the go need to travel?',
     more: 'The store pushes only when there is a full path from one end back to the other: out one wire, through the fan, home by the other. A full path like this is called a circuit. Break the loop anywhere and everything stops - the go waits at the gap.',
     question: 'path', scene: 'path' },
   { id: 'drift', title: 'Fast news, slow feet',
-    copy: 'Tap Send the push. The lamp lights at once - but watch how slowly each tiny charge drifts.',
+    copy: 'The lamp lights at once - but how slowly does each tiny charge drift?',
     more: 'The wire is always full of charge. When the store pushes, every bit moves at once, so the news races down the wire at a good fraction of light speed - while each charge itself creeps at about a third of a millimetre per second, slower than a snail. The slow river of moving charge is called electric current.',
     question: 'drift', scene: 'drift' },
   { id: 'ends', title: 'Two different ends',
-    copy: 'The two ends of a battery are different. Tap Flip the battery and watch the fan.',
+    copy: 'The two ends of a battery are different. What does the fan do when they swap?',
     more: 'Go leaves by one end and returns to the other. Flip the battery and the river runs backwards - the fan spins the other way. The ends are called terminals: plus (+) and minus (-). Volta built the first battery in 1800 from discs of zinc and copper; the volt, the unit of push, is named for him.',
     question: 'ends', scene: 'ends' },
   { id: 'empty', title: 'Nothing left to give',
-    copy: 'The store is full and the loop is closed. Tap Run the motor and watch the store.',
+    copy: 'The store is full and the loop is closed. What happens to the store when the motor runs?',
     more: 'A battery is a store, not a fountain. Every spin spends a little of the store; the push weakens as it empties, and it stops when nothing is left. A battery that is all spent is called a flat battery - a store with nothing left to give.',
     question: 'empty', scene: 'empty' },
   { id: 'transfer', title: 'Which store spins the car?', scene: 'shelf', transfer: true },
@@ -47,14 +47,8 @@ function stepNeeds(st) {
   }[st.id];
   return { action, question: st.transfer ? 'transfer' : st.question || null };
 }
-const WHY_ACT = {
-  fill: 'Fill the store first',
-  close: 'Close the loop first',
-  push: 'Send the push first',
-  flip: 'Flip the battery first',
-  run: 'Run the motor first',
-  try: 'Try the battery first',
-};
+/* gated state is visual only: the Next control keeps its neutral label and takes
+   not-ready styling (hidden, space reserved); no pre-action imperative renders anywhere. */
 function questionDone(st) {
   const n = stepNeeds(st);
   if (!n || !n.question) return true;
@@ -63,8 +57,8 @@ function questionDone(st) {
 function zoneState(st) {
   const n = stepNeeds(st);
   if (!n) return { active: 'none', nextEnabled: true };
-  if (!journey.acted[st.id]) return { active: 'scene', nextEnabled: false, why: WHY_ACT[n.action] };
-  if (!questionDone(st)) return { active: 'question', nextEnabled: false, why: 'Answer the question first' };
+  if (!journey.acted[st.id]) return { active: 'scene', nextEnabled: false };
+  if (!questionDone(st)) return { active: 'question', nextEnabled: false };
   return { active: 'done', nextEnabled: true };
 }
 function markActed() {
@@ -627,9 +621,11 @@ function finishDock(dock) {
   if (locked && zone.active === 'question') {
     const lab = document.createElement('p');
     lab.className = 'dock-label';
-    lab.textContent = 'Answer below to go on ↓';
+    lab.textContent = 'Answer to go on';
     dock.appendChild(lab);
-    [...dock.querySelectorAll('button')].forEach((b) => { b.disabled = true; });
+    [...dock.querySelectorAll('button')].forEach((b) => {
+      b.classList.add('not-ready'); b.inert = true; b.setAttribute('aria-hidden', 'true');
+    });
   }
 }
 function buildDock() {
@@ -688,7 +684,7 @@ function alignPreTapSheet() {
      above the bar (--sheetB). Rows past the fold are clipped whole, never sliced. */
   const prev = sheet.scrollTop;
   const bar = $('journey-controls').getBoundingClientRect().top;
-  const rows = [...document.querySelectorAll('#answers button')];
+  const rows = [...document.querySelectorAll('#answers button'), $('feedback')].filter(Boolean); /* v8: the feedback row counts for the fold - a revisited answered step must not clip it */
   // largest k (1-based answer index) whose button bottom clears the bar by >=8px;
   // answer 1 is mandatory: if even it misses, keep it anyway (CSS owns the fit).
   const applyFold = (margin) => {
@@ -698,7 +694,7 @@ function alignPreTapSheet() {
       const b = rows[k].getBoundingClientRect().bottom;
       if (b <= bar - margin) fold = b; else break;
     }
-    const portBottom = Math.min(bar - margin, fold + 3);
+    const portBottom = Math.min(bar - margin, fold + 16); /* v5: +16 so the port fully contains the last row's margins and the guide padding - scrollHeight <= clientHeight, no rest-state scrollbar */
     sheet.style.setProperty('--sheetB', Math.max(96, Math.round(innerHeight - portBottom)) + 'px');
   };
   applyFold(8);
@@ -747,7 +743,7 @@ function renderGuide() {
   $('step-title').textContent = st.title;
   const isTransfer = !!st.transfer;
   $('step-copy').textContent = isTransfer
-    ? 'Try it first, then answer.'
+    ? 'Three stores on the shelf - each one can take a turn on the car.'
     : st.copy;
   const box = $('answers');
   box.innerHTML = '';
@@ -763,7 +759,9 @@ function renderGuide() {
       const b = document.createElement('button');
       b.textContent = c;
       b.className = 'answer-enter';
-      b.disabled = zone.active === 'scene' || (isTransfer ? journey.transferFeedback : journey.answers[st.question] !== undefined);
+      const chipNr = zone.active === 'scene' || (isTransfer ? !!journey.transferFeedback : journey.answers[st.question] !== undefined);
+      b.classList.toggle('not-ready', chipNr); b.inert = chipNr;
+      if (chipNr) b.setAttribute('aria-hidden', 'true');
       b.addEventListener('click', () => {
         journey = reduceJourney(journey, isTransfer
           ? { type: 'answerTransfer', choice: i }
@@ -795,11 +793,14 @@ function renderGuide() {
     if (i === journey.step) d.className = 'here';
     prog.appendChild(d);
   }
-  $('back').disabled = journey.step === 0;
+  const backNr = journey.step === 0;
+  $('back').classList.toggle('not-ready', backNr); $('back').inert = backNr;
+  if (backNr) $('back').setAttribute('aria-hidden', 'true'); else $('back').removeAttribute('aria-hidden');
   const next = $('next');
-  next.disabled = !zone.nextEnabled;
-  if (!zone.nextEnabled) next.textContent = zone.why;
-  else if (journey.step === 0) next.innerHTML = 'Start learning <span aria-hidden="true">→</span>';
+  const nextNr = !zone.nextEnabled;
+  next.classList.toggle('not-ready', nextNr); next.inert = nextNr;
+  if (nextNr) next.setAttribute('aria-hidden', 'true'); else next.removeAttribute('aria-hidden');
+  if (journey.step === 0) next.innerHTML = 'Start learning <span aria-hidden="true">→</span>';
   else if (journey.step === STEP_COUNT - 1) next.innerHTML = 'Begin again <span aria-hidden="true">↺</span>';
   else next.innerHTML = 'Next <span aria-hidden="true">→</span>';
   const scroller = () => { const sh = $('sheet'); return (sh && getComputedStyle(sh).display !== 'contents') ? sh : $('guide-content'); };
@@ -846,14 +847,21 @@ $('next').addEventListener('click', () => {
 });
 $('back').addEventListener('click', () => go('back'));
 $('reset').addEventListener('click', () => go('reset'));
+function reflectTheme() {
+  const paper = document.documentElement.dataset.theme === 'paper';
+  $('theme').setAttribute('aria-pressed', String(paper));
+  $('theme').textContent = paper ? '☾' : '☀';
+  $('theme').setAttribute('aria-label', paper ? 'Use dark theme' : 'Use paper theme');
+}
 $('theme').addEventListener('click', () => {
   const root = document.documentElement;
   const paper = root.dataset.theme === 'paper';
   root.dataset.theme = paper ? '' : 'paper';
-  $('theme').setAttribute('aria-pressed', String(!paper));
-  $('theme').textContent = paper ? '☀' : '☾';
+  try { localStorage.setItem('se-theme', paper ? 'dark' : 'paper'); } catch (e) {}
+  reflectTheme();
   syncPalette(); draw();
 });
+reflectTheme();
 $('about-open').addEventListener('click', () => {
   const st = STEPS[journey.step];
   const more = st.more;
@@ -881,7 +889,7 @@ export function journeyEvidence() {
     acted: { ...journey.acted },
     zone: z.active,
     nextEnabled: z.nextEnabled,
-    nextDisabled: $('next').disabled,
+    nextDisabled: $('next').classList.contains('not-ready'),
     nextText: $('next').textContent,
     cue: $('cue').hidden ? null : z.active,
     answersLocked: $('answers').classList.contains('locked'),
@@ -933,7 +941,7 @@ window.addEventListener('keydown', (e) => {
   const t = e.target;
   if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.tagName === 'BUTTON' || t.isContentEditable)) return;
   if (document.querySelector('dialog[open]')) return;
-  const fire = (id) => { const b = $(id); if (b && !b.disabled) { e.preventDefault(); b.click(); } };
+  const fire = (id) => { const b = $(id); if (b && !b.classList.contains('not-ready')) { e.preventDefault(); b.click(); } };
   if (e.key === 'ArrowRight' || e.key === ' ') fire('next');
   else if (e.key === 'ArrowLeft') fire('back');
 });
