@@ -4304,9 +4304,9 @@ return{root:i,desk,leverG,plankG,plank,pivotStone,smallStone,bigStone,dots,plank
 var K=Bl();K.root.traverse(g=>{g.isMesh&&(g.castShadow=!0,g.receiveShadow=!0)});K.noShadow.forEach(g=>{g.castShadow=!1,g.receiveShadow=!1});window.__paperScene=K.setPaper;K.setPaper(document.body.classList.contains("paper"));function SW(){return matchMedia("(max-height:450px) and (orientation:landscape)").matches?innerWidth-Math.min(300,Math.round(innerWidth*.46)):innerWidth}function zn(i=1){let t=Math.tan(19*Math.PI/180),e=t*(SW()/innerHeight),n=1.05,s=.66/Math.min(e,t)*1.02*i,r=n*1.02/t,a=(i===.5?3.3:Math.max(2.35,s,r)*(SW()<innerWidth?1.15:1))*(innerWidth<500&&innerHeight>innerWidth?(innerWidth<340?1.28:1.14):1),o=a*t,c=Math.max(.34-.06*o,.2),dx=((innerWidth-SW())/2/innerWidth+(SW()<innerWidth?.0:0))*2*a*t*(innerWidth/innerHeight),dy=SW()<innerWidth?-.25:0;if(SW()<innerWidth)dx-=.065*a;Cl(new C(dx,c+a*.09+dy,a),new C(dx,c+dy,0),1.5)}var l0={enter(){K.setStage(0);this.played=0;this.t=0;this.pt=0;
  $e("A plank rests on a stone. One end is free, the other carries a load."),ge(""),window.__cue=K.cue;zn(K.LX<1?1.35:1)},
  exit(){K.plank.scale.set(1,1,1)},
- down(i){!this.played&&we(i,K.plankHit)&&(this.played=1,this.t=0,K.cue.visible=!1,K.plank.scale.set(1,1,1),ge(""),window.__cue=null)},
- update(i){if(!this.played){this.pt+=i;let p=ee?1:1+.05*Math.sin(this.pt*4);K.plank.scale.set(p,1,p)}
- else if(this.played===1){this.t+=i;let d=ee?.001:.9,k=Math.min(1,this.t/d),e2=Km(k);
+ down(i){!this.played&&we(i,K.plankHit)&&(this.played=1,this.t=ee?-.15:-.55,K.cue.visible=!1,K.plank.scale.set(1,1,1),ge(""),window.__cue=null)},
+ update(i){if(!this.played){this.pt+=i;let p=(ee||!window.__cueOn)?1:1+.05*Math.sin(this.pt*4);K.plank.scale.set(p,1,p)}
+ else if(this.played===1){this.t+=i;let d=ee?.001:.9,k=Math.max(0,Math.min(1,this.t/d)),e2=Km(k);
   K.leverG.rotation.z=-.17*Math.sin(e2*Math.PI);
   for(let n=0;n<4;n++){let dt=K.dots[n];dt.visible=!0;dt.position.set(.15+.45*e2-n*.06,.095,0)}
   if(k>=1){this.played=2;K.leverG.rotation.z=0;Mn(0,"A push down here became a lift up there. A plank on a pivot passes your push along - it is a lever.")}}},
@@ -4315,9 +4315,9 @@ var K=Bl();K.root.traverse(g=>{g.isMesh&&(g.castShadow=!0,g.receiveShadow=!0)});
 l1={enter(){K.setStage(1);this.played=0;this.t=0;this.pt=0;
  $e("Same plank, but now the stone pivot sits close to the load - a much bigger stone."),ge(""),window.__cue=K.cue;zn(K.LX<1?1.35:1)},
  exit(){K.plank.scale.set(1,1,1)},
- down(i){!this.played&&we(i,K.plankHit)&&(this.played=1,this.t=0,K.cue.visible=!1,K.plank.scale.set(1,1,1),ge(""),window.__cue=null)},
- update(i){if(!this.played){this.pt+=i;let p=ee?1:1+.05*Math.sin(this.pt*4);K.plank.scale.set(p,1,p)}
- else if(this.played===1){this.t+=i;let d=ee?.001:1.1,k=Math.min(1,this.t/d),e2=Km(k);
+ down(i){!this.played&&we(i,K.plankHit)&&(this.played=1,this.t=ee?-.15:-.55,K.cue.visible=!1,K.plank.scale.set(1,1,1),ge(""),window.__cue=null)},
+ update(i){if(!this.played){this.pt+=i;let p=(ee||!window.__cueOn)?1:1+.05*Math.sin(this.pt*4);K.plank.scale.set(p,1,p)}
+ else if(this.played===1){this.t+=i;let d=ee?.001:1.1,k=Math.max(0,Math.min(1,this.t/d)),e2=Km(k);
   K.leverG.rotation.z=-.3*Math.sin(e2*Math.PI);
   for(let n=0;n<4;n++){let dt=K.dots[n];dt.visible=!0;dt.position.set(.45+.55*e2-n*.06,.095,0)}
   if(k>=1){this.played=2;K.leverG.rotation.z=0;Mn(1,"Pivot close to the load: your small push travels far, and becomes a big lift that moves a little.")}}},
@@ -4326,9 +4326,9 @@ l1={enter(){K.setStage(1);this.played=0;this.t=0;this.pt=0;
 l2={enter(){K.setStage(2);this.played=0;this.t=0;this.pt=0;
  $e("Same big stone, pivot back in the middle."),ge(""),window.__cue=K.cue;zn(K.LX<1?1.35:1)},
  exit(){K.plank.scale.set(1,1,1)},
- down(i){!this.played&&we(i,K.plankHit)&&(this.played=1,this.t=0,K.cue.visible=!1,K.plank.scale.set(1,1,1),ge(""),window.__cue=null)},
- update(i){if(!this.played){this.pt+=i;let p=ee?1:1+.05*Math.sin(this.pt*4);K.plank.scale.set(p,1,p)}
- else if(this.played===1){this.t+=i;let d=ee?.001:.9,k=Math.min(1,this.t/d),e2=Km(k);
+ down(i){!this.played&&we(i,K.plankHit)&&(this.played=1,this.t=ee?-.15:-.55,K.cue.visible=!1,K.plank.scale.set(1,1,1),ge(""),window.__cue=null)},
+ update(i){if(!this.played){this.pt+=i;let p=(ee||!window.__cueOn)?1:1+.05*Math.sin(this.pt*4);K.plank.scale.set(p,1,p)}
+ else if(this.played===1){this.t+=i;let d=ee?.001:.9,k=Math.max(0,Math.min(1,this.t/d)),e2=Km(k);
   K.leverG.rotation.z=-.05*Math.sin(e2*Math.PI);
   K.bigStone.position.y=.2+.012*Math.sin(e2*Math.PI*3);
   if(k>=1){this.played=2;K.leverG.rotation.z=0;K.bigStone.position.y=.2;Mn(2,"Same push, and the big stone barely stirs. Where the pivot sits decides the trade: force, or distance.")}}},
@@ -4337,9 +4337,9 @@ l2={enter(){K.setStage(2);this.played=0;this.t=0;this.pt=0;
 l3={enter(){K.setStage(3);this.played=0;this.t=0;this.pt=0;
  $e("A wheel hangs from the stand. Rope over it: load on one end, handle in your hand."),ge(""),window.__cue=K.grip;zn(K.LX<1?1.15:1.05)},
  exit(){K.grip.scale.set(1,1,1)},
- down(i){!this.played&&we(i,K.gripHit)&&(this.played=1,this.t=0,K.grip.scale.set(1,1,1),ge(""),window.__cue=null)},
- update(i){if(!this.played){this.pt+=i;let p=ee?1:1+.05*Math.sin(this.pt*4);K.grip.scale.set(p,p,p)}
- else if(this.played===1){this.t+=i;let d=ee?.001:1.2,k=Math.min(1,this.t/d),e2=Km(k);
+ down(i){!this.played&&we(i,K.gripHit)&&(this.played=1,this.t=ee?-.15:-.55,K.grip.scale.set(1,1,1),ge(""),window.__cue=null)},
+ update(i){if(!this.played){this.pt+=i;let p=(ee||!window.__cueOn)?1:1+.05*Math.sin(this.pt*4);K.grip.scale.set(p,p,p)}
+ else if(this.played===1){this.t+=i;let d=ee?.001:1.2,k=Math.max(0,Math.min(1,this.t/d)),e2=Km(k);
   let pull=.32*e2;
   K.grip.position.y=.3-pull;K.gripHit.position.y=.3-pull;
   K.loadG.position.y=.12+pull;
@@ -4351,9 +4351,9 @@ l3={enter(){K.setStage(3);this.played=0;this.t=0;this.pt=0;
 l4={enter(){K.setStage(4);this.played=0;this.t=0;this.pt=0;
  $e("Now a second wheel rides with the load, and two strands of rope hold it."),ge(""),window.__cue=K.grip;zn(K.LX<1?1.15:1.05)},
  exit(){K.grip.scale.set(1,1,1)},
- down(i){!this.played&&we(i,K.gripHit)&&(this.played=1,this.t=0,K.grip.scale.set(1,1,1),ge(""),window.__cue=null)},
- update(i){if(!this.played){this.pt+=i;let p=ee?1:1+.05*Math.sin(this.pt*4);K.grip.scale.set(p,p,p)}
- else if(this.played===1){this.t+=i;let d=ee?.001:1.4,k=Math.min(1,this.t/d),e2=Km(k);
+ down(i){!this.played&&we(i,K.gripHit)&&(this.played=1,this.t=ee?-.15:-.55,K.grip.scale.set(1,1,1),ge(""),window.__cue=null)},
+ update(i){if(!this.played){this.pt+=i;let p=(ee||!window.__cueOn)?1:1+.05*Math.sin(this.pt*4);K.grip.scale.set(p,p,p)}
+ else if(this.played===1){this.t+=i;let d=ee?.001:1.4,k=Math.max(0,Math.min(1,this.t/d)),e2=Km(k);
   let pull=.4*e2,rise=pull/2;
   K.grip.position.y=.3-pull;K.gripHit.position.y=.3-pull;
   K.loadG.position.y=.12+rise;
@@ -4368,9 +4368,9 @@ l5={enter(){K.setStage(5);this.played=0;this.t=0;this.pt=0;
  K.mkHand.visible=!0;K.mkLoad.visible=!0;K.mkHand.position.set(.16,.3,0);K.mkLoad.position.set(-.16,.25,0);
  $e("Two amber marks: one rides with your hand, one with the load."),ge(""),window.__cue=K.grip;zn(K.LX<1?1.15:1.05)},
  exit(){K.grip.scale.set(1,1,1)},
- down(i){!this.played&&we(i,K.gripHit)&&(this.played=1,this.t=0,K.grip.scale.set(1,1,1),ge(""),window.__cue=null)},
- update(i){if(!this.played){this.pt+=i;let p=ee?1:1+.05*Math.sin(this.pt*4);K.grip.scale.set(p,p,p)}
- else if(this.played===1){this.t+=i;let d=ee?.001:1.6,k=Math.min(1,this.t/d),e2=Km(k);
+ down(i){!this.played&&we(i,K.gripHit)&&(this.played=1,this.t=ee?-.15:-.55,K.grip.scale.set(1,1,1),ge(""),window.__cue=null)},
+ update(i){if(!this.played){this.pt+=i;let p=(ee||!window.__cueOn)?1:1+.05*Math.sin(this.pt*4);K.grip.scale.set(p,p,p)}
+ else if(this.played===1){this.t+=i;let d=ee?.001:1.6,k=Math.max(0,Math.min(1,this.t/d)),e2=Km(k);
   let pull=.4*e2,rise=pull/2;
   K.grip.position.y=.3-pull;K.gripHit.position.y=.3-pull;
   K.loadG.position.y=.12+rise;
@@ -4395,7 +4395,7 @@ l6={enter(){K.setStage(6);K.layoutSort();this.picked=null;this.done=0;this.pt=0;
    if(this.done>=6){ge("");Mn(6,"Levers trade force for distance. Fixed pulleys just aim your pull. Every big machine is these two ideas, stacked.")}
    else ge("")}
   else{it.userData.shake=0;ge("")}},
- update(i){this.pt+=i;let p=ee?0:.045*Math.sin(this.pt*4);
+ update(i){this.pt+=i;let p=(ee||!window.__cueOn)?0:.045*Math.sin(this.pt*4);
   for(let it of K.items){
    if(!it.userData.placed&&it!==this.picked){let b=it.userData.bs||1;it.scale.setScalar(b*(1+p))}
    if(it.userData.shake!==void 0&&it.userData.shake<3){it.userData.shake+=i*10;it.rotation.z=.12*Math.sin(it.userData.shake*4)*(1-it.userData.shake/3);if(it.userData.shake>=3){it.rotation.z=0;delete it.userData.shake}}}},
@@ -4412,10 +4412,10 @@ three/build/three.module.js:
 */
 </script>
 <script>
-(()=>{const rings=[];for(let k=0;k<8;k++){const d=document.createElement('div');d.className='cueRing';d.hidden=true;document.body.appendChild(d);rings.push(d)}
+(()=>{const rings=[];const RM2=matchMedia('(prefers-reduced-motion: reduce)').matches||/(\?|&)nofx=1(&|$)/.test(location.search);let cueOnAt=Infinity,prevCallout='';for(let k=0;k<8;k++){const d=document.createElement('div');d.className='cueRing';d.hidden=true;document.body.appendChild(d);rings.push(d)}
 function corners(o,only){const pts=[];o.traverse(m=>{if(m.isMesh&&m.geometry&&(!only||m===only)){if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();const bb=m.geometry.boundingBox,e=m.matrixWorld.elements;
 for(const cx of [bb.min.x,bb.max.x])for(const cy of [bb.min.y,bb.max.y])for(const cz of [bb.min.z,bb.max.z])pts.push([e[0]*cx+e[4]*cy+e[8]*cz+e[12],e[1]*cx+e[5]*cy+e[9]*cz+e[13],e[2]*cx+e[6]*cy+e[10]*cz+e[14]])}});return pts}
-function tick(){requestAnimationFrame(tick);const b=window.__bridge;const c=window.__cue;const list=Array.isArray(c)?c:(c?[c]:[]);
+function tick(){requestAnimationFrame(tick);const b=window.__bridge;const c=window.__cue;const ct=(document.getElementById('callout')||{}).textContent||'';if(ct!==prevCallout){prevCallout=ct;cueOnAt=c?performance.now()+(RM2?900:1500):Infinity}else if(!c)cueOnAt=Infinity;const cOn=performance.now()>=cueOnAt;window.__cueOn=cOn;const cFade=Math.min(1,Math.max(0,(performance.now()-cueOnAt)/600));const list=Array.isArray(c)?c:(c?[c]:[]);
 const info=[];
 for(let k=0;k<list.length;k++){const o=list[k];if(!b||!o||!o.traverse||o.visible===false)continue;
 let cx,cy,r;
@@ -4432,9 +4432,9 @@ for(let i=0;i<info.length;i++){if(!info[i].hit)continue;let nn=1e9;for(let j=0;j
 const dock=document.getElementById('dock');const dr=dock?dock.getBoundingClientRect():null;
 let right=innerWidth,bottom=innerHeight;
 if(dr&&dr.width){if(dr.left>innerWidth*.5)right=Math.min(right,dr.left-8);else if(dr.top>8)bottom=Math.min(bottom,dr.top-8)}
-rings.forEach((d,k)=>{const o=info[k];if(!o){d.hidden=true;return}
+rings.forEach((d,k)=>{const o=info[k];if(!o||!cOn){d.hidden=true;return}
 if(o.hit){o.r=Math.min(o.r,(Math.min(o.cx-10,right-10-o.cx,o.cy-10,bottom-10-o.cy)-4)/1.14-3);o.r=Math.max(22,o.r);const he=(o.r+3)*1.14+4;o.cx=Math.max(10+he,Math.min(right-10-he,o.cx));o.cy=Math.max(10+he,Math.min(bottom-10-he,o.cy));}
-d.hidden=false;d.style.left=o.cx+'px';d.style.top=o.cy+'px';d.style.width=(o.r*2)+'px';d.style.height=(o.r*2)+'px'})}
+d.hidden=false;d.style.opacity=cFade;d.style.left=o.cx+'px';d.style.top=o.cy+'px';d.style.width=(o.r*2)+'px';d.style.height=(o.r*2)+'px'})}
 requestAnimationFrame(tick)})();
 </script>
 </body>
