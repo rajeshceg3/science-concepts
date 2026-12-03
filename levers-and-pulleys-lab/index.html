@@ -4302,18 +4302,18 @@ return{root:i,desk,leverG,plankG,plank,pivotStone,smallStone,bigStone,dots,plank
 }
 
 var K=Bl();K.root.traverse(g=>{g.isMesh&&(g.castShadow=!0,g.receiveShadow=!0)});K.noShadow.forEach(g=>{g.castShadow=!1,g.receiveShadow=!1});window.__paperScene=K.setPaper;K.setPaper(document.body.classList.contains("paper"));function SW(){return matchMedia("(max-height:450px) and (orientation:landscape)").matches?innerWidth-Math.min(300,Math.round(innerWidth*.46)):innerWidth}function zn(i=1){let t=Math.tan(19*Math.PI/180),e=t*(SW()/innerHeight),n=1.05,s=.66/Math.min(e,t)*1.02*i,r=n*1.02/t,a=(i===.5?3.3:Math.max(2.35,s,r)*(SW()<innerWidth?1.15:1))*(innerWidth<500&&innerHeight>innerWidth?(innerWidth<340?1.28:1.14):1),o=a*t,c=Math.max(.34-.06*o,.2),dx=((innerWidth-SW())/2/innerWidth+(SW()<innerWidth?.0:0))*2*a*t*(innerWidth/innerHeight),dy=SW()<innerWidth?-.25:0;if(SW()<innerWidth)dx-=.065*a;Cl(new C(dx,c+a*.09+dy,a),new C(dx,c+dy,0),1.5)}var l0={enter(){K.setStage(0);this.played=0;this.t=0;this.pt=0;
- $e("A plank rests on a stone. One end is free, the other carries a load."),ge(""),window.__cue=K.cue;zn(K.LX<1?1.35:1)},
+ $e("A plank rests on a stone, one end free, the other carrying a load. What happens to the load when the free end goes down?"),ge(""),window.__cue=K.cue;zn(K.LX<1?1.35:1)},
  exit(){K.plank.scale.set(1,1,1)},
  down(i){!this.played&&we(i,K.plankHit)&&(this.played=1,this.t=ee?-.15:-.55,K.cue.visible=!1,K.plank.scale.set(1,1,1),ge(""),window.__cue=null)},
  update(i){if(!this.played){this.pt+=i;let p=(ee||!window.__cueOn)?1:1+.05*Math.sin(this.pt*4);K.plank.scale.set(p,1,p)}
  else if(this.played===1){this.t+=i;let d=ee?.001:.9,k=Math.max(0,Math.min(1,this.t/d)),e2=Km(k);
   K.leverG.rotation.z=-.17*Math.sin(e2*Math.PI);
   for(let n=0;n<4;n++){let dt=K.dots[n];dt.visible=!0;dt.position.set(.15+.45*e2-n*.06,.095,0)}
-  if(k>=1){this.played=2;K.leverG.rotation.z=0;Mn(0,"A push down here became a lift up there. A plank on a pivot passes your push along - it is a lever.")}}},
+  if(k>=1){this.played=2;K.leverG.rotation.z=0;Mn(0,"A push down here became a lift up there. A plank on a pivot passes your push along. It is a lever.")}}},
  reset(){K.leverG.rotation.z=0;K.plank.scale.set(1,1,1);for(let d of K.dots)d.visible=!1}},
 
 l1={enter(){K.setStage(1);this.played=0;this.t=0;this.pt=0;
- $e("Same plank, but now the stone pivot sits close to the load - a much bigger stone."),ge(""),window.__cue=K.cue;zn(K.LX<1?1.35:1)},
+ $e("Same plank, but the pivot now sits right by the load, under a much bigger stone. Can a small push still move it?"),ge(""),window.__cue=K.cue;zn(K.LX<1?1.35:1)},
  exit(){K.plank.scale.set(1,1,1)},
  down(i){!this.played&&we(i,K.plankHit)&&(this.played=1,this.t=ee?-.15:-.55,K.cue.visible=!1,K.plank.scale.set(1,1,1),ge(""),window.__cue=null)},
  update(i){if(!this.played){this.pt+=i;let p=(ee||!window.__cueOn)?1:1+.05*Math.sin(this.pt*4);K.plank.scale.set(p,1,p)}
@@ -4324,7 +4324,7 @@ l1={enter(){K.setStage(1);this.played=0;this.t=0;this.pt=0;
  reset(){K.leverG.rotation.z=0;K.plank.scale.set(1,1,1);for(let d of K.dots)d.visible=!1}},
 
 l2={enter(){K.setStage(2);this.played=0;this.t=0;this.pt=0;
- $e("Same big stone, pivot back in the middle."),ge(""),window.__cue=K.cue;zn(K.LX<1?1.35:1)},
+ $e("Same big stone, pivot back in the middle. What does the same push do now?"),ge(""),window.__cue=K.cue;zn(K.LX<1?1.35:1)},
  exit(){K.plank.scale.set(1,1,1)},
  down(i){!this.played&&we(i,K.plankHit)&&(this.played=1,this.t=ee?-.15:-.55,K.cue.visible=!1,K.plank.scale.set(1,1,1),ge(""),window.__cue=null)},
  update(i){if(!this.played){this.pt+=i;let p=(ee||!window.__cueOn)?1:1+.05*Math.sin(this.pt*4);K.plank.scale.set(p,1,p)}
@@ -4335,7 +4335,7 @@ l2={enter(){K.setStage(2);this.played=0;this.t=0;this.pt=0;
  reset(){K.leverG.rotation.z=0;K.plank.scale.set(1,1,1)}},
 
 l3={enter(){K.setStage(3);this.played=0;this.t=0;this.pt=0;
- $e("A wheel hangs from the stand. Rope over it: load on one end, handle in your hand."),ge(""),window.__cue=K.grip;zn(K.LX<1?1.15:1.05)},
+ $e("A wheel hangs from the stand, rope over it, load on one end. When the handle goes down, where does the load go?"),ge(""),window.__cue=K.grip;zn(K.LX<1?1.15:1.05)},
  exit(){K.grip.scale.set(1,1,1)},
  down(i){!this.played&&we(i,K.gripHit)&&(this.played=1,this.t=ee?-.15:-.55,K.grip.scale.set(1,1,1),ge(""),window.__cue=null)},
  update(i){if(!this.played){this.pt+=i;let p=(ee||!window.__cueOn)?1:1+.05*Math.sin(this.pt*4);K.grip.scale.set(p,p,p)}
@@ -4345,11 +4345,11 @@ l3={enter(){K.setStage(3);this.played=0;this.t=0;this.pt=0;
   K.loadG.position.y=.12+pull;
   K.vrope(K.segR,.66,K.grip.position.y+.045);K.vrope(K.segL,.66,K.loadG.position.y+.13);
   K.spinF.rotation.z=-pull/.115;
-  if(k>=1){this.played=2;Mn(3,"The handle goes down, and the load goes up. A fixed wheel only turns your pull around - same force, same rope, kinder direction.")}}},
+  if(k>=1){this.played=2;Mn(3,"The handle goes down, and the load goes up. A fixed wheel only turns your pull around: same force, same rope, kinder direction.")}}},
  reset(){}},
 
 l4={enter(){K.setStage(4);this.played=0;this.t=0;this.pt=0;
- $e("Now a second wheel rides with the load, and two strands of rope hold it."),ge(""),window.__cue=K.grip;zn(K.LX<1?1.15:1.05)},
+ $e("Now a second wheel rides with the load, held by two strands. How hard is the pull now?"),ge(""),window.__cue=K.grip;zn(K.LX<1?1.15:1.05)},
  exit(){K.grip.scale.set(1,1,1)},
  down(i){!this.played&&we(i,K.gripHit)&&(this.played=1,this.t=ee?-.15:-.55,K.grip.scale.set(1,1,1),ge(""),window.__cue=null)},
  update(i){if(!this.played){this.pt+=i;let p=(ee||!window.__cueOn)?1:1+.05*Math.sin(this.pt*4);K.grip.scale.set(p,p,p)}
@@ -4361,12 +4361,12 @@ l4={enter(){K.setStage(4);this.played=0;this.t=0;this.pt=0;
   K.vrope(K.segR,.66,K.grip.position.y+.045);
   K.vrope(K.segA,.795,wt);K.vrope(K.segB,.66,wt);
   K.spinF.rotation.z=-pull/.115;K.spinM.rotation.z=pull/.1;
-  if(k>=1){this.played=2;Mn(4,"A wheel riding with the load: two strands share the weight, so half the force - but your hand hauls twice the rope.")}}},
+  if(k>=1){this.played=2;Mn(4,"A wheel riding with the load: two strands share the weight, so half the force, but your hand hauls twice the rope.")}}},
  reset(){}},
 
 l5={enter(){K.setStage(5);this.played=0;this.t=0;this.pt=0;
  K.mkHand.visible=!0;K.mkLoad.visible=!0;K.mkHand.position.set(.16,.3,0);K.mkLoad.position.set(-.16,.25,0);
- $e("Two amber marks: one rides with your hand, one with the load."),ge(""),window.__cue=K.grip;zn(K.LX<1?1.15:1.05)},
+ $e("Two amber marks: one rides with your hand, one with the load. Which one travels farther?"),ge(""),window.__cue=K.grip;zn(K.LX<1?1.15:1.05)},
  exit(){K.grip.scale.set(1,1,1)},
  down(i){!this.played&&we(i,K.gripHit)&&(this.played=1,this.t=ee?-.15:-.55,K.grip.scale.set(1,1,1),ge(""),window.__cue=null)},
  update(i){if(!this.played){this.pt+=i;let p=(ee||!window.__cueOn)?1:1+.05*Math.sin(this.pt*4);K.grip.scale.set(p,p,p)}
