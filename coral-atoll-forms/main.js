@@ -189,7 +189,7 @@ const cards=[
    cw.ghost.setAttribute('opacity',.5);
    if(e!==epoch)return;showNext('Next',()=>enter(9))});hint(cards[8].guess)}},
 {question:true,view:'cross',q:'Which stage is this?',
- after:'Yes. Island sinks, coral climbs, the ring remains.',next:10,
+ analogy:'Yes. Island sinks, coral climbs, the ring remains.',next:10,
  build(e){show(gCross);cw.rays.setAttribute('opacity',.25);
   const st=STAGE_STATES[Math.floor(Math.random()*3)];cards[9]._st=st;
   setCross(st.A,st.mode,false);cw.fish.setAttribute('opacity',st.mode==='atoll'?.9:0)},
@@ -205,17 +205,30 @@ const cards=[
 function enter(n){epoch++;const e=epoch;step=n;tapLock=false;hideNext();hint('');coach('');cue([]);qwrap.hidden=true;document.body.classList.remove('q');tapsOff();
  backBtn.classList.toggle('notready',n===0);backBtn.setAttribute('aria-disabled',n===0?'true':'false');railDraw();const def=cards[n];
  anchorSet(def.anchor===undefined?(n>=9?4:-1):def.anchor,n>=9);
- resetBtn.style.display=def.finale?'none':'';againBtn.hidden=!def.finale;
+ resetBtn.style.display=def.finale?'none':'';againBtn.hidden=true;
  if(def.question){setCap('');capEl.style.display='none';qwrap.hidden=false;def.build(e);askQuestion(def,e)}else{capEl.style.display='';setCap(def.cap);def.build(e)}}
 const againBtn=document.createElement('button');againBtn.id='again';againBtn.textContent='Start again';againBtn.hidden=true;againBtn.onclick=()=>enter(0);$('#panel').insertBefore(againBtn,$('#dock'));
 function askQuestion(def,e){const q=$('#qtext'),ch=$('#chips');q.textContent=def.q;ch.innerHTML='';const items=def.chips().sort(()=>Math.random()-.5);
- items.forEach(c=>{const b=document.createElement('button');b.className='chip';b.textContent=c.t;b.onclick=()=>{if(tapLock)return;if(c.ok){tapLock=true;b.classList.add('right');[...ch.children].forEach(x=>{if(x!==b)x.style.opacity=.35});coach(def.after);const e0=epoch;setTimeout(()=>{if(epoch===e0){tapLock=false;qwrap.hidden=true;enter(def.next)}},RM?300:1700)}else{b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');coach(c.fix)}};ch.appendChild(b)})}
+ items.forEach(c=>{const b=document.createElement('button');b.className='chip';b.textContent=c.t;b.onclick=()=>{if(tapLock)return;[...ch.children].forEach(x=>x.classList.remove('wrong'));if(c.ok){tapLock=true;b.classList.add('right');if(e===epoch)showNext('Next',()=>enter(def.next))}else{b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');coach(c.fix)}};ch.appendChild(b)})}
 backBtn.onclick=()=>{if(step>0)enter(step-1)};
 resetBtn.onclick=()=>enter(0);
 addEventListener('keydown',ev=>{if(ev.ctrlKey||ev.metaKey||ev.altKey||ev.shiftKey||ev.repeat)return;
  if(ev.target&&ev.target.closest&&ev.target.closest('button,input,select,textarea,[role="dialog"]'))return;
  if(ev.key==='ArrowRight'){if(cards[step].finale)return;if(!nextBtn.hidden&&nextBtn.onclick)nextBtn.click()}
  else if(ev.key==='ArrowLeft'&&step>0)enter(step-1)});
+/* ---------- reserve fixed heights so nothing moves under the finger ---------- */
+const slot=$('#slot');
+function reserve(){const sC=coachEl.textContent,sH=hintEl.textContent,sCap=capEl.innerHTML,sD=capEl.style.display;let h=0,ch=0;
+ slot.style.height='auto';
+ const trial=(c,t)=>{coachEl.textContent=c;hintEl.textContent=t;h=Math.max(h,slot.offsetHeight)};
+ cards.forEach(d=>{if(d.question){const wasQ=document.body.classList.contains('q'),wasH=qwrap.hidden;document.body.classList.add('q');qwrap.hidden=false;Object.values(FIXES).forEach(t=>trial(t,''));trial(d.analogy||'','');document.body.classList.toggle('q',wasQ);qwrap.hidden=wasH}else trial(d.analogy||'',d.guess||'')});
+ slot.style.height=h+'px';
+ capEl.style.minHeight='';capEl.style.display='';
+ cards.forEach(d=>{if(!d.question){setCap(d.cap);ch=Math.max(ch,capEl.offsetHeight)}});
+ capEl.style.minHeight=ch+'px';
+ coachEl.textContent=sC;hintEl.textContent=sH;capEl.innerHTML=sCap;capEl.style.display=sD}
+let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(reserve,120)});
+reserve();
 enter(0);
 
 /* ---------- hit zones: keep every tap zone at least 48 CSS px ---------- */
