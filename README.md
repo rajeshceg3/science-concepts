@@ -36,3 +36,4 @@ Standing fleet rule: a new app goes into its category repo as a new folder and d
 | conductors-insulators/ | Conductors and Insulators | https://conductors-insulators.pages.dev/ |
 | power-loop-ac-dc/ | The Power Loop (AC to DC) | https://power-loop-ac-dc.pages.dev/ |
 | sunspot-collision/ | When Sunspots Collide | https://sunspot-collision.pages.dev/ |
+| star-distance/ | How Do You Measure the Distance to a Star? | https://star-distance.pages.dev/ |
