@@ -12,30 +12,31 @@ const sctx = sceneCanvas.getContext('2d');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const STEPS = [
-  { id: 'cover', title: 'The Hidden-Planet Observatory',
+  { id: 'cover', title: 'How do you find a planet nobody can see?',
     copy: 'Some planets are too dim to see. But a hidden planet still tugs its star. How can you find what nobody can see? Watch one star long enough.',
     scene: 'cover' },
-  { id: 'still', title: 'A quiet star',
+  { id: 'still', title: 'What does a star do when nothing pulls it?',
     copy: 'Start with a star that has nothing pulling it. Tap Watch and mark its place, tick after tick. Eight ticks, eight marks.',
     more: 'This is the control - the boring case every good detective needs. With no planet pulling, the star simply sits. Eight patient marks pile onto one spot. Only against this quiet baseline does a wobble mean anything.',
     question: 'still', scene: 'watch', sys: { planetMass: 1e-9 }, ticks: 8 },
-  { id: 'wobble', title: 'The second star',
+  { id: 'wobble', title: 'Why does this second star circle?',
+    preTitle: 'What will this second star do?', // Gate 3 A (r7): before the watch the title must not presuppose the circle
     copy: 'A second star. Same patient watching, 24 ticks this time. Tap Watch and mark its place as the ticks pass.',
     more: 'The marks do not pile up - they draw a tiny circle, around and around, exactly on time. A circle that steady cannot be an accident: something keeps pulling the star around. Real planet hunters watch for exactly this, for months and years.',
     question: 'wobble', scene: 'watch', sys: {}, ticks: 24 },
-  { id: 'reveal', title: 'The hidden puller',
+  { id: 'reveal', title: 'What is pulling the star?',
     copy: 'You have never seen the planet - no one has. Watch once more: now the toy shows what pulled all along. Tap Show the puller.',
     more: 'Both partners circle their shared balance point: the big star a little, the small planet a lot. The star\'s tiny circle IS the planet\'s pull, made visible. Neptune was found this way - with math, before any telescope saw it.',
     question: 'expert', scene: 'watch', sys: {}, ticks: 24, reveal: true },
-  { id: 'compare', title: 'Three little dots',
+  { id: 'compare', title: 'Does a heavier planet wobble its star more?',
     copy: 'Two stars, exactly alike. Each hides a planet - but one planet is light and one is heavy. Tap Compare and watch both circles grow.',
     more: 'Same star, same distance: the heavier planet pulls harder, and the harder pull swings the star through a wider circle. The wobble\'s size is a scale for weighing things you cannot see.',
     question: 'compare', scene: 'compare' },
-  { id: 'patience', title: 'Patience pays',
+  { id: 'patience', title: 'How many marks until the secret shows?',
     copy: 'Tap Watch 3 ticks and look at what you have. Then keep watching, and watch the secret appear. How many marks does it take?',
     more: 'Three marks are just dots - any star could sit near them. But keep going, and the dots become a circle, and the circle is proof. This is why real planet hunters are patient people: the evidence only appears to those who keep watching.',
     question: 'patience', scene: 'watch', sys: {}, ticks: 24, pauseAt: 3 },
-  { id: 'transfer', title: 'The flag and the wind', scene: 'transferScene', transfer: true },
+  { id: 'transfer', title: 'How do you see a wind you cannot see?', scene: 'transferScene', transfer: true },
 ];
 
 /* ---------- one active zone at a time ---------- */
@@ -251,6 +252,8 @@ addEventListener('resize', fit);
 new ResizeObserver(() => { const r = sceneCanvas.parentElement.getBoundingClientRect(); if (Math.abs(r.width - SW) > 1 || Math.abs(r.height - SH) > 1) fit(); }).observe(sceneCanvas.parentElement);
 
 const STAGE_TOP = 40;
+let DS = 1; // desktop art scale (ART_DESK = min-width 761 AND min-height 500); 1 everywhere else, so non-desk drawing is byte-identical
+const ART_DESK = () => innerWidth >= 761 && innerHeight >= 500;
 const TUNED_AH = 139; // the art + fixed chips were tuned for this availH (short-band stage floor with the acted dock)
 function stageBox() {
   const dockH = $('scene-dock').offsetHeight || 0;
@@ -282,6 +285,7 @@ function drawStarArt(x, y, seed) {
   // the star, modeled in parts: glow halo, two-tone disc with a bright core,
   // ink limb, four sparkle rays - the reticle stays a separate instrument layer
   sctx.save();
+  if (DS !== 1) { sctx.translate(x, y); sctx.scale(DS, DS); sctx.translate(-x, -y); }
   // soft glow halo (two washes, warm then wide faint)
   sctx.fillStyle = palette.coral; sctx.globalAlpha = 0.12;
   sctx.beginPath(); sctx.arc(x, y, 14, 0, 7); sctx.fill();
@@ -310,9 +314,9 @@ function drawStarArt(x, y, seed) {
 function drawMarks(marks, cx, cy, scale, seed0) {
   sctx.save(); sctx.strokeStyle = palette.coral; sctx.lineWidth = 1.6;
   marks.forEach((m, i) => {
-    const px = cx + m.x * scale, py = cy + m.y * scale;
-    inkLine(sctx, px - 3, py - 3, px + 3, py + 3, (seed0 || 900) + i, 0.15);
-    inkLine(sctx, px - 3, py + 3, px + 3, py - 3, (seed0 || 900) + 40 + i, 0.15);
+    const px = cx + m.x * scale, py = cy + m.y * scale, h = 3 * DS;
+    inkLine(sctx, px - h, py - h, px + h, py + h, (seed0 || 900) + i, 0.15);
+    inkLine(sctx, px - h, py + h, px + h, py - h, (seed0 || 900) + 40 + i, 0.15);
   });
   sctx.restore();
   if (seed0 !== null && marks.length) {
@@ -341,7 +345,11 @@ function draw() {
   if (!scene) return;
   sceneCanvas.dataset.sceneId = st.scene;
   const box = stageBox();
+  DS = 1;
+  if (st.scene !== 'cover' && box.k >= 1 && ART_DESK()) DS = Math.max(1, Math.min(3, box.availH / 150, SW / 260));
 
+  // commit-before-reveal: until the learner has answered this step's question, captions never state the answer
+  const committed = st.transfer ? journey.transferChoice !== null : (st.question ? journey.answers[st.question] !== undefined : true);
   if (st.scene === 'cover') {
     drawCover(box);
     markActed();
@@ -359,14 +367,14 @@ function draw() {
 
   if (st.scene === 'watch') {
     drawSky(300 + journey.step * 17, box, scene.playing ? scene.t : scene.idle);
-    const rMax = (scene.sys && scene.sys.starR ? scene.sys.starR * 6 : 20) + 10;
+    const rMax = ((scene.sys && scene.sys.starR ? scene.sys.starR * 6 : 20) + 10) * DS;
     // slivers (k<1): the ref frame is already tuned to fit - sit at its centre,
     // shrink the ring a touch, and let labels/orbits yield instead of grazing
     // the message above or the caption below
     const sliver = box.k < 1;
     const cx = box.cx;
     const cy = sliver ? box.cy : Math.max(box.cy - 6, STAGE_TOP + Math.max(30, rMax + 16));
-    const msc = sliver ? SCALE * 0.8 : SCALE;
+    const msc = sliver ? SCALE * 0.8 : SCALE * DS;
     const done = scene.marks.length >= scene.target;
     const now = starPos(scene.sys, scene.marks.length);
     // the balance point the whole story turns on (revealed step only)
@@ -413,18 +421,23 @@ function draw() {
     }
     drawStarArt(cx + now.x * msc, cy + now.y * msc, 450 + journey.step);
     if (scene.reveal && !scene.revealed && !sliver) {
-      inkText(sctx, 'no planet drawn - it is really hidden', 24, STAGE_TOP + 14, 14, palette.sky);
-      noteText('hiddenLab', 'no planet drawn - it is really hidden', 24, STAGE_TOP + 14, 14);
+      sctx.save(); sctx.font = '600 14px system-ui, sans-serif';
+      const hfull = 'no planet drawn - it is really hidden';
+      const hlab = sctx.measureText(hfull).width > SW - 40 ? 'planet hidden, not drawn' : hfull; // never run off the card
+      sctx.restore();
+      const hy = SW < 330 ? STAGE_TOP + 22 : STAGE_TOP + 14;
+      inkText(sctx, hlab, 24, hy, 14, palette.sky);
+      noteText('hiddenLab', hlab, 24, hy, 14);
     }
     if (st.pauseAt && !done && scene.marks.length >= st.pauseAt && scene.phase === 'a') {
       msg = 'Three marks. Just dots so far.';
     } else if (done) {
       msg = st.id === 'still'
-        ? 'Eight marks. One spot. Nothing pulling.'
+        ? (committed ? 'Eight marks. One spot. Nothing pulling.' : 'Eight marks. What do they show?')
         : scene.reveal
-          ? 'The puller was there all along.'
+          ? (committed ? 'The puller was there all along.' : 'The watch is done. How did you know?')
           : st.pauseAt
-            ? 'Tick by tick, the dots drew a circle.'
+            ? (committed ? 'Tick by tick, the dots drew a circle.' : 'The watch is done. Look at the marks.')
             : 'A tiny circle, right on time. Why?';
     } else {
       msg = st.id === 'still' ? 'A star with nothing pulling it.' : 'Mark its place, tick by tick.';
@@ -441,18 +454,19 @@ function draw() {
             : 'twenty-four ticks of patient watching';
     } else {
       caption = st.id === 'still'
-        ? 'nothing pulling means nothing moves'
+        ? (committed ? 'nothing pulling means nothing moves' : 'eight ticks, eight marks, one quiet star')
         : scene.reveal
           ? 'drawn near - really far, really unseen'
           : st.pauseAt
             ? 'real wobbles are tiny - drawn huge here'
-            : 'a steady wobble needs a steady puller';
+            : (committed ? 'a steady wobble needs a steady puller' : 'twenty-four ticks of patient watching');
     }
   } else if (st.scene === 'compare') {
-    const sc = 6;
+    const sc = 6 * DS;
     const pa = starPos(scene.a, scene.marksA.length), pb = starPos(scene.b, scene.marksB.length);
-    const labA = 'a light hidden puller';
-    const labB = 'a heavy hidden puller';
+    const narrowCard = SW < 330; // narrow cards: short labels so the two never overlap
+    const labA = narrowCard ? 'light puller' : 'a light hidden puller';
+    const labB = narrowCard ? 'heavy puller' : 'a heavy hidden puller';
     sctx.save(); sctx.font = '600 14px system-ui, sans-serif';
     const wa = sctx.measureText(labA).width, wb = sctx.measureText(labB).width;
     sctx.restore();
@@ -481,7 +495,7 @@ function draw() {
       inkText(sctx, labB, Math.min(SW - 8 - wb, bx - wb / 2), ly, 14, palette.coralInk);
       noteText('labB', labB, Math.min(SW - 8 - wb, bx - wb / 2), ly, 14);
     } else {
-      const cyA = box.cy - 30, cyB = box.cy + 34;
+      const cyA = box.cy - 30 * DS, cyB = box.cy + 34 * DS;
       drawMarks(scene.marksA, box.cx, cyA, sc, 510);
       drawMarks(scene.marksB, box.cx, cyB, sc, 520);
       drawStarArt(box.cx + pa.x * sc, cyA + pa.y * sc, 530);
@@ -494,9 +508,9 @@ function draw() {
       noteText('labB', labB, SW - 16 - wb, lby, 14);
     }
     msg = scene.compared
-      ? 'Same star - heavier puller, wider circle.'
+      ? (committed ? 'Same star - heavier puller, wider circle.' : 'Two circles, side by side.')
       : 'Two stars, two hidden pullers. Compare them.';
-    caption = scene.compared
+    caption = scene.compared && committed
       ? "the wobble's size weighs the puller"
       : 'two pullers, two circles - look closely';
   } else if (st.scene === 'transferScene') {
@@ -505,7 +519,7 @@ function draw() {
     // extreme sliver (dock tall, stage a slit): micro-composition hugging the
     // ref centre so the whole scene lands between message and caption
     const groundY = sliverT ? box.cy + 22 : Math.min(box.cy + 46, box.hArt - 40);
-    const poleH = sliverT ? 30 : Math.max(64, Math.min(108, box.hArt - 96));
+    const poleH = sliverT ? 30 : Math.max(64, Math.min(108 * Math.min(DS, 1.4), box.hArt - 112));
     sctx.save(); sctx.strokeStyle = palette.ink; sctx.lineWidth = 1.4;
     inkLine(sctx, 16, groundY, SW - 16, groundY, 600, 0.8);
     sctx.restore();
@@ -519,11 +533,11 @@ function draw() {
     sctx.fillStyle = scene.gusted ? palette.coral : palette.paper;
     sctx.beginPath();
     sctx.moveTo(poleX, groundY - poleH + 2);
-    sctx.lineTo(poleX + 34, groundY - poleH + 10 + flap);
-    sctx.lineTo(poleX, groundY - poleH + 20);
+    sctx.lineTo(poleX + 34 * Math.min(DS, 1.4), groundY - poleH + 10 * Math.min(DS, 1.4) + flap * Math.min(DS, 1.4));
+    sctx.lineTo(poleX, groundY - poleH + 20 * Math.min(DS, 1.4));
     sctx.closePath(); sctx.fill(); sctx.stroke();
     sctx.restore();
-    noteRect('flagArt', poleX, groundY - poleH, poleX + 36, groundY - poleH + 22);
+    noteRect('flagArt', poleX, groundY - poleH, poleX + 36 * Math.min(DS, 1.4), groundY - poleH + 22 * Math.min(DS, 1.4));
     // the wind, drawn honestly: dashed and labelled invisible
     if (scene.gusted) {
       sctx.save();
@@ -534,20 +548,25 @@ function draw() {
         inkLine(sctx, 28 + off, wy, poleX - 12 + off, wy + 3, 610 + i, 2.2);
       }
       sctx.setLineDash([]); sctx.restore();
-      if (!sliverT) {
+      if (!sliverT && !(SW < 300 && innerWidth >= 560)) { // landscape phone card (<300 wide): the message already says the wind is invisible; the label would crowd the flag
         const wly = Math.max(STAGE_TOP + 8, groundY - poleH + 8);
-        inkText(sctx, 'wind (invisible)', 24, wly, 14, palette.sky);
-        noteText('windLab', 'wind (invisible)', 24, wly, 14);
+        const wlab = committed ? 'wind (invisible)' : 'the gust';
+        inkText(sctx, wlab, 24, wly, 14, palette.sky);
+        noteText('windLab', wlab, 24, wly, 14);
       }
     }
     if (!sliverT) {
-      inkText(sctx, 'the flag (you CAN see this)', poleX - 6, groundY + 20, 14);
-      noteText('flagLab', 'the flag (you CAN see this)', poleX - 6, groundY + 20, 14);
+      sctx.save(); sctx.font = '600 14px system-ui, sans-serif';
+      const flw = sctx.measureText(committed ? 'the flag (you CAN see this)' : 'the flag').width; sctx.restore();
+      const flx = Math.max(12, Math.min(poleX - 6, SW - 12 - flw)); // narrow stages: slide the label back inside the card
+      const flab = committed ? 'the flag (you CAN see this)' : 'the flag';
+      inkText(sctx, flab, flx, groundY + 20, 14);
+      noteText('flagLab', flab, flx, groundY + 20, 14);
     }
     msg = scene.gusted
-      ? 'The wind is invisible. The flag is not.'
+      ? (committed ? 'The wind is invisible. The flag is not.' : 'You made a gust. Look at the flag.')
       : 'A still flag. Now make a gust of wind.';
-    caption = 'watch what the invisible pushes';
+    caption = committed ? 'watch what the invisible pushes' : 'a still flag, then a gust';
   }
 
   if (artTf) { sctx.restore(); artTf = null; }
@@ -960,7 +979,7 @@ function renderGuide() {
   if (sheet && sheet.scrollTop) sheet.scrollTop = 0;
   const zoneChangedFrom = lastZone;
   lastZone = zone.active;
-  $('step-title').textContent = st.title;
+  $('step-title').textContent = (zone.active === 'scene' && st.preTitle) ? st.preTitle : st.title; // commit-before-reveal: a preTitle never presupposes what the watch will show
   const isTransfer = !!st.transfer;
   $('step-copy').textContent = isTransfer
     ? 'Make a gust first, then answer.'
@@ -972,7 +991,7 @@ function renderGuide() {
   if (q) {
     const h = document.createElement('p');
     h.className = 'question';
-    h.textContent = q.title;
+    h.textContent = (zone.active === 'scene' && q.pre) ? q.pre : q.title; // commit-before-reveal: before the action only the prediction question shows
     box.appendChild(h);
     box.classList.toggle('locked', zone.active === 'scene');
     // scene zone (Nov 20 livecheck FAIL on cur): chips do not render until the action
@@ -1014,7 +1033,11 @@ function renderGuide() {
     tb.addEventListener('click', () => { journey = reduceJourney(journey, { type: 'teachback' }); renderGuide(); });
     box.appendChild(tb);
   }
-  if (isTransfer && journey.taughtBack) fb += `\n\n${teachback.prompt} ${teachback.reveal}`;
+  if (isTransfer && journey.taughtBack) {
+    // teach-back screen: only the prompt and the short model answer (the verdict and chip were already read)
+    fb = `${teachback.prompt}\n\n${teachback.reveal}`;
+    box.innerHTML = '';
+  }
   $('feedback').textContent = fb;
   // desktop: the port is the scroller - bring the active read into view on zone
   // transitions (question after acting, feedback after answering) so no chip or
@@ -1030,7 +1053,7 @@ function renderGuide() {
       if (z === 'question' && from === 'scene') {
         const qEl = document.querySelector('#answers .question');
         if (qEl) gc2.scrollTop = Math.max(0, gc2.scrollTop + qEl.getBoundingClientRect().top - gc2.getBoundingClientRect().top - 8);
-      } else if (z === 'done' && from === 'question' && hasFb) {
+      } else if (z === 'done' && from === 'question' && hasFb && !bandMQ.matches) {
         const d = $('feedback').getBoundingClientRect().bottom - gc2.getBoundingClientRect().bottom + 8;
         if (d > 0) gc2.scrollTop += d;
       }
@@ -1058,10 +1081,12 @@ function renderGuide() {
   else if (journey.step === STEP_COUNT - 1) next.innerHTML = 'Begin again <span aria-hidden="true">↺</span>';
   else next.innerHTML = 'Next <span aria-hidden="true">→</span>';
   const scroller = () => { const sh = $('sheet'); return (sh && getComputedStyle(sh).display !== 'contents') ? sh : $('guide-content'); };
-  if (fb) { $('feedback').scrollIntoView({ block: 'nearest' }); const gp = scroller(); gp.scrollTop = Math.min(gp.scrollTop + 10, gp.scrollHeight); }
+  if (fb && bandMQ.matches) { scroller().scrollTop = 0; } // landscape band: pin the question and the chosen answer; the why scrolls below them, never the other way round
+  else if (fb) { $('feedback').scrollIntoView({ block: 'nearest' }); const gp = scroller(); gp.scrollTop = Math.min(gp.scrollTop + 10, gp.scrollHeight); }
   else { scroller().scrollTop = 0; }
   $('step-title').focus({ preventScroll: true });
   buildDock();
+  fitBand();
   draw();
   schedulePreTapAlign();
   positionCue(zone);
@@ -1113,14 +1138,13 @@ $('next').addEventListener('click', () => {
 });
 $('back').addEventListener('click', () => go('back'));
 
-/* theme follows the device, live; presentation only, no journey reset */
-const themeQuery = matchMedia('(prefers-color-scheme: dark)');
-const applyDeviceTheme = () => {
-  document.documentElement.dataset.theme = themeQuery.matches ? 'dark' : '';
+/* light by default; only a saved choice turns dark on (dark is a choice, never the device default) */
+{
+  let t = '';
+  try { t = localStorage.getItem('theme') || ''; } catch (e) {}
+  document.documentElement.dataset.theme = t;
   syncPalette(); draw();
-};
-themeQuery.addEventListener('change', applyDeviceTheme);
-applyDeviceTheme();
+}
 
 /* ---------- test evidence ---------- */
 function dockCanvasRect() {
@@ -1180,17 +1204,35 @@ export function journeyEvidence() {
 }
 
 
-/* Desktop keyboard journey (standing rule): Right/Space = next, Left = back at >=900px.
-   Gated Next stays gated; ignored in inputs/buttons/dialogs and with modifiers. */
+/* Desktop keyboard journey: Right = next, Left = back at every size. Gated Next stays gated (hidden = no-op).
+   Controls swallow keys except the journey's own #next/#back; every modifier and held-key repeat is ignored;
+   Right on the last step (Begin again) is a no-op so a stray key never wipes a finished journey. */
 window.addEventListener('keydown', (e) => {
-  if (innerWidth < 900 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+  if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.repeat) return;
+  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
   const t = e.target;
-  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.tagName === 'BUTTON' || t.isContentEditable)) return;
+  const journeyBtn = t && (t.id === 'next' || t.id === 'back');
+  if (!journeyBtn && t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.tagName === 'BUTTON' || t.tagName === 'A' || t.isContentEditable)) return;
   if (document.querySelector('dialog[open]')) return;
   const fire = (id) => { const b = $(id); if (b && !b.classList.contains('gone')) { e.preventDefault(); b.click(); } };
-  if (e.key === 'ArrowRight' || e.key === ' ') fire('next');
-  else if (e.key === 'ArrowLeft') fire('back');
+  if (e.key === 'ArrowRight') { if (journey.step < STEP_COUNT - 1) fire('next'); }
+  else fire('back');
 });
+
+/* landscape-phone band: size the column from the height it actually has. If the answers do not all fit
+   above the controls (a wider font stack wraps more), the progress dots row yields so every chip rests whole. */
+const bandMQ = matchMedia('(min-width: 560px) and (max-height: 450px)');
+function fitBand() {
+  const ws = $('workshop');
+  ws.classList.remove('tight');
+  if (!bandMQ.matches) return;
+  const gc = $('guide-content'), box = $('answers');
+  if (!gc || !box || !box.lastElementChild) return;
+  const over = () => (box.getBoundingClientRect().top - gc.getBoundingClientRect().top + box.offsetHeight) > gc.clientHeight + 1; // box has no transform; chips' entrance slide does not count
+  if (over()) ws.classList.add('tight');
+}
+addEventListener('resize', () => requestAnimationFrame(fitBand));
+document.fonts && document.fonts.ready && document.fonts.ready.then(() => fitBand());
 
 /* ---------- go ---------- */
 syncPalette();
