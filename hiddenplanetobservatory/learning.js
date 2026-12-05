@@ -11,6 +11,8 @@ export const questions = {
       'The marks danced around with no pattern at all.',
     ],
     answer: 0,
+    arts: ['pile', 'drift', 'scatter'],
+    caps: ['one spot', 'drifted off', 'no pattern'],
     why: [
       'Right - nothing pulling means nothing moves. A still star is what "no hidden planet" looks like. That is our starting point.',
       'Stars do not drift like leaves - each one sits in its place unless something pulls it. Watch again: the marks pile up on one spot.',
@@ -26,6 +28,8 @@ export const questions = {
       'The telescope is wobbling, not the star.',
     ],
     answer: 0,
+    arts: ['pulled', 'broken', 'telescope'],
+    caps: ['something pulls', 'broken star', 'shaky telescope'],
     why: [
       'Yes - a pull that goes around and around, always on time. Stars do not wobble for no reason. Something is out there, pulling. Planet hunters call it the wobble method.',
       'Stars are not machines that break like that. A circle this steady, this on-time, needs a cause - and the cause is a pull.',
@@ -41,6 +45,8 @@ export const questions = {
       'We could not know - invisible things stay secret forever.',
     ],
     answer: 0,
+    arts: ['startells', 'guess', 'secret'],
+    caps: ['the star told', 'lucky guess', 'stays secret'],
     why: [
       'Exactly - you never saw the planet. You saw what the planet DID. The pull is invisible, but its push-pull on the star is not. That is how Neptune was found, and how most far-away planets are found today.',
       'This was no guess - the circle repeats right on time, and only a steady pull does that. Guessing is not needed when the evidence keeps repeating.',
@@ -56,6 +62,8 @@ export const questions = {
       'You cannot tell - wobble size says nothing.',
     ],
     answer: 0,
+    arts: ['bigheavy', 'tinyheavy', 'canttell'],
+    caps: ['big wobble, heavy', 'tiny wobble, heavy', 'cannot tell'],
     why: [
       'Right - same star, harder pull, wider swing. The wobble\'s SIZE tells you how heavy the hidden puller is. Big wobbles are easy. Small ones take patience.', // Gate 3 A (r7): raise beat 5
       'Pulling harder never means moving less. The heavy planet yanks its star around the widest circle of all.',
@@ -71,6 +79,8 @@ export const questions = {
       'Never - dots near a star prove nothing, even a hundred of them.',
     ],
     answer: 0,
+    arts: ['manymarks', 'firstmark', 'neverdots'],
+    caps: ['many marks', 'the first mark', 'never'],
     why: [
       'Yes - one mark is a dot. Three marks are dots. But twenty-four marks make a circle, and a circle is a puller. Planet hunters really do watch the same star for months and years.',
       'The first mark alone shows nothing - any star could sit there. The secret is in the pattern, and patterns need patience.',
@@ -88,6 +98,8 @@ export const transfer = {
     'The flag moves itself - cloth just dances sometimes.',
   ],
   answer: 0,
+  arts: ['flag', 'cantknow', 'magic'],
+  caps: ['the flag tells', 'cannot know', 'dances alone'],
   why: [
     'Exactly - the same trick twice. You cannot see the doer, but you can watch what it does: the flag is the star, the wind is the planet.',
     'Invisible things still push visible things. The flag IS the evidence - just like the wobbling star.',

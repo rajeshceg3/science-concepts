@@ -48,11 +48,10 @@ function stepNeeds(st) {
   }[st.id];
   return { action, question: st.transfer ? 'transfer' : st.question || null };
 }
-const WHY_ACT = {
-  watch: 'Watch first',
-  reveal: 'Show the puller first',
-  compare: 'Compare them first',
-  gust: 'Make a gust first',
+const WHY_ACT = { // r8.2 (Gate 3W): no instruction text anywhere - the zone
+  // layout itself says what is available (verb in the dock, cards when they
+  // unlock, Next only when the step is done). Kept as data only for gates.
+  watch: 'watch', reveal: 'reveal', compare: 'compare', gust: 'gust',
 };
 function questionDone(st) {
   const n = stepNeeds(st);
@@ -63,7 +62,7 @@ function zoneState(st) {
   const n = stepNeeds(st);
   if (!n) return { active: 'none', nextEnabled: true };
   if (!journey.acted[st.id]) return { active: 'scene', nextEnabled: false, why: WHY_ACT[n.action] };
-  if (!questionDone(st)) return { active: 'question', nextEnabled: false, why: 'Answer the question first' };
+  if (!questionDone(st)) return { active: 'question', nextEnabled: false, why: 'question' };
   return { active: 'done', nextEnabled: true };
 }
 function markActed() {
@@ -410,7 +409,10 @@ function draw() {
         noteRect('planetArt', ppx - 5, ppy - 5, ppx + 5, ppy + 5);
         const pl = 'the hidden one';
         // pinned clear of the orbit: follows nothing, collides with nothing
-        const py = innerWidth <= 420 ? STAGE_TOP + 26 : STAGE_TOP + 14; // narrow: below the two-line message zone
+        // r8.3 (Gate 4C): the 568 band's stage card is ~210px wide, so the
+        // message wraps to two lines there too - the label must clear it by
+        // stage width, not viewport width (it overlapped 'along.')
+        const py = SW < 300 ? STAGE_TOP + 62 : innerWidth <= 420 ? STAGE_TOP + 26 : STAGE_TOP + 14;
         inkText(sctx, pl, 24, py, 14, palette.coralInk);
         noteText('planetLab', pl, 24, py, 14);
       }
@@ -565,8 +567,8 @@ function draw() {
     }
     msg = scene.gusted
       ? (committed ? 'The wind is invisible. The flag is not.' : 'You made a gust. Look at the flag.')
-      : 'A still flag. Now make a gust of wind.';
-    caption = committed ? 'watch what the invisible pushes' : 'a still flag, then a gust';
+      : 'A still flag. The air is invisible.'; // r8.4 (your call): descriptive, never instructive
+    caption = committed ? (SW < 300 ? 'what the invisible pushes' : 'watch what the invisible pushes') : 'a still flag, then a gust'; // r8.3: one line in the band card
   }
 
   if (artTf) { sctx.restore(); artTf = null; }
@@ -857,11 +859,8 @@ function finishDock(dock) {
   const locked = zone.active !== 'scene';
   dock.classList.toggle('locked', locked);
   if (locked && zone.active === 'question') {
-    const lab = document.createElement('p');
-    lab.className = 'dock-label';
-    lab.textContent = 'Answer below to go on ↓';
-    dock.appendChild(lab);
-    // hidden-not-disabled: spent scene controls leave; the plain-text label stays
+    // r8.2 (Gate 3W): no 'Answer below' label - the cards themselves are the
+    // affordance. Spent scene controls still leave (hidden-not-disabled).
     [...dock.querySelectorAll('button')].forEach((b) => { b.classList.add('gone'); b.tabIndex = -1; });
   }
 }
@@ -900,6 +899,232 @@ function buildDock() {
     }, { pressed: scene.gusted }));
   }
   finishDock(dock);
+}
+
+
+/* ---------- visual choice cards (Dec 5: no text multiple-choice) ----------
+   Each MCQ option is a small ink drawing the learner taps; the full sentence
+   stays only as the aria-label. Deterministic seeded strokes, house palette. */
+function drawChoiceArt(canvas, key) {
+  const ctx = canvas.getContext('2d');
+  const W = 150, H = 100;
+  ctx.setTransform(2, 0, 0, 2, 0, 0); // 300x200 backing store, 150x100 art space
+  ctx.clearRect(0, 0, W, H);
+  const C = palette;
+  const seed0 = 700 + key.length * 13;
+  const dots = (pts, r, color, alpha) => {
+    ctx.save(); ctx.fillStyle = color || C.coral; if (alpha !== undefined) ctx.globalAlpha = alpha;
+    pts.forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); });
+    ctx.restore();
+  };
+  const star = (x, y, r) => {
+    ctx.save(); ctx.fillStyle = C.coral; ctx.globalAlpha = 0.14;
+    ctx.beginPath(); ctx.arc(x, y, (r || 7) + 5, 0, 7); ctx.fill(); ctx.restore();
+    ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.6;
+    inkCircle(ctx, x, y, r || 7, seed0 + 1, 0.7); ctx.restore();
+  };
+  const qmark = (x, y, size, color) => {
+    ctx.save(); ctx.font = `700 ${size || 18}px system-ui, sans-serif`;
+    ctx.fillStyle = color || C.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('?', x, y); ctx.restore();
+  };
+  const sparkle = (x, y, r, color) => {
+    ctx.save(); ctx.strokeStyle = color || C.coral; ctx.lineWidth = 1.5;
+    inkLine(ctx, x - r, y, x + r, y, x + y, 0.3); inkLine(ctx, x, y - r, x, y + r, x - y, 0.3);
+    ctx.restore();
+  };
+  const ring = (x, y, r, n, dash) => {
+    ctx.save(); ctx.strokeStyle = C.coral; ctx.lineWidth = 1.4;
+    if (dash) ctx.setLineDash([3, 4]);
+    inkCircle(ctx, x, y, r, seed0 + 3, 0.9);
+    ctx.setLineDash([]);
+    if (n) dots(Array.from({ length: n }, (_, i) => {
+      const a = (i / n) * Math.PI * 2;
+      return [x + Math.cos(a) * r, y + Math.sin(a) * r];
+    }), 2.2);
+    ctx.restore();
+  };
+  const ellipseDots = (x, y, rx, ry, n) => dots(Array.from({ length: n }, (_, i) => {
+    const a = (i / n) * Math.PI * 2;
+    return [x + Math.cos(a) * rx, y + Math.sin(a) * ry];
+  }), 2.2);
+  const flag = (x, y, magic) => {
+    ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = 2;
+    inkLine(ctx, x, y - 32, x, y + 30, seed0 + 5, 0.5); // pole
+    ctx.restore();
+    ctx.save(); ctx.fillStyle = C.coral; ctx.globalAlpha = magic ? 0.45 : 0.8;
+    ctx.beginPath(); ctx.moveTo(x, y - 32);
+    ctx.quadraticCurveTo(x + 16, y - 38, x + 30, y - 30);
+    ctx.quadraticCurveTo(x + 16, y - 22, x, y - 24);
+    ctx.closePath(); ctx.fill(); ctx.restore();
+    ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(x, y - 32);
+    ctx.quadraticCurveTo(x + 16, y - 38, x + 30, y - 30);
+    ctx.quadraticCurveTo(x + 16, y - 22, x, y - 24);
+    ctx.stroke(); ctx.restore();
+  };
+  const wind = (x, y) => {
+    ctx.save(); ctx.strokeStyle = C.sky; ctx.lineWidth = 1.4;
+    inkLine(ctx, x, y, x + 22, y - 3, seed0 + 7, 1.2);
+    inkLine(ctx, x + 3, y + 9, x + 25, y + 6, seed0 + 8, 1.2);
+    ctx.restore();
+  };
+  switch (key) {
+    case 'pile': {
+      star(75, 50);
+      dots(Array.from({ length: 8 }, (_, i) => [75 + (hash(seed0 + i) - 0.5) * 14, 50 + (hash(seed0 + 40 + i) - 0.5) * 14]), 2.4);
+      break;
+    }
+    case 'drift': {
+      star(38, 56);
+      dots(Array.from({ length: 8 }, (_, i) => [48 + i * 10, 54 - i * 2.6 + (hash(seed0 + i) - 0.5) * 3]), 2.2);
+      break;
+    }
+    case 'scatter': {
+      star(75, 50);
+      dots(Array.from({ length: 8 }, (_, i) => [22 + hash(seed0 + i * 3) * 106, 18 + hash(seed0 + i * 7) * 64]), 2.2);
+      break;
+    }
+    case 'pulled': {
+      star(62, 54);
+      ring(62, 54, 26, 0, true);
+      // arrowhead on the ring: around and around, on time
+      ctx.save(); ctx.strokeStyle = C.coral; ctx.lineWidth = 1.6;
+      const ax = 62 + Math.cos(-0.7) * 26, ay = 54 + Math.sin(-0.7) * 26;
+      inkLine(ctx, ax - 7, ay - 2, ax, ay, seed0 + 9, 0.3);
+      inkLine(ctx, ax - 2, ay - 7, ax, ay, seed0 + 10, 0.3);
+      ctx.restore();
+      ctx.save(); ctx.strokeStyle = C.coralInk; ctx.lineWidth = 1.2; ctx.setLineDash([2, 3]);
+      inkLine(ctx, 62 + 26 * 0.7, 54 - 26 * 0.7, 116, 26, seed0 + 11, 0.6);
+      ctx.setLineDash([]); ctx.restore();
+      dots([[116, 26]], 4.5, C.coral);
+      qmark(128, 16, 13, C.coralInk);
+      break;
+    }
+    case 'broken': {
+      star(75, 50);
+      ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(69, 40); ctx.lineTo(76, 47); ctx.lineTo(71, 53); ctx.lineTo(79, 60); ctx.stroke();
+      ctx.restore();
+      ctx.save(); ctx.strokeStyle = C.coral; ctx.lineWidth = 1.4;
+      [[50, 28, 38, 18], [100, 26, 112, 16], [46, 72, 34, 82], [104, 74, 116, 84]].forEach(([a, b, c, d], i) => inkLine(ctx, a, b, c, d, seed0 + 12 + i, 0.6));
+      ctx.restore();
+      dots([[36, 17], [114, 15], [32, 84], [118, 86]], 2.2);
+      break;
+    }
+    case 'telescope': {
+      ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = 2.2;
+      inkLine(ctx, 52, 62, 96, 40, seed0 + 13, 0.5); // tube
+      ctx.lineWidth = 1.6;
+      inkLine(ctx, 66, 58, 58, 84, seed0 + 14, 0.5); // tripod legs
+      inkLine(ctx, 74, 55, 82, 84, seed0 + 15, 0.5);
+      ctx.restore();
+      dots([[96, 40]], 3.2, C.ink);
+      ctx.save(); ctx.strokeStyle = C.sky; ctx.lineWidth = 1.4; // shaky arcs
+      ctx.beginPath(); ctx.arc(104, 30, 8, -0.6, 0.9); ctx.stroke();
+      ctx.beginPath(); ctx.arc(110, 24, 13, -0.6, 0.9); ctx.stroke();
+      ctx.restore();
+      break;
+    }
+    case 'startells': {
+      star(75, 50);
+      ring(75, 50, 27, 12, false);
+      break;
+    }
+    case 'guess': {
+      ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.8;
+      inkCircle(ctx, 75, 46, 24, seed0 + 16, 0.8);
+      inkLine(ctx, 61, 74, 89, 74, seed0 + 17, 0.5); // base
+      inkLine(ctx, 65, 78, 85, 78, seed0 + 18, 0.5);
+      ctx.restore();
+      qmark(75, 48, 22);
+      sparkle(102, 22, 4); sparkle(50, 20, 3);
+      break;
+    }
+    case 'secret': {
+      ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(75, 42, 12, Math.PI, 0); ctx.stroke(); // shackle
+      ctx.strokeRect ? null : null;
+      ctx.restore();
+      ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = 2;
+      const bx = 57, by = 42, bw = 36, bh = 30;
+      ctx.beginPath();
+      ctx.moveTo(bx + 5, by); ctx.lineTo(bx + bw - 5, by);
+      ctx.quadraticCurveTo(bx + bw, by, bx + bw, by + 5);
+      ctx.lineTo(bx + bw, by + bh - 5);
+      ctx.quadraticCurveTo(bx + bw, by + bh, bx + bw - 5, by + bh);
+      ctx.lineTo(bx + 5, by + bh);
+      ctx.quadraticCurveTo(bx, by + bh, bx, by + bh - 5);
+      ctx.lineTo(bx, by + 5);
+      ctx.quadraticCurveTo(bx, by, bx + 5, by);
+      ctx.stroke(); ctx.restore();
+      dots([[75, 56]], 3, C.ink);
+      ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.6;
+      inkLine(ctx, 75, 59, 75, 65, seed0 + 19, 0.2); ctx.restore();
+      break;
+    }
+    case 'bigheavy': {
+      ellipseDots(68, 44, 44, 26, 12);
+      star(68, 44, 5);
+      dots([[126, 76]], 9, C.coral, 0.85);
+      break;
+    }
+    case 'tinyheavy': {
+      ring(60, 44, 13, 8, false);
+      star(60, 44, 5);
+      dots([[118, 76]], 9, C.coral, 0.85);
+      break;
+    }
+    case 'canttell': {
+      ring(42, 44, 12, 8, false);
+      ring(88, 44, 19, 10, false);
+      qmark(65, 82, 16);
+      break;
+    }
+    case 'manymarks': {
+      star(75, 48, 5);
+      ring(75, 48, 28, 18, false);
+      break;
+    }
+    case 'firstmark': {
+      star(75, 48);
+      dots([[75, 48]], 3.4);
+      break;
+    }
+    case 'neverdots': {
+      dots([[52, 40], [78, 52], [60, 68]], 2.6);
+      ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = 2.2;
+      inkLine(ctx, 42, 30, 92, 76, seed0 + 20, 0.8);
+      inkLine(ctx, 92, 30, 42, 76, seed0 + 21, 0.8);
+      ctx.restore();
+      break;
+    }
+    case 'flag': {
+      flag(62, 52, false);
+      wind(16, 40);
+      break;
+    }
+    case 'cantknow': {
+      ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(45, 50); ctx.quadraticCurveTo(75, 26, 105, 50);
+      ctx.quadraticCurveTo(75, 74, 45, 50); ctx.closePath(); ctx.stroke();
+      ctx.restore();
+      dots([[75, 50]], 6, C.ink);
+      ctx.save(); ctx.strokeStyle = C.coralInk; ctx.lineWidth = 2.4;
+      inkLine(ctx, 48, 74, 102, 26, seed0 + 22, 0.6);
+      ctx.restore();
+      break;
+    }
+    case 'magic': {
+      flag(56, 56, true);
+      sparkle(98, 30, 5); sparkle(112, 52, 3.5); sparkle(92, 66, 4);
+      break;
+    }
+    default: {
+      qmark(75, 50, 20);
+    }
+  }
+  // the chosen marker is the CSS badge on the card, not ink on the art
 }
 
 /* ---------- journey rendering ---------- */
@@ -982,7 +1207,7 @@ function renderGuide() {
   $('step-title').textContent = (zone.active === 'scene' && st.preTitle) ? st.preTitle : st.title; // commit-before-reveal: a preTitle never presupposes what the watch will show
   const isTransfer = !!st.transfer;
   $('step-copy').textContent = isTransfer
-    ? 'Make a gust first, then answer.'
+    ? 'You cannot see the air. You can see what it pushes.' // r8.2: descriptive, never instructive
     : st.copy;
   const box = $('answers');
   box.innerHTML = '';
@@ -999,27 +1224,52 @@ function renderGuide() {
     // phones, and a visible locked chip leaks the answer shapes pre-action.
     const answered = isTransfer ? !!journey.transferFeedback : journey.answers[st.question] !== undefined;
     const chosen = isTransfer ? journey.transferChoice : journey.answers[st.question];
-    if (zone.active !== 'scene') q.choices.forEach((c, i) => {
-      // answered choices settle into static markers, not disabled buttons
-      if (answered) {
-        const d = document.createElement('div');
-        d.className = 'choice-settled' + (i === chosen ? ' chosen' : '');
-        d.textContent = c;
-        box.appendChild(d);
-        return;
-      }
-      const b = document.createElement('button');
-      b.textContent = c;
-      b.className = 'answer-enter';
-      b.addEventListener('click', () => {
-        journey = reduceJourney(journey, isTransfer
-          ? { type: 'answerTransfer', choice: i }
-          : { type: 'answer', question: st.question, choice: i });
-        renderGuide();
+    if (zone.active !== 'scene') {
+      // visual choices (Dec 5, his call: no text multiple-choice - the learner
+      // taps a picture or drags, never reads a list of sentences). The full
+      // sentence stays as the aria-label; the after-commit feedback is unchanged.
+      const grid = document.createElement('div');
+      grid.className = 'vchoices';
+      q.choices.forEach((c, i) => {
+        const art = q.arts && q.arts[i];
+        const cap = q.caps && q.caps[i];
+        const mkArt = (host) => {
+          const cv = document.createElement('canvas');
+          cv.className = 'vart'; cv.width = 300; cv.height = 200;
+          cv.setAttribute('aria-hidden', 'true');
+          host.appendChild(cv);
+          if (cap) {
+            const s = document.createElement('span');
+            s.className = 'vcap'; s.textContent = cap; s.setAttribute('aria-hidden', 'true');
+            host.appendChild(s);
+          }
+          return cv;
+        };
+        if (answered) {
+          // answered choices settle into static markers, not disabled buttons
+          const d = document.createElement('div');
+          d.className = 'choice-settled vsettled' + (i === chosen ? ' chosen ' + (i === q.answer ? 'right' : 'wrong') : '');
+          d.setAttribute('role', 'img');
+          d.setAttribute('aria-label', c + (i === chosen ? ' - your answer' : ''));
+          drawChoiceArt(mkArt(d), art);
+          grid.appendChild(d);
+          return;
+        }
+        const b = document.createElement('button');
+        b.className = 'answer-enter vchoice';
+        b.setAttribute('aria-label', c);
+        drawChoiceArt(mkArt(b), art);
+        b.addEventListener('click', () => {
+          journey = reduceJourney(journey, isTransfer
+            ? { type: 'answerTransfer', choice: i }
+            : { type: 'answer', question: st.question, choice: i });
+          renderGuide();
+        });
+        grid.appendChild(b);
+        answerEls.push(b);
       });
-      box.appendChild(b);
-      answerEls.push(b);
-    });
+      box.appendChild(grid);
+    }
   }
   let fb = '';
   if (isTransfer && journey.transferFeedback) fb = transfer.why[journey.transferChoice];
@@ -1074,15 +1324,15 @@ function renderGuide() {
   const gated = !zone.nextEnabled;
   next.classList.toggle('gone', gated);
   next.tabIndex = gated ? -1 : 0;
-  const note = $('gate-note');
-  note.hidden = !gated;
-  if (gated) note.textContent = zone.why;
+  // no disabled-looking chrome (his rule) and no instruction text (Gate 3W,
+  // r8.2): pre-answer there is no note and no hint - the hidden Next and the
+  // visible verb or cards carry the whole story.
   if (journey.step === 0) next.innerHTML = 'Start learning <span aria-hidden="true">→</span>';
   else if (journey.step === STEP_COUNT - 1) next.innerHTML = 'Begin again <span aria-hidden="true">↺</span>';
   else next.innerHTML = 'Next <span aria-hidden="true">→</span>';
   const scroller = () => { const sh = $('sheet'); return (sh && getComputedStyle(sh).display !== 'contents') ? sh : $('guide-content'); };
   if (fb && bandMQ.matches) { scroller().scrollTop = 0; } // landscape band: pin the question and the chosen answer; the why scrolls below them, never the other way round
-  else if (fb) { $('feedback').scrollIntoView({ block: 'nearest' }); const gp = scroller(); gp.scrollTop = Math.min(gp.scrollTop + 10, gp.scrollHeight); }
+  else if (fb) { $('feedback').scrollIntoView({ block: 'nearest' }); } // r8.2 (Gate 4C): no forced +10 nudge - it jumped the whole stack 10px post-answer
   else { scroller().scrollTop = 0; }
   $('step-title').focus({ preventScroll: true });
   buildDock();
@@ -1197,6 +1447,13 @@ export function journeyEvidence() {
         settled: $('workshop').classList.contains('settled'),
         bar: r($('journey-controls')),
         lastAnswer: ans.length ? r(ans[ans.length - 1]) : null,
+        choiceCards: [...document.querySelectorAll('#answers .vchoice, #answers .vsettled')].map((el) => ({
+          ...r(el),
+          settled: el.classList.contains('vsettled'),
+          chosen: el.classList.contains('chosen'),
+          cap: (el.querySelector('.vcap') || {}).textContent || null,
+          label: el.getAttribute('aria-label'),
+        })),
         viewport: { w: innerWidth, h: innerHeight },
       };
     })(),
