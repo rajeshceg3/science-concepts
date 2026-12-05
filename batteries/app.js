@@ -38,7 +38,9 @@ function makeCell(){const group=new T.Group();bench.add(group);
  // Molded terminal signs are geometry, not a tiny texture label.
  box(.17,.035,.022,white,group,[0,1.4,.296]);box(.035,.16,.023,white,group,[0,1.4,.3]);box(.17,.035,.022,white,group,[0,.08,.32]);
  const led=sphere(.035,white,group,[.14,.23,.28],12,8);const shellAccent=box(.07,.83,.018,metal,group,[-.235,.73,.16]);
- return {group,core,coreMat,terminal,sleeve,cap,base,led};}
+ const plusMat=new T.MeshBasicMaterial({color:0xff9a3c}),minusMat=new T.MeshBasicMaterial({color:0x3f8fd8});const plusDots=[],minusDots=[];
+ for(let j=0;j<8;j++){const a=j/8*Math.PI*2;const p=sphere(.036,plusMat,group,[Math.cos(a)*.252,1.16+(j%2)*.09,Math.sin(a)*.252],10,8),m=sphere(.036,minusMat,group,[Math.cos(a+.4)*.252,.36-(j%2)*.09,Math.sin(a+.4)*.252],10,8);p.castShadow=m.castShadow=false;plusDots.push(p);minusDots.push(m);}
+ return {group,core,coreMat,terminal,sleeve,cap,base,led,plusDots,minusDots};}
 const cell=makeCell();cell.group.position.set(-1.03,0,0);const spare=makeCell();spare.group.position.set(-1.65,.03,.62);spare.group.scale.setScalar(.62);spare.group.visible=false;
 const lamp=new T.Group();lamp.position.set(1.05,0,0);bench.add(lamp);
 cylinder(.29,.34,.1,ceramic,lamp,[0,.07,0]);ring(.278,.024,white,lamp,[0,.125,0]);cylinder(.22,.25,.17,ceramic,lamp,[0,.2,0]);
@@ -64,31 +66,47 @@ const looseA=sphere(.062,copper,bench,[-.72,1.71,0],16,12),looseB=sphere(.062,co
 const aStub=cylinder(.038,.038,.35,copper,bench,[-.89,1.62,0],16);aStub.rotation.z=-Math.PI/3;
 const bStub=cylinder(.038,.038,.31,copper,bench,[1.35,.24,.13],16);bStub.rotation.z=Math.PI/2;
 const dots=[];const dotMaterial=new T.MeshBasicMaterial({color:0xffce68});for(let i=0;i<12;i++){const d=sphere(.032,dotMaterial,wireGroup,[0,0,0],10,8);d.visible=false;dots.push(d);}
-const plug=new T.Group();plug.position.set(-1.55,.18,.6);bench.add(plug);plug.visible=false;
+const plug=new T.Group();plug.position.set(-1.55,.18,.6);bench.add(plug);plug.visible=false;plug.scale.setScalar(1.6);
 box(.24,.23,.17,ceramic,plug,[0,0,0]);for(const x of [-.06,.06])box(.027,.16,.035,metal,plug,[x,.18,0]);ring(.08,.023,rubber,plug,[0,-.13,0]);
 const chargerCord=makeWire(curve([[-1.55,.1,.6],[-1.7,-.01,.4],[-1.2,.02,-.45],[-.7,.1,-.5]]));chargerCord.mesh.visible=false;
 // Quiet context, no horizon strip or decorative UI.
 const moteGeo=new T.BufferGeometry(),motePositions=new Float32Array(72);for(let i=0;i<24;i++){motePositions[i*3]=(i%6-2.5)*.7;motePositions[i*3+1]=.3+Math.floor(i/6)*.65;motePositions[i*3+2]=-.65-(i%3)*.17;}moteGeo.setAttribute('position',new T.Float32BufferAttribute(motePositions,3));
 const moteMat=new T.PointsMaterial({color:0xb4a28b,size:.012,transparent:true,opacity:.25,depthWrite:false});const motes=new T.Points(moteGeo,moteMat);scene.add(motes);
 const cueMat=new T.MeshBasicMaterial({color:0x4a9399,transparent:true,opacity:.62,depthWrite:false,depthTest:false});const cue=ring(.39,.04,cueMat,bench,[0,0,0]);cue.castShadow=false;cue.renderOrder=999; /* gate fix7: a thicker ring reads at 568x320 */
+/* v9 step visuals: each step gets its own picture */
+const gauge=new T.Group();bench.add(gauge);gauge.position.set(-1.78,0,-.3);
+box(.2,1.3,.12,metal,gauge,[0,.65,0]);const gaugeSlot=box(.13,1.2,.07,rubber,gauge,[0,.65,.03]);
+const gaugeFillMat=new T.MeshBasicMaterial({color:0xf0a63c});const gaugeFill=box(.11,1,.05,gaugeFillMat,gauge,[0,.1,.08]);gaugeFill.geometry.translate(0,.5,0);gaugeFill.position.set(0,.05,.07);gaugeFill.castShadow=false;
+const pushGroup=new T.Group();bench.add(pushGroup);pushGroup.position.set(-.18,0,.5);
+const pushMat=new T.MeshBasicMaterial({color:0x2f9fb0});const pushBlocks=[0,1].map(i=>{const b=box(.2,.2,.2,pushMat,pushGroup,[0,.15+i*.24,0]);b.castShadow=false;return b;});
+const breakMat=new T.MeshBasicMaterial({color:0xd9453a,depthTest:false,transparent:true});const breakMark=new T.Group();bench.add(breakMark);breakMark.renderOrder=998;
+for(const r of [Math.PI/4,-Math.PI/4]){const b=new T.Mesh(new T.BoxGeometry(.34,.07,.03),breakMat);b.rotation.z=r;b.renderOrder=998;breakMark.add(b);}breakMark.position.set(1.46,.62,.2);breakMark.visible=false;
+const lensGroup=new T.Group();bench.add(lensGroup);lensGroup.position.set(.8,2.75,.45);lensGroup.scale.setScalar(1.5);lensGroup.visible=false;
+const lensRing=new T.Mesh(new T.TorusGeometry(.62,.035,8,48),new T.MeshBasicMaterial({color:0x4a9399}));lensGroup.add(lensRing);
+const lensDisc=new T.Mesh(new T.CylinderGeometry(.6,.6,.01,40),new T.MeshBasicMaterial({color:0x10202a,transparent:true,opacity:.78}));lensDisc.rotation.x=Math.PI/2;lensDisc.position.z=-.02;lensGroup.add(lensDisc);
+const bigCoilPts=[];for(let i=0;i<=80;i++){const u=i/80;bigCoilPts.push(new T.Vector3(-.5+u,Math.sin(u*Math.PI*10)*.12*Math.min(1,Math.min(u,1-u)*8),0));}
+const bigCoilMat=new T.MeshBasicMaterial({color:0x8a7a6a});const bigCoil=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(bigCoilPts),160,.026,6,false),bigCoilMat);bigCoil.position.z=.02;lensGroup.add(bigCoil);
+const lensDots=[];for(let i=0;i<14;i++){const d=new T.Mesh(new T.SphereGeometry(.036,10,8),new T.MeshBasicMaterial({color:0xffce68}));d.position.z=.06;lensGroup.add(d);lensDots.push(d);}
+const sparkMat=new T.MeshBasicMaterial({color:0xfff0b0,transparent:true,opacity:.9});const sparks=[];for(let i=0;i<10;i++){const d=new T.Mesh(new T.SphereGeometry(.022,8,6),sparkMat);d.position.z=.08;lensGroup.add(d);sparks.push(d);}
+const bigCoilCurve=new T.CatmullRomCurve3(bigCoilPts);
 let viewport={top:86,height:500,width:390};let viewTarget=new T.Vector3();let cameraTarget=new T.Vector3(0,1.05,0),cameraPos=new T.Vector3(3.7,3.1,7.2);
 function resize(){const top=Math.ceil($('hud').getBoundingClientRect().bottom+12),bottom=Math.ceil($('dock').getBoundingClientRect().height+6);const dr=$('dock').getBoundingClientRect(),side=dr.width<innerWidth*.9;if(side){const t2=Math.ceil($('hud').getBoundingClientRect().bottom+4);viewport={top:t2,height:Math.max(100,innerHeight-t2-8),width:Math.max(100,Math.floor(dr.left))};}else viewport={top,height:Math.max(100,innerHeight-top-bottom),width:innerWidth};renderer.setSize(innerWidth,innerHeight);camera.aspect=viewport.width/viewport.height;camera.updateProjectionMatrix();frameCamera(true);dirty=true;}
 function frameCamera(instant=false){
- const oldPosition=camera.position.clone(),oldRotation=camera.quaternion.clone(),tall=step>=4;
- const height=tall?4.1:2.8,width=4.1,fov=Math.tan(camera.fov*Math.PI/360);
- let distance=Math.max(height/(2*fov),width/(2*fov*camera.aspect))*1.02;
- cameraTarget.set(0,tall?1.5:.72,.1);
- {const bandMid=viewport.top+viewport.height/2,canvasMid=innerHeight/2,ndc=(canvasMid-bandMid)/(innerHeight/2);cameraTarget.y-=ndc*distance*fov;}
- for(let j=0;j<24;j++){
-  cameraPos.set(distance*.22,cameraTarget.y+distance*.21,distance);
-  camera.position.copy(cameraPos);camera.lookAt(cameraTarget);camera.updateMatrixWorld();
-  let fits=true;
-  for(const x of [-1.95,1.95])for(const y of [-.6,tall?3.55:2.1])for(const z of [-.95,.95]){
-   const v=new T.Vector3(x,y,z).project(camera);
-   if(Math.abs(v.x)>.96||Math.abs(v.y)>.94)fits=false;
-  }
-  if(fits)break;distance*=1.045;
+ const oldPosition=camera.position.clone(),oldRotation=camera.quaternion.clone();
+ const FOC=[{cx:-.2,hw:2.12,yh:1.85},{cx:0,hw:2.12,yh:2.15},{cx:0,hw:2.12,yh:2.15},{cx:0,hw:2.25,yh:3.75},{cx:0,hw:2.12,yh:3.65},{cx:0,hw:2.12,yh:3.65},{cx:0,hw:2.12,yh:3.65}][step];
+ const fov=Math.tan(camera.fov*Math.PI/360),yl=-.6;
+ const pts=[];for(const x of [FOC.cx-FOC.hw+.1,FOC.cx+FOC.hw-.1])for(const y of [yl,FOC.yh])for(const z of [-1,1])pts.push(new T.Vector3(x,y,z));
+ const tgt=new T.Vector3(FOC.cx,(yl+FOC.yh)/2,.1);let distance=2;
+ const place=()=>{const el=camera.aspect<.75?.5:.21;cameraPos.set(tgt.x+distance*.18,tgt.y+distance*el,tgt.z+distance);camera.position.copy(cameraPos);camera.lookAt(tgt);camera.updateMatrixWorld();};
+ const bbox=()=>{let x0=9,x1=-9,y0=9,y1=-9;for(const p of pts){const v=p.clone().project(camera);x0=Math.min(x0,v.x);x1=Math.max(x1,v.x);y0=Math.min(y0,v.y);y1=Math.max(y1,v.y);}return{x0,x1,y0,y1};};
+ for(let pass=0;pass<3;pass++){
+  distance=2;for(let j=0;j<120;j++){place();const bb=bbox();if(Math.max(Math.abs(bb.x0),Math.abs(bb.x1))<=.97&&Math.max(Math.abs(bb.y0),Math.abs(bb.y1))<=.97)break;distance*=1.04;}
+  const bb=bbox(),mx=(bb.x0+bb.x1)/2,my=(bb.y0+bb.y1)/2;
+  const right=new T.Vector3().setFromMatrixColumn(camera.matrixWorld,0),up=new T.Vector3().setFromMatrixColumn(camera.matrixWorld,1);
+  tgt.addScaledVector(right,mx*distance*fov*camera.aspect).addScaledVector(up,my*distance*fov);
  }
+ distance=2;for(let j=0;j<120;j++){place();const bb=bbox();if(Math.max(Math.abs(bb.x0),Math.abs(bb.x1))<=.97&&Math.max(Math.abs(bb.y0),Math.abs(bb.y1))<=.97)break;distance*=1.04;}
+ cameraTarget.copy(tgt);
  if(instant||reduced){viewTarget.copy(cameraTarget);camera.position.copy(cameraPos);camera.lookAt(viewTarget);}
  else{camera.position.copy(oldPosition);camera.quaternion.copy(oldRotation);}
  camera.updateMatrixWorld();dirty=true;
@@ -98,19 +116,19 @@ const ray=new T.Raycaster(),pointer=new T.Vector2();
 const model={energy:1,wireA:0,wireB:0,lit:0,series:false,mount:0,phase:0,heat:0,pulse:0,charging:false};
 const completed=Array(7).fill(false);
 const lesson=[
- {question:'Your torch lights instantly. Where was its energy waiting?',answer:'A battery stores energy. Its two different ends keep an electrical push ready.',target:'battery'},
- {question:'Here is a wire. If we connect it to the bulb, will it light?',answer:'A single wire leaves a break. It cannot keep charge moving around the circuit.',target:'wireA'},
+ {question:'Your torch lights instantly. Where was its energy waiting?',answer:'The store is inside. Orange charge piles at the top end, blue at the bottom. That split is the push.',target:'battery'},
+ {question:'Here is a wire. If we connect it to the bulb, will it light?',answer:'One wire is not enough. The red cross marks the break, so the charge cannot go round.',target:'wireA'},
  {question:'The bulb is still dark. What if the wire came all the way back?',answer:'A complete circuit lets charge keep moving through the bulb and back to the battery.',target:'wireB'},
- {question:"Where does the light's energy come from?",answer:'The battery supplies energy. The thin filament resists the current, gets hot, and glows. One battery is giving all the push this bulb has.',target:'bulb'},
- {question:'Would two batteries give this bulb a stronger push?',answer:'In series, the voltages add. In this model, more push means a brighter bulb.',target:'spare'},
- {question:'Can the light keep shining forever?',answer:'The chemical store runs down. The bulb goes dark, but the charge has not been used up.',target:'battery'},
- {question:'Can we put the energy back?',answer:'Energy, ready for another day. This rechargeable store is full, and the circuit can shine again.',target:'plug'}
+ {question:"Where does the light's energy come from?",answer:'Zoom in: charge squeezes through the thin coil, which heats and glows. The energy comes from the battery.',target:'bulb'},
+ {question:'Would two batteries give this bulb a stronger push?',answer:'Two stacked pushes are bigger than one. Charge flows faster and the bulb is brighter.',target:'spare'},
+ {question:'Can the light keep shining forever?',answer:'The store drains and the push fades. The charge is still in the wire, it just stops moving.',target:'battery'},
+ {question:'Can we put the energy back?',answer:'The charger pushes charge back the other way. The store fills up, ready to shine again.',target:'plug'}
 ];
 function setReady(value){ready=value;$('btnNext').style.visibility=value?'visible':'hidden';$('btnNext').classList.toggle('ready',value);$('hint').classList.toggle('done',value);dirty=true;}
 function finish(){completed[step]=true;setReady(true);$('callout').textContent=lesson[step].answer;if(step===6)$('btnNext').textContent='Light it again';cue.visible=false;dirty=true;}
 function beginAction(){if(ready||pending)return;const durations=[.5,.9,.9,.65,.9,2.1,1.5];pending={elapsed:reduced?-.15:-.55,duration:reduced?.001:durations[step]};model.pulse=1;cue.visible=false;dirty=true;}
 function showStep(next){step=next;pending=null;model.energy=step===6?0:1;model.wireA=step>=2?1:0;model.wireB=step>=3?1:0;model.series=step>=5;model.mount=step>=5?1:0;model.lit=step>=3&&step<6?(step>=5?1.6:1):0;model.heat=0;model.pulse=0;model.charging=false;model.phase=0;
- spare.group.visible=step>=4;plug.visible=step===6;chargerCord.mesh.visible=step===6;chargerCord.geo.setDrawRange(0,chargerCord.total);$('progress').textContent=(step+1)+' of '+lesson.length;$('progress').setAttribute('aria-label','Step '+(step+1)+' of '+lesson.length);$('callout').textContent=lesson[step].question;$('hint').textContent='';/* no instruction text: the pulsing ring on the target carries it */renderer.domElement.setAttribute('aria-label',lesson[step].question);$('btnBack').style.visibility=step===0?'hidden':'visible';const done=completed[step]===true;if(done){$('callout').textContent=lesson[step].answer;$('btnNext').textContent=step===6?'Light it again':'Next';setReady(true);cue.visible=false;}else{$('btnNext').textContent='Next';setReady(false);cue.visible=false;cueAt=clock+(reduced?.9:1.5);}frameCamera(reduced);updateModel(0);dirty=true;}
+ spare.group.visible=step>=4;plug.visible=step===6;chargerCord.mesh.visible=step===6;chargerCord.geo.setDrawRange(0,chargerCord.total);$('progress').innerHTML=lesson.map((_,i)=>'<i class="'+(i===step?'on':i<step?'past':'')+'"></i>').join('');$('progress').setAttribute('aria-label','Step '+(step+1)+' of '+lesson.length);$('callout').textContent=lesson[step].question;$('hint').textContent='';/* no instruction text: the pulsing ring on the target carries it */renderer.domElement.setAttribute('aria-label',lesson[step].question);$('btnBack').style.visibility=step===0?'hidden':'visible';const done=completed[step]===true;if(done){$('callout').textContent=lesson[step].answer;$('btnNext').textContent=step===6?'Light it again':'Next';setReady(true);cue.visible=false;}else{$('btnNext').textContent='Next';setReady(false);cue.visible=false;cueAt=clock+(reduced?.9:1.5);}frameCamera(reduced);updateModel(0);dirty=true;}
 function reset(){completed.fill(false);showStep(0);}
 function targetPosition(){switch(lesson[step].target){case'battery':return new T.Vector3(-1.03,step===5?2.35:.8,.24);case'wireA':return looseA.getWorldPosition(new T.Vector3());case'wireB':return looseB.getWorldPosition(new T.Vector3());case'bulb':return new T.Vector3(1.05,.98,0);case'spare':return spare.group.localToWorld(new T.Vector3(0,.8,0));case'plug':return plug.getWorldPosition(new T.Vector3());}}
 function updateModel(dt){if(pending){pending.elapsed+=dt;const u=Math.max(0,Math.min(1,pending.elapsed/pending.duration)),ease=u*u*(3-2*u);
@@ -120,17 +138,26 @@ function updateModel(dt){if(pending){pending.elapsed+=dt;const u=Math.max(0,Math
  if(step===3){model.lit=1+.45*Math.sin(ease*Math.PI);model.heat=ease;}
  if(step===4){model.mount=ease;if(u===1){model.series=true;model.lit=1.6;}}
  if(step===5){model.energy=1-ease;model.lit=1.6*(1-ease);}
- if(step===6){model.energy=ease;model.lit=1.6*ease;model.charging=true;}
+ if(step===6){model.energy=ease;model.lit=0;model.charging=true;}
  if(u===1){pending=null;finish();}
  }
  cell.group.scale.setScalar(1+(reduced?0:model.pulse*.035));
+ {const e=model.energy,pk=1+(reduced?0:model.pulse*.5);for(const c of [cell,spare]){c.plusDots.forEach(d=>{d.visible=e>.03;d.scale.setScalar(Math.max(.01,e*pk));});c.minusDots.forEach(d=>{d.visible=e>.03;d.scale.setScalar(Math.max(.01,e*pk));});}
+ gauge.visible=step===0||step>=4;gaugeFill.scale.y=Math.max(.001,1.15*e);gaugeFillMat.color.setRGB(.94*(.4+.6*e),.65*(.35+.65*e),.24*e);
+ const blocks=model.series?2:1+model.mount;pushGroup.visible=step!==6&&step!==5||e>.02;pushGroup.visible=step<=5;
+ pushBlocks.forEach((b,i)=>{const on=i===0?1:(step>=4?(step===4?model.mount:1):0);b.visible=on>.01&&e>.02;b.scale.setScalar(Math.max(.01,on*(.5+.5*e)));b.position.y=.15+i*.24+(i===1?(1-on)*.5:0);});
+ breakMark.visible=(step===1&&model.wireA>.98)||(step===2&&model.wireB<.98);if(breakMark.visible){breakMark.lookAt(camera.position);const bp=1+(reduced?0:Math.sin(clock*4)*.12);breakMark.scale.setScalar(bp);}
+ lensGroup.visible=step===3;if(step===3){lensGroup.lookAt(camera.position);const h=model.heat;bigCoilMat.color.setRGB(.54+.46*h,.48+.24*h-.1*h*h,.42-.3*h+.5*h*h*.3);
+  lensDots.forEach((d,i)=>{const u=(model.phase*2.5+i/lensDots.length)%1;const sq=u>.28&&u<.72;const p=bigCoilCurve.getPointAt(u);d.position.set(p.x,p.y+.0,.06);d.scale.setScalar(sq?.8:1.1);d.visible=model.wireB>.98;});
+  sparks.forEach((d,i)=>{const u=(clock*.7+i/sparks.length)%1;const a=(i/sparks.length)*Math.PI*2;const r=.18+u*.4;d.position.set(Math.cos(a)*r,Math.sin(a)*r*.9+.02,.08);d.visible=h>.15&&!reduced||h>.15&&i%2===0;d.scale.setScalar(Math.max(.01,(1-u)*h*1.3));}); }
+ }
  for(const c of [cell,spare]){c.core.scale.y=1;c.core.position.y=.72;c.coreMat.color.setRGB(.28+.63*model.energy,.3+.39*model.energy,.29-.08*model.energy);c.coreMat.emissiveIntensity=.02+model.energy*.18;}
  spare.group.position.set(-1.65+.62*model.mount,.03+1.565*model.mount,.62*(1-model.mount));spare.group.scale.setScalar(.62+.38*model.mount);
  const series=model.series;for(const [wire,active]of [[wireA,!series],[wireASeries,series]]){wire.mesh.visible=active&&model.wireA>.001;wire.geo.setDrawRange(0,Math.floor(wire.total*model.wireA));}wireB.mesh.visible=model.wireB>.001;wireB.geo.setDrawRange(0,Math.floor(wireB.total*model.wireB));looseA.visible=aStub.visible=model.wireA<.01;looseB.visible=bStub.visible=model.wireB<.98;
  const brightness=model.lit;glow.intensity=brightness*1.9;filamentMat.emissiveIntensity=brightness*2.2;filamentMat.color.set(brightness>.05?0xffcb79:0x98642e);glass.opacity=.13+brightness*.045;
- const active=model.wireA>.98;const looping=model.wireB>.98&&model.energy>.01;const path=series?stackedCurve:firstCurve;
- if(!reduced&&looping)model.phase=(model.phase+dt*(series?.16:.10))%1;
- dots.forEach((d,i)=>{d.visible=active&&(model.energy>.01);if(!d.visible)return;let u;if(looping){u=(model.phase+i/dots.length)%1;if(u<.48)d.position.copy(path.getPointAt(u/.48));else if(u<.64)d.position.copy(bulbCurve.getPointAt((u-.48)/.16));else d.position.copy(returnCurve.getPointAt((u-.64)/.36));}else{u=.98-i*.025;d.position.copy(path.getPointAt(Math.max(0,u)));}d.scale.setScalar(looping?1: .8);});
+ const active=model.wireA>.98;const closed=model.wireB>.98;const looping=closed;const path=series?stackedCurve:firstCurve;
+ if(!reduced&&looping&&model.energy>.01){const sp=(series?.16:.10)*Math.min(1,Math.sqrt(model.energy)*1.1)*(model.charging?-1:1);model.phase=(model.phase+dt*sp+1)%1;}
+ dots.forEach((d,i)=>{d.visible=active&&(model.energy>.01||closed);if(!d.visible)return;let u;if(looping){u=(model.phase+i/dots.length)%1;if(u<.48)d.position.copy(path.getPointAt(u/.48));else if(u<.64)d.position.copy(bulbCurve.getPointAt((u-.48)/.16));else d.position.copy(returnCurve.getPointAt((u-.64)/.36));}else{u=.98-i*.025;d.position.copy(path.getPointAt(Math.max(0,u)));}d.scale.setScalar(looping?1.7:1.3);dotMaterial.color.set(model.energy>.15?0xffce68:0x8b97a0);});
  cue.visible=!ready&&!pending&&clock>=cueAt;if(cue.visible){const point=targetPosition();cue.position.copy(point);const small=lesson[step].target==='wireA'||lesson[step].target==='wireB'||lesson[step].target==='plug';if(small){cue.lookAt(camera.position); /* gate fix8: face-on, not edge-on */}else{cue.rotation.set(Math.PI/2,0,0);}const size=small?.7:1; /* small targets keep the ring readable */cue.scale.setScalar(size*(reduced?1:1+Math.sin(clock*2.6)*.1));cue.material.opacity=Math.min(1,(clock-cueAt)/.6)*(reduced?.8:(small?.9:.78)+Math.sin(clock*2.6)*.12); /* the ring is the instruction: it must read at a glance */}
  motes.visible=!reduced;if(!reduced)motes.position.y=Math.sin(clock*.17)*.03;
 }
