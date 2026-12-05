@@ -3,13 +3,16 @@
 // available, and the honest limits stay visible.
 export const questions = {
   still: {
-    title: 'You watched a star with nothing pulling it for 8 whole ticks, and marked its place each tick. What did the marks show?',
+    pre: 'Nothing pulls this star. Where will the 8 marks land?', // shown before the watch/tap: a prediction only, never the result
+    title: 'Eight ticks, nothing pulling. What did the marks show?',
     choices: [
       'The star stayed put - all 8 marks piled on the same spot.',
       'The star drifted away slowly, like a leaf on water.',
       'The marks danced around with no pattern at all.',
     ],
     answer: 0,
+    arts: ['pile', 'drift', 'scatter'],
+    caps: ['one spot', 'drifted off', 'no pattern'],
     why: [
       'Right - nothing pulling means nothing moves. A still star is what "no hidden planet" looks like. That is our starting point.',
       'Stars do not drift like leaves - each one sits in its place unless something pulls it. Watch again: the marks pile up on one spot.',
@@ -17,6 +20,7 @@ export const questions = {
     ],
   },
   wobble: {
+    pre: 'Predict: where will this star\'s marks go, tick by tick?', // shown before the watch/tap: a prediction only, never the result
     title: 'This star\'s marks make a tiny circle - around and around, right on time, never stopping. What can do that to a star?',
     choices: [
       'Something keeps pulling it around - something we cannot see.',
@@ -24,6 +28,8 @@ export const questions = {
       'The telescope is wobbling, not the star.',
     ],
     answer: 0,
+    arts: ['pulled', 'broken', 'telescope'],
+    caps: ['something pulls', 'broken star', 'shaky telescope'],
     why: [
       'Yes - a pull that goes around and around, always on time. Stars do not wobble for no reason. Something is out there, pulling. Planet hunters call it the wobble method.',
       'Stars are not machines that break like that. A circle this steady, this on-time, needs a cause - and the cause is a pull.',
@@ -31,6 +37,7 @@ export const questions = {
     ],
   },
   expert: {
+    pre: 'No telescope ever saw the planet. Watch, then tell: how did you know it was there?', // shown before the watch/tap: a prediction only, never the result
     title: 'Here is the big one. No telescope ever saw the planet. So how did you know it was there?',
     choices: [
       'The star told on it - the wobble is the planet\'s pull, seen on the star.',
@@ -38,6 +45,8 @@ export const questions = {
       'We could not know - invisible things stay secret forever.',
     ],
     answer: 0,
+    arts: ['startells', 'guess', 'secret'],
+    caps: ['the star told', 'lucky guess', 'stays secret'],
     why: [
       'Exactly - you never saw the planet. You saw what the planet DID. The pull is invisible, but its push-pull on the star is not. That is how Neptune was found, and how most far-away planets are found today.',
       'This was no guess - the circle repeats right on time, and only a steady pull does that. Guessing is not needed when the evidence keeps repeating.',
@@ -45,27 +54,33 @@ export const questions = {
     ],
   },
   compare: {
-    title: 'Two stars, alike in every way. One wobbles in a big circle, the other barely wobbles at all. Which one has the heavier hidden planet?',
+    pre: 'Two stars, a light puller and a heavy one. Which star will circle wider?', // shown before the watch/tap: a prediction only, never the result
+    title: 'One star wobbles big, one barely. Which has the heavier hidden planet?',
     choices: [
-      'The big wobbler - a heavier planet pulls harder, so the star swings wider.',
+      'The big wobbler - a heavier planet pulls harder.',
       'The tiny wobbler - a heavy planet holds its star still.',
-      'You cannot tell - wobble size says nothing about the puller.',
+      'You cannot tell - wobble size says nothing.',
     ],
     answer: 0,
+    arts: ['bigheavy', 'tinyheavy', 'canttell'],
+    caps: ['big wobble, heavy', 'tiny wobble, heavy', 'cannot tell'],
     why: [
-      'Right - same star, harder pull, wider swing. The wobble\'s SIZE tells you how heavy the hidden puller is. Watch the two circles side by side.',
+      'Right - same star, harder pull, wider swing. The wobble\'s SIZE tells you how heavy the hidden puller is. Big wobbles are easy. Small ones take patience.', // Gate 3 A (r7): raise beat 5
       'Pulling harder never means moving less. The heavy planet yanks its star around the widest circle of all.',
       'The wobble is the evidence - its size is exactly what tells light pullers from heavy ones.',
     ],
   },
   patience: {
-    title: 'After just 3 marks, the sky looked ordinary - a couple of dots near a star. When did the secret actually show itself?',
+    pre: 'How many marks will it take before the secret shows?', // shown before the watch/tap: a prediction only, never the result
+    title: 'After 3 marks the sky looked ordinary. When did the secret show itself?',
     choices: [
       'Only after many patient marks - a whole circle of them, tick after tick.',
       'Right away, from the very first mark.',
       'Never - dots near a star prove nothing, even a hundred of them.',
     ],
     answer: 0,
+    arts: ['manymarks', 'firstmark', 'neverdots'],
+    caps: ['many marks', 'the first mark', 'never'],
     why: [
       'Yes - one mark is a dot. Three marks are dots. But twenty-four marks make a circle, and a circle is a puller. Planet hunters really do watch the same star for months and years.',
       'The first mark alone shows nothing - any star could sit there. The secret is in the pattern, and patterns need patience.',
@@ -75,23 +90,26 @@ export const questions = {
 };
 
 export const transfer = {
-  title: 'You cannot see the wind - no one ever has. But the flag on the pole flaps and dances. How do you know the wind is there?',
+  pre: 'You cannot see the wind. How could you tell it is there?',
+  title: 'You cannot see the wind. How do you know it is there?',
   choices: [
     'The flag tells you - the invisible wind shows itself on what it pushes.',
     'You cannot know - invisible means impossible to detect.',
     'The flag moves itself - cloth just dances sometimes.',
   ],
   answer: 0,
+  arts: ['flag', 'cantknow', 'magic'],
+  caps: ['the flag tells', 'cannot know', 'dances alone'],
   why: [
-    'Exactly - wind and flag, planet and star: the same trick twice. You cannot see the doer, but you can always watch what it does. The flag is the star; the wind is the hidden planet\'s pull.',
+    'Exactly - the same trick twice. You cannot see the doer, but you can watch what it does: the flag is the star, the wind is the planet.',
     'Invisible things still push visible things. The flag IS the evidence - just like the wobbling star.',
     'Cloth never dances by itself. A push you can see means a pusher - even one you cannot see.',
   ],
 };
 
 export const teachback = {
-  prompt: 'Tell a friend in your own words: a planet is too far away to see - so how did you find it?',
-  reveal: 'One good way to say it: I never saw the planet at all. I watched its star, mark after patient mark, until the marks drew a tiny circle. A circle that steady needs a puller - so the star told on its hidden planet. You find invisible things by watching what they pull.',
+  prompt: 'Say it to a friend: a planet is too far to see. How did you find it?',
+  reveal: 'I never saw it. I watched its star, mark after mark, until the marks drew a steady circle. A steady circle needs a puller. Watching what it pulls finds it.',
 };
 
 export const STEP_COUNT = 7; // 0 cover ... 6 transfer
