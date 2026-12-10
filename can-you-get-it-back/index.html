@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Can You Get It Back?</title>
+<meta name="description" content="Ice melts to water and freezes back to ice. A raw egg sets in the pan and never goes back. Follow the difference, look close at the bits and the strands, then run the melt and the cook yourself.">
+<meta name="theme-color" content="#F7FBFD">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23E2622B%27/%3E%3Crect x=%278%27 y=%278%27 width=%2710%27 height=%2710%27 rx=%272%27 fill=%27%23DFF1FA%27 stroke=%27%23FFFFFF%27 stroke-width=%271.4%27/%3E%3Ccircle cx=%2722%27 cy=%2722%27 r=%275%27 fill=%27%23F2B33D%27 stroke=%27%23FFFFFF%27 stroke-width=%271.2%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main id="app">
+  <section id="stage">
+    <div id="prog" role="progressbar" aria-label="Lesson progress" aria-valuemin="1" aria-valuemax="10" aria-valuenow="1"></div>
+    <div id="rail" aria-hidden="true"></div>
+    <svg id="scene" viewBox="0 0 400 480" preserveAspectRatio="xMidYMax meet" role="img" aria-label="A kitchen bench with a little freezer, a dish of ice, a pan with an egg, a piece of chocolate, a looking glass and a watching face">
+      <defs>
+        <linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="stSky0"/><stop offset="1" class="stSky1"/></linearGradient>
+      </defs>
+      <rect id="bg" x="-600" y="-1200" width="1600" height="3000" fill="url(#gSky)"/>
+      <g id="gStatic"></g>
+      <g id="gWater"></g>
+      <g id="gBadges"></g>
+    </svg>
+    <button id="hit" aria-label="Tap the marked spot"></button>
+    <button id="hit2" aria-label="Marked spot"></button>
+    <button id="hit3" aria-label="Marked spot"></button>
+    <button id="theme-btn" type="button" aria-pressed="false" aria-label="Dark mode"><svg class="moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button>
+    <button id="about-btn" type="button" aria-haspopup="dialog">About</button>
+  </section>
+  <section id="panel">
+    <h1 id="cap"></h1>
+    <div id="slot"><div id="lab">
+      <div class="ctl"><span class="end">Cold</span><input id="sT" type="range" min="0" max="100" value="50" aria-label="How hot, cold to hot"><span class="end">Hot</span></div>
+      <button id="drop" type="button">Melt it</button>
+    </div><p id="coach" role="status"></p></div>
+    <div id="dock">
+      <button id="back" aria-label="Back one card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div id="stepno" aria-hidden="true">1 / 10</div>
+      <button id="next" hidden><span class="lbl">Next</span></button>
+      <button id="reset" aria-label="Start again"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+    </div>
+  </section>
+</main>
+<div id="about" role="dialog" aria-modal="true" aria-labelledby="about-h" hidden>
+<div class="box" tabindex="-1">
+<div class="hd"><h2 id="about-h">About</h2><button id="about-x" type="button">Close</button></div>
+<div class="bd">
+<p>A short look at changes that undo and changes that do not. Ice melts to water and freezes back to ice, because the water bits only loosen and lock again. Heat a raw egg and it sets for good, because its strands tangle and stay tangled. Scientists call the first kind a reversible change and the second kind irreversible.</p>
+<p>No accounts or personal details are used; nothing about you leaves this page.</p>
+<h3>Sources</h3>
+<ul>
+<li><a class="src-link" href="https://www.bbc.co.uk/bitesize/articles/z7dcbqt" target="_blank" rel="noopener"><b>Reversible</b> BBC Bitesize, Reversible and irreversible changes</a></li>
+<li><a class="src-link" href="https://www.bbc.co.uk/bitesize/articles/z9brcwx" target="_blank" rel="noopener"><b>Irreversible</b> BBC Bitesize, What are irreversible changes?</a></li>
+<li><a class="src-link" href="https://www.ducksters.com/science/chemistry/chemical_reactions.php" target="_blank" rel="noopener"><b>New stuff</b> Ducksters, Chemistry for Kids: Chemical Reactions</a></li>
+</ul>
+<h3>Made by</h3>
+<p>Built as a small visual lesson. The bench, freezer, ice, pan and egg are drawings, and what you see inside the looking glass is a picture of an idea, not a real microscope view.</p>
+</div>
+</div>
+</div>
+<script src="main.js"></script>
+</body>
+</html>
