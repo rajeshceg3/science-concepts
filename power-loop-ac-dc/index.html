@@ -47,7 +47,7 @@
     min-height:44px;
   }
   .brand{
-    font-size:15px;letter-spacing:.14em;text-transform:uppercase;
+    font-size:16px;letter-spacing:0;text-transform:none;
     color:var(--ink-soft);font-style:italic;
   }
   #mapBtn{
@@ -201,7 +201,62 @@ svg:focus-visible,g[role=button]:focus-visible{outline:3px solid #2f7fb8;outline
 #scene svg{touch-action:none}
 [data-late]{opacity:0!important}
 text{transition:opacity .35s ease}
+
+  /* about sheet */
+  .hb{display:flex;align-items:center;gap:4px}
+  #infoBtn{min-width:44px;min-height:44px;border:none;background:transparent;color:var(--ink-soft);cursor:pointer;border-radius:50%;display:flex;align-items:center;justify-content:center}
+  #infoBtn svg{width:24px;height:24px}
+  #infoBtn:active{transform:scale(.92)}
+  #aboutOv{position:fixed;inset:0;z-index:11;background:rgba(43,38,32,.32);display:flex;align-items:flex-end;justify-content:center;animation:fadeIn .25s ease both}
+  #aboutCard{background:var(--paper);width:100%;max-width:520px;max-height:78dvh;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -8px 40px rgba(43,38,32,.25);overflow-y:auto;display:grid;gap:8px}
+  #aboutCard h2{font-size:17px;font-style:italic;color:var(--ink-soft);text-align:center;font-weight:600}
+  #aboutCard p{font-size:16px;line-height:1.4;color:var(--ink)}
+  #aboutCard .refs{display:flex;flex-direction:column}
+  #aboutCard .refs a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-size:15.5px;font-weight:700;text-decoration:underline}
+  #aboutClose{min-height:44px;border-radius:22px;border:2px solid var(--ink);background:var(--glow);color:var(--ink);font-family:var(--serif);font-size:16px;font-weight:700;cursor:pointer;position:sticky;bottom:0}
+  @media (max-width:430px){#aboutCard p{font-size:15px;line-height:1.35}}
+  @media (max-height:540px){
+    #aboutOv{align-items:center;padding:4px 8px}
+    #aboutCard{max-width:760px;border-radius:20px;grid-template-columns:minmax(0,1fr) minmax(0,.7fr);column-gap:16px;padding:10px 14px;align-content:center;max-height:calc(100dvh - 8px)}
+    #aboutCard h2{grid-column:1 / 3;font-size:16px}
+    #aboutCard #aboutText{grid-column:1;grid-row:2 / 4;font-size:14px;line-height:1.3}
+    #aboutCard .refs{grid-column:2;grid-row:2}
+    #aboutClose{grid-column:2;grid-row:3;position:static}
+  }
+
+  #themeBtn{min-width:44px;min-height:44px;border:none;background:transparent;color:var(--ink-soft);cursor:pointer;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;line-height:1;font-family:var(--serif)}
+  #themeBtn:active{transform:scale(.92)}
+  #themeBtn:focus-visible{outline:3px solid var(--dc);outline-offset:2px}
+  html[data-theme="dark"]{color-scheme:dark}
+  html[data-theme="dark"]{
+    --paper:#1d1a16;--paper-deep:#2a241c;--ink:#f3eadb;--ink-soft:#cfc3ad;--ink-faint:#85785f;
+    --ac:#f08a45;--ac-deep:#f6a56b;--dc:#4a9fd6;--dc-deep:#86c1ec;--copper:#d9964f;--glow:#f6c453;
+  }
+  html[data-theme="dark"] body::before{opacity:.35;mix-blend-mode:screen}
+  html[data-theme="dark"] #nextBtn,html[data-theme="dark"] .maprow.now .n{color:#1d1a16}
+  html[data-theme="dark"] #aboutClose{color:#1d1a16;border-color:#f3eadb}
+  html[data-theme="dark"] #nextBtn{box-shadow:0 3px 14px rgba(240,138,69,.3)}
+  html[data-theme="dark"] .dot.now i{box-shadow:0 0 0 3px rgba(240,138,69,.28)}
+  html[data-theme="dark"] #overlay,html[data-theme="dark"] #aboutOv{background:rgba(0,0,0,.55)}
+  html[data-theme="dark"] #aboutCard,html[data-theme="dark"] #sheet{box-shadow:0 -8px 40px rgba(0,0,0,.55)}
+  html[data-theme="dark"] svg [stroke="#2b2620"]{stroke:#f3eadb}
+  html[data-theme="dark"] svg [fill="#2b2620"]{fill:#f3eadb}
+  html[data-theme="dark"] svg [fill="#5c5347"],html[data-theme="dark"] svg [fill="#6b5d49"]{fill:#cfc3ad}
+  html[data-theme="dark"] svg [stroke="#5c5347"]{stroke:#cfc3ad}
+  html[data-theme="dark"] svg [fill="#f1e8d7"]{fill:#3a3127}
+  html[data-theme="dark"] svg [fill="#e8dcc4"]{fill:#4b4032}
+  html[data-theme="dark"] svg [fill="#efe6d2"]{fill:#40362a}
+  html[data-theme="dark"] svg [fill="#f8f2e7"]{fill:#1d1a16}
+  html[data-theme="dark"] svg [stroke="#f8f2e7"]{stroke:#1d1a16}
+  html[data-theme="dark"] svg [fill="#c85f1c"]{fill:#f6a56b}
+  html[data-theme="dark"] svg [fill="#1f6392"]{fill:#86c1ec}
+  html[data-theme="dark"] svg [fill="#e8762d"]{fill:#f08a45}
+  html[data-theme="dark"] svg [stroke="#e8762d"]{stroke:#f08a45}
+  html[data-theme="dark"] svg [fill="#2f7fb8"]{fill:#4a9fd6}
+  html[data-theme="dark"] svg [stroke="#2f7fb8"]{stroke:#4a9fd6}
+  html[data-theme="dark"] svg [stroke="#a2947f"]{stroke:#85785f}
 </style>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('pl-theme')==='dark'?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -229,11 +284,17 @@ text{transition:opacity .35s ease}
 
 <header>
   <div class="brand">The Power Loop</div>
+  <span class="hb">
+  <button id="infoBtn" aria-label="About this lab" title="About">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>
+  </button>
+  <button id="themeBtn" type="button" aria-pressed="false" aria-label="Switch to dark" title="Switch to dark"><span aria-hidden="true">&#9790;</span></button>
   <button id="mapBtn" aria-label="Open journey map" title="Journey map">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
       <path d="M9 4 4 6v14l5-2 6 2 5-2V4l-5 2-6-2z"/><path d="M9 4v14M15 6v14"/>
     </svg>
   </button>
+  </span>
 </header>
 <div class="progress"><div id="dots" aria-hidden="true"></div></div>
 <main><div id="scene" aria-live="polite"></div></main>
@@ -250,6 +311,18 @@ text{transition:opacity .35s ease}
   <div id="sheet" role="dialog" aria-modal="true" aria-label="Journey map">
     <h2>The whole journey</h2>
     <div id="mapList"></div>
+  </div>
+</div>
+
+<div id="aboutOv" hidden>
+  <div id="aboutCard" role="dialog" aria-modal="true" aria-label="About">
+    <h2>About this lab</h2>
+    <p id="aboutText">Power from a wall socket swings back and forth, round and round. That is alternating current, or AC. A battery pushes the same way all the time. That is direct current, or DC. A small part called a rectifier turns the swinging kind into the steady kind, so your phone and your lamp can use it.</p>
+    <p class="refs">
+      <a href="https://en.wikipedia.org/wiki/Alternating_current" target="_blank" rel="noopener">Wikipedia: Alternating current</a>
+      <a href="https://en.wikipedia.org/wiki/Direct_current" target="_blank" rel="noopener">Wikipedia: Direct current</a>
+    </p>
+    <button id="aboutClose" type="button">Close</button>
   </div>
 </div>
 
@@ -315,7 +388,7 @@ const selfState={mistakes:0,quiz:0,orderDone:false};
 /* ---------------- steps ---------------- */
 const steps = [
 
-/* 1 — the hook */
+/* 1 - the hook */
 {
   title:"How does power reach a lamp?",
   caption:"Every time you switch on a lamp, you finish a journey that began hundreds of kilometres away. What we are trying to understand: how that power gets to you, and why it changes form on the way.",
@@ -363,7 +436,7 @@ const steps = [
   }
 },
 
-/* 2 — current */
+/* 2 - current */
 {
   title:"What is actually moving inside the wire?",
   lead:"Drag along the wire and watch what is inside it.",
@@ -405,7 +478,7 @@ const steps = [
   }
 },
 
-/* 3 — DC */
+/* 3 - DC */
 {
   title:"What makes the bits move at all?",
   caption:"A battery pushes the bits in one direction only, round and round. A steady one-way flow like this is called direct current, or DC.",
@@ -455,7 +528,7 @@ const steps = [
   }
 },
 
-/* 4 — AC tide */
+/* 4 - AC tide */
 {
   title:"Does the wall socket push like a battery?",
   caption:"The push from a wall socket reverses itself many times a second. The bits never travel far; they shuffle back and forth, right where they are. A push that keeps turning around is alternating current, or AC.",
@@ -497,7 +570,7 @@ const steps = [
   }
 },
 
-/* 5 — why two kinds */
+/* 5 - why two kinds */
 {
   title:"So why are there two kinds?",
   caption:"Batteries are born of chemistry, and chemistry pushes one way. Power stations are born of spinning, and spinning naturally sways.",
@@ -534,7 +607,7 @@ const steps = [
     function pick(w){
       dc.setAttribute("opacity",w==="dc"?"1":"0.2");
       ac.setAttribute("opacity",w==="ac"?"1":"0.2");
-      label.textContent = w==="dc" ? "chemistry pushes one way — DC" : "spinning sways back and forth — AC";
+      label.textContent = w==="dc" ? "chemistry pushes one way: DC" : "spinning sways back and forth: AC";
       label.setAttribute("fill", w==="dc" ? "#1f6392" : "#c85f1c");
     }
     root.querySelector("#batBtn").addEventListener("pointerdown",()=>pick("dc"));
@@ -542,7 +615,7 @@ const steps = [
   }
 },
 
-/* 6 — turbine */
+/* 6 - turbine */
 {
   title:"Where does a station's spin come from?",
   lead:"Something has to turn the blades. Drag them around and see what turns them.",
@@ -583,12 +656,12 @@ const steps = [
   }
 },
 
-/* 7 — alternator */
+/* 7 - alternator */
 {
   title:"How does spinning become a push?",
   lead:"A magnet sits inside a coil of wire. Spin it and see what happens to the bulb.",
   caption:"A magnet spinning inside a coil of wire drags the electrons back and forth. Rotation itself becomes alternating current.",
-  hint:"Spin the magnet — watch the bulb.",
+  hint:"Spin the magnet, watch the bulb.",
   svg:`
   <svg viewBox="0 0 400 300" role="img" aria-label="Magnet spinning inside a coil, lighting a bulb">
     <g filter="url(#wobbleSoft)" fill="none" stroke="#b8722e" stroke-width="5" stroke-linecap="round">
@@ -630,10 +703,10 @@ const steps = [
   }
 },
 
-/* 8 — spinning makes a wave */
+/* 8 - spinning makes a wave */
 {
   title:"What does one full turn make?",
-  caption:"As the magnet turns, its push climbs, dies away, then returns in reverse — a smooth wave. One full turn, one full wave.",
+  caption:"As the magnet turns, its push climbs, dies away, then returns in reverse. It is a smooth wave. One full turn, one full wave.",
   lead:"Turn the rotor and watch the line it draws.",
   hint:"Scrub the rotor and watch the wave.",
   svg:`
@@ -683,7 +756,7 @@ const steps = [
   }
 },
 
-/* 9 — voltage pushes */
+/* 9 - voltage pushes */
 {
   title:"How hard is the push?",
   caption:"To send power far, we need two names. Voltage is how hard the push is; current is how much flows because of it. Lean on the push, and the parade hurries.",
@@ -723,7 +796,7 @@ const steps = [
   }
 },
 
-/* 10 — distance is costly */
+/* 10 - distance is costly */
 {
   title:"Why does far-away power fade?",
   caption:"Every wire resists the flow a little, and resistance leaks energy as heat. Stretch the journey, and less and less arrives.",
@@ -779,12 +852,12 @@ const steps = [
   }
 },
 
-/* 11 — step-up transformer */
+/* 11 - step-up transformer */
 {
   title:"How can the same power travel farther?",
   caption:"Two coils around one iron core. Many more loops on the far side, and the same power leaves as a tiny flow under enormous push.",
   lead:"Slide to change the loops on the far side. Watch the numbers beside the coils.",
-  hint:"Drag the slider — count the loops.",
+  hint:"Drag the slider, count the loops.",
   svg:`
   <svg viewBox="0 0 400 300" role="img" aria-label="A step-up transformer">
     <g filter="url(#wobbleSoft)">
@@ -823,7 +896,7 @@ const steps = [
   }
 },
 
-/* 12 — high-voltage highway */
+/* 12 - high-voltage highway */
 {
   title:"Why ride a giant push across the country?",
   caption:"Thin flow under giant push barely warms the wire at all. The energy rides the pylons across the whole country, almost intact.",
@@ -846,7 +919,7 @@ const steps = [
   }
 },
 
-/* 13 — step-down */
+/* 13 - step-down */
 {
   title:"What tames the giant push for your street?",
   caption:"A last transformer on the pole trades the giant push back for a gentle one: 230 volts, calm enough for a home.",
@@ -886,7 +959,7 @@ const steps = [
   }
 },
 
-/* 14 — at the wall */
+/* 14 - at the wall */
 {
   title:"What finally arrives at your wall?",
   caption:"What waits at the socket is the same restless tide, reversing itself fifty times every second, patient behind the plastic.",
@@ -930,7 +1003,7 @@ const steps = [
   }
 },
 
-/* 15 — gadgets speak DC */
+/* 15 - gadgets speak DC */
 {
   title:"Can your gadgets drink the tide?",
   caption:"They cannot. Phones, laptops, and LEDs are built on chips, and chips demand a steady one-way flow. The wall's tide must be translated first.",
@@ -968,10 +1041,10 @@ const steps = [
   }
 },
 
-/* 16 — rectifier */
+/* 16 - rectifier */
 {
   title:"How do you turn a tide into one-way flow?",
-  caption:"Four diodes stand like turnstiles. Whichever way the tide pushes, they steer it through the same door — every backward half folds forward.",
+  caption:"Four diodes stand like turnstiles. Whichever way the tide pushes, they steer it through the same door. Every backward half folds forward.",
   lead:"Watch the wave pass the four gates. Drag to slow time.",
   hint:"Watch the wave. Drag to slow time.",
   svg:`
@@ -986,8 +1059,8 @@ const steps = [
     <text x="242" y="154" font-size="13.5" font-style="italic" fill="#5c5347" font-family="Georgia,serif">four one-way gates</text>
     <path id="outWave" fill="none" stroke="#2f7fb8" stroke-width="3" stroke-linecap="round"/>
     <text x="30" y="290" font-size="13.5" font-style="italic" fill="#1f6392" font-family="Georgia,serif">pulsing DC</text>
-    <circle id="inDot" r="6" fill="#e8762d" stroke="#2b2620" stroke-width="1.8"/>
-    <circle id="outDot" r="6" fill="#2f7fb8" stroke="#2b2620" stroke-width="1.8"/>
+    <circle id="inDot" cx="44" cy="80" r="6" fill="#e8762d" stroke="#2b2620" stroke-width="1.8"/>
+    <circle id="outDot" cx="44" cy="240" r="6" fill="#2f7fb8" stroke="#2b2620" stroke-width="1.8"/>
   </svg>`,
   setup(root){
     const svg=root.querySelector("svg");
@@ -1016,10 +1089,10 @@ const steps = [
   }
 },
 
-/* 17 — capacitor smoothing */
+/* 17 - capacitor smoothing */
 {
   title:"How do the pulses settle into calm DC?",
-  caption:"A capacitor is a little tank that fills at each pulse and leaks between them. Bigger tank, flatter stream — the pulses settle into true DC.",
+  caption:"A capacitor is a little tank that fills at each pulse and leaks between them. Bigger tank, flatter stream. The pulses settle into true DC.",
   lead:"Drag the tank wall and watch the pulses.",
   hint:"Drag the tank wall to grow it.",
   svg:`
@@ -1069,10 +1142,10 @@ const steps = [
   }
 },
 
-/* 18 — the whole loop */
+/* 18 - the whole loop */
 {
   title:"What is the whole journey, from spin to glow?",
-  caption:"Spin, wave, step up, travel, step down, socket, translate — glow. That is the journey hiding behind every light around you.",
+  caption:"Spin, wave, step up, travel, step down, socket, translate, glow. That is the journey hiding behind every light around you.",
   hint:"Tap any stage to revisit it.",
   svg:`
   <svg viewBox="0 0 400 300" role="img" aria-label="The journey map from generator to gadget">
@@ -1100,7 +1173,7 @@ const steps = [
   }
 },
 
-/* 19 — self-check: order */
+/* 19 - self-check: order */
 {
   title:"Can you trace the loop in order?",
   caption:"Tap the stages in the order electricity meets them, from the first spin to your phone.",
@@ -1136,12 +1209,12 @@ const steps = [
           g.querySelector(".badgeT").setAttribute("opacity","1");
           g.querySelector("circle").setAttribute("stroke","#2f7fb8");
           expect++;
-          if(expect>5){ msg.textContent="From spin to socket — the loop is yours."; msg.setAttribute("fill","#1f6392"); selfState.orderDone=true; }
-          else msg.textContent=["","Yes — it begins with a spin.","Then the push is raised.","Across the country it goes.","Gentled for the street.","…"][expect-1];
+          if(expect>5){ msg.textContent="From spin to socket, the loop is yours."; msg.setAttribute("fill","#1f6392"); selfState.orderDone=true; }
+          else msg.textContent=["","Yes, it begins with a spin.","Then the push is raised.","Across the country it goes.","Gentled for the street.","…"][expect-1];
         }else{
           selfState.mistakes++;
           g.classList.remove("shake"); void g.getBoundingClientRect(); g.classList.add("shake");
-          msg.textContent = expect===1 ? "Not yet — where does the journey begin?" : "Not yet — what comes next in the journey?";
+          msg.textContent = expect===1 ? "Not yet. Where does the journey begin?" : "Not yet. What comes next in the journey?";
           msg.setAttribute("fill","#d94f2b");
           setTimeout(()=>{ if(expect<=5) msg.setAttribute("fill","#5c5347"); },900);
         }
@@ -1150,7 +1223,7 @@ const steps = [
   }
 },
 
-/* 20 — self-check: AC or DC + summary */
+/* 20 - self-check: AC or DC + summary */
 {
   title:"Last check: AC or DC?",
   caption:"Four quick calls. Then the loop is complete.",
@@ -1173,7 +1246,7 @@ const steps = [
       <path d="${sinePath(80,120,240,22,1.5)}" fill="none" stroke="#e8762d" stroke-width="3" stroke-linecap="round" filter="url(#wobbleSoft)"/>
       <path d="M80 196 H320" stroke="#2f7fb8" stroke-width="3.5" stroke-linecap="round"/>
       <text id="finalScore" x="200" y="66" text-anchor="middle" font-size="20" font-weight="700" fill="#2b2620" font-family="Georgia,serif"></text>
-      <text x="200" y="252" text-anchor="middle" font-size="20" font-style="italic" fill="#5c5347" font-family="Georgia,serif" textLength="380" lengthAdjust="spacingAndGlyphs">the tide and the river — one loop, both yours</text>
+      <text x="200" y="252" text-anchor="middle" font-size="20" font-style="italic" fill="#5c5347" font-family="Georgia,serif" textLength="380" lengthAdjust="spacingAndGlyphs">the tide and the river: one loop, both yours</text>
     </g>
   </svg>`,
   setup(root){
@@ -1192,9 +1265,9 @@ const steps = [
         live.setAttribute("opacity","0"); live.style.pointerEvents="none";
         done.setAttribute("opacity","1");
         const total=selfState.quiz;
-        fin.textContent = total>=3 ? `${total} of 4 — you hold the whole loop.`
-          : total>=2 ? `${total} of 4 — the loop is nearly yours.`
-          : `${total} of 4 — walk the loop once more.`;
+        fin.textContent = total>=3 ? `${total} of 4: you hold the whole loop.`
+          : total>=2 ? `${total} of 4: the loop is nearly yours.`
+          : `${total} of 4: walk the loop once more.`;
         hintEl.textContent = total>=3 ? "Every light around you: you know its journey." : "Step back anytime and replay any stage.";
         return;
       }
@@ -1203,7 +1276,7 @@ const steps = [
     function answer(a){
       if(i>=items.length)return;
       if(a===items[i].a){ selfState.quiz++; qSub.textContent="Yes."; }
-      else qSub.textContent = items[i].a==="AC" ? "This one sways — AC." : "This one flows one way — DC.";
+      else qSub.textContent = items[i].a==="AC" ? "This one sways: AC." : "This one flows one way: DC.";
       i++;
       setTimeout(show, 650);
     }
@@ -1348,6 +1421,16 @@ nextBtn.addEventListener("click",next);
 backBtn.addEventListener("click",prev);
 mapBtn.addEventListener("click",()=>{overlay.hidden=false;});
 function closeOverlay(){overlay.hidden=true;}
+const aboutOv=$("#aboutOv"), aboutCard=$("#aboutCard"), aboutClose=$("#aboutClose"), infoBtn=$("#infoBtn"); let aboutPrior=null;
+function openAbout(){aboutPrior=document.activeElement;aboutOv.hidden=false;aboutCard.scrollTop=0;aboutClose.focus({preventScroll:true});}
+function closeAbout(){aboutOv.hidden=true;aboutCard.scrollTop=0;if(aboutPrior)aboutPrior.focus();}
+infoBtn.addEventListener("click",openAbout);
+aboutClose.addEventListener("click",closeAbout);
+aboutOv.addEventListener("click",e=>{if(e.target===aboutOv)closeAbout();});
+aboutOv.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){closeAbout();return;}
+  if(e.key==="Tab"){const l=[...aboutOv.querySelectorAll("a,button")],i=l.indexOf(document.activeElement);e.preventDefault();l[(i+(e.shiftKey?-1:1)+l.length)%l.length].focus();}
+});
 overlay.addEventListener("click",e=>{if(e.target===overlay)closeOverlay();});
 
 /* guarded keyboard navigation */
@@ -1357,6 +1440,7 @@ document.addEventListener("keydown",e=>{
   const f=document.activeElement;
   const onBtn=f&&f.tagName==="BUTTON";
   const navBtn=f&&(f===nextBtn||f===backBtn||f===mapBtn);
+  if(!aboutOv.hidden)return;
   if(!overlay.hidden){
     if(e.key==="Escape")closeOverlay();
     return;
@@ -1424,5 +1508,6 @@ addEventListener("hashchange",()=>{const i=parseInt((location.hash||"").replace(
 current=Math.min(steps.length-1,Math.max(0,parseInt((location.hash||"").replace("#",""),10)||0));
 render();
 </script>
+<script>(()=>{const b=document.getElementById('themeBtn');if(!b)return;const r=document.documentElement;const paint=()=>{const d=r.dataset.theme==='dark';b.setAttribute('aria-pressed',String(d));b.setAttribute('aria-label',d?'Switch to light':'Switch to dark');b.title=d?'Switch to light':'Switch to dark';b.firstElementChild.innerHTML=d?'&#9728;':'&#9790;'};b.addEventListener('click',()=>{r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('pl-theme',r.dataset.theme)}catch(e){}paint()});paint()})();</script>
 </body>
 </html>
