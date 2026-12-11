@@ -2,6 +2,8 @@
 
 Fleet rule: edit the app folder in this category repo first. This repo's main always equals what is live. Never edit a live site directly.
 
+Cue rule (fleet-wide): **the cue's wait scales with the sentence, and the copy recedes to .70 while the ring is up.** Never a flat dwell; never below .70, which is where body text still clears AA in both themes; never hide the sentence. A cue that marks an answer belongs on the question phase; a cue that marks a tap target keeps its place and gets the wait plus the fade. Old pattern to grep: `CUE_DWELL`, `+ CUE_DWELL`, `performance.now() + (RM2 ? 900 : 1500)`. Full text: `science-concepts/KIDS-APP-STANDARDS.md` § Cue timing and the question sentence.
+
 Update loop for any app:
 
 1. Pull this repo. Re-verify the folder still equals live before editing: `scripts/verify-live.sh <folder> <live-url>` (catches drift if someone touched the live site or a bound mirror repo).
