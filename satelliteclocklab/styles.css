@@ -111,7 +111,7 @@ button:focus-visible, summary:focus-visible, a:focus-visible {
 /* hidden-not-disabled (gate r4): a locked dock action leaves the layout instead of
    fading in place; the dock-label carries the why. An ENABLED re-run button in a
    locked dock is a live control and keeps full opacity. */
-#scene-dock.locked button:disabled { visibility: hidden; } /* fixed slot, not display:none: the dock height feeds stageBox().availH, and collapsing it re-scales the scene art (fastsat 320 overlap regression) */
+#scene-dock.locked button.not-ready { visibility: hidden; } /* fixed slot, not display:none: the dock height feeds stageBox().availH, and collapsing it re-scales the scene art (fastsat 320 overlap regression) */
 .dock-label { flex-basis: 100%; text-align: center; font-size: 14px; opacity: 0.72; }
 #next:disabled { opacity: 0.7; box-shadow: none; cursor: default; }
 /* answered: the two unchosen chips hide (hide-not-disable, gate r5); the chosen
@@ -547,7 +547,7 @@ h1:focus { outline: none; }
      already carries the why, so the locked dock collapses entirely and the art
      keeps its height budget (availH feeds the scene scale) */
   #scene-dock.locked .dock-label { display: none; }
-  #scene-dock.locked button:disabled { display: none; }
+  #scene-dock.locked button.not-ready { display: none; }
 
   /* r10 Gate-4 BLOCKER fix: the 255px column can never fit title + question +
      3 chips (needs ~250px; the port had 91-179px), so a real tap could not
@@ -599,7 +599,7 @@ h1:focus { outline: none; }
   #workshop.settled #step-title { display: none; }
   /* r11 item A: the settled sheet is a column now - the two-line gate-note
      costs the port a whole chip. The question row + chips + the feedback line
-     carry the ask ('Make your guess first' / 'pick once more'). */
+     carry the ask ('Your guess comes first' / 'pick once more'). */
   #workshop.settled #gate-note { display: none; }
   #workshop.settled.replay #guide { position: absolute; inset: 0; overflow: hidden; }
   #workshop.settled.replay #sheet { display: none; }
@@ -662,3 +662,314 @@ h1:focus { outline: none; }
 
 /* v5 (Gate 3: no cap-and-scroll feedback): the re-pick state shares the guess layout, so its one-line acknowledgement is set compact enough to sit fully above the bar at 320x568 */
 #workshop.preguess #feedback { font-size: 16px; line-height: 1.35; margin: 8px 0 0; }
+
+/* SC v2.2: About o=0 - fleet template cure 61b1d030 adapted (#sheetCard->#about, #btnCloseSheet->#about-close) */
+#about{max-height:none;overflow:visible;padding:16px}
+#about h2{font-size:20px;margin:0 0 8px}
+#about h3{font-size:15px;margin:10px 0 4px}
+#about p{font-size:14px;line-height:1.4;margin:0 0 8px}
+#about .refs{font-style:italic;margin:0 0 8px}
+#about .refs .src-link{display:inline-flex;align-items:center;min-height:44px;font-style:normal;text-decoration:underline;line-height:1.2}
+#about-close{margin-top:4px;min-height:44px}
+@media (max-width:360px){
+ #about{padding:10px 14px}
+ #about h2{font-size:16px;margin:0 0 4px}
+ #about p{font-size:14px;line-height:1.15;margin:0 0 2px}
+ #about h3{font-size:14px;margin:4px 0 2px}
+ #about-close{min-height:44px;margin-top:4px}
+}
+@media (max-height:420px){
+ #about{max-width:none;width:calc(100% - 8px);margin:0 4px;padding:3px 12px;border-radius:14px;column-count:2;column-gap:12px}
+ #about h2{column-span:all;font-size:15px;margin:0 0 2px}
+ #about p{font-size:14px;line-height:1.1;margin:0}
+ #about h3{font-size:14px;margin:0}
+ #about .refs br{display:none}
+ #about .refs .src-link{display:flex;margin:0}
+ #about-close{display:block;column-span:all;width:100%;min-height:44px;margin-top:0}
+}
+
+/* SC v2.3: mid-step About shows the step text instead of the cover copy (3E hold on v2.2:
+   stacked cover+more overflowed 320x568 and 568x320 with Close unreachable). Generalizes to
+   any cured app whose About stacks cover+step text. */
+#about.step-mode #about-cover { display: none; }
+
+/* v2.4 (Gate 4B item 1): teach-back finale is a one-focus state - Begin again
+   is the only control possible now, so Back / restart / Show-it-again and the
+   scene dock's replay chip leave the bar (display:none, no ghost boxes). The
+   page must not scroll and every visible control stays on screen. */
+body.finale #journey-controls .actions > *:not(#next) { display: none !important; }
+body.finale #scene-dock { display: none; }
+
+/* v2.4 (Gate 4B item 2a): the settle-fit spacer is grown during a verdict and
+   never reset, so it leaked into the next step's guess sheet (93px dead space
+   under the transfer ask at 800x600, pushing it 430/337). It only earns its
+   height in settled verdicts; in the guess sheet it is stale. */
+#workshop.preguess .land-spacer { display: none !important; }
+
+/* v2.4 (Gate 4B item 2a): ask screens at 800x600 - the guide port inner-scrolled
+   (493/329) and parked the third answer under the clip, hit-testing to Restart.
+   Compact the tier so question + three chips fit whole with no inner scroll. */
+@media (min-width: 761px) and (max-height: 600px) {
+  header { padding: 6px 24px; }
+  #workshop { height: calc(100svh - 74px); min-height: 0; box-sizing: border-box; padding-bottom: 8px; } /* v2.4: fixed height, no page growth - v3's grow-the-page finale is superseded by the no-page-scroll ruling */
+  #workshop.settled h1, #workshop.preguess h1 { font-size: 22px; margin-bottom: 6px; } /* v2.4: match the desktop settled tier's specificity - the guess state carries both classes, so a bare h1 lost to clamp(28px) */
+  h1 { font-size: 22px; margin-bottom: 6px; }
+  #step-copy, #feedback { font-size: 15px; }
+  #guide { padding-top: 2px; }
+  #answers { gap: 6px; }
+  #answers .question { font-size: 15px; line-height: 1.3; }
+  #answers button, #answers .choice-settled { font-size: 14px; line-height: 1.25; padding: 6px 10px; min-height: 44px; }
+  #guide-content { padding-bottom: 2px; }
+  #journey-controls { margin-top: 6px; }
+  #journey-controls .actions .icon { height: 44px; min-height: 44px; }
+  #next { padding: 6px 10px; }
+  #progress { margin-bottom: 4px; }
+}
+
+/* v2.4 (Gate 4B item 2b): 1280x800 ask screens inner-scrolled 10px (443/433).
+   Shave the slack in the preguess column. */
+@media (min-width: 761px) and (min-height: 601px) {
+  #workshop.preguess h1 { margin-bottom: 10px; }
+  #workshop.preguess #answers { gap: 8px; }
+  #guide-content { padding-bottom: 2px; } /* v2.4: 6px left the asks inner-scrolling by 4px at 1280x800 */
+}
+
+/* v2.4 (Gate 4B item 1): zero page scroll at the teach-back finale. v3's
+   grow-the-page finale (<=900px) is superseded by the no-page-scroll ruling:
+   the guide becomes the in-viewport reading window under the 72px ribbon
+   (the reveal is a reading state - it rests at its first line and scrolls
+   inside the window), the bar pins to the window's bottom edge, and the
+   one-focus rule (body.finale, above) leaves Begin again as the only
+   control. Mirrors the short-landscape tier's normal settled pattern:
+   sheet display:contents, guide-content as the flex port, bar static. */
+@media (max-width: 900px) {
+  body:has(#workshop.settled.finale), html:has(#workshop.settled.finale) { overflow: hidden !important; height: 100% !important; }
+  body #workshop.settled.finale:not(.replay) { height: calc(100svh - 88px) !important; min-height: 0 !important; overflow: hidden !important; }
+  body #workshop.settled.finale:not(.replay) #guide { position: absolute !important; left: 0; right: 0; top: 78px; bottom: 0; margin-top: 0 !important; min-height: 0 !important; overflow: hidden !important; display: flex !important; flex-direction: column; padding: 4px 12px 0; }
+  body #workshop.settled.finale:not(.replay) #sheet { display: contents !important; }
+  body #workshop.settled.finale:not(.replay) #guide-content { flex: 1; min-height: 0; overflow-y: auto !important; overscroll-behavior: contain; padding-bottom: 8px; }
+  body #workshop.settled.finale:not(.replay) #journey-controls { position: static !important; flex: none; margin-top: 0 !important; padding: 8px 0 max(12px, env(safe-area-inset-bottom)); background: var(--paper); }
+}
+@media (orientation: landscape) and (max-height: 540px) and (max-width: 900px) {
+  body #workshop.settled.finale:not(.replay) { height: calc(100svh - 52px) !important; } /* the short-landscape header is shorter */
+}
+
+/* v2.5 (Gate 4B HOLD 8.6 item 2): at the teach-back beats the model stage
+   leaves entirely - no ribbon, no caption strip, no fragments peeking at the
+   guide edge - and the freed space goes to the reading column, which centres
+   vertically (auto margins collapse to 0 if the text ever fills the port, so
+   the first line can never clip) and caps its measure on wide screens. */
+body.finale #model-stage { display: none !important; }
+body.finale #workshop.settled.finale:not(.replay) #guide { top: 0 !important; }
+body.finale #guide-content { display: flex; flex-direction: column; }
+body.finale #guide-content > #step-title { margin-top: auto; }
+body.finale #guide-content > #feedback { margin-bottom: auto; }
+@media (min-width: 761px) {
+  body.finale #guide-content { max-width: 640px; width: 100%; margin-left: auto; margin-right: auto; }
+  body.finale #workshop { grid-template-columns: minmax(0, 1fr) !important; }
+}
+
+/* v2.5 (Gate 4B HOLD 8.6 item 1): no inner scroll in any state at 390x844.
+   Compact the <=760 band so every ask / repick / verdict fits its port whole:
+   the settled verdict drops the setup copy (the >=761 settled pattern, now
+   fleet-wide) and, once the right pick lands, the superseded wrong chip (it
+   keeps its place during the repick itself); the preguess nap strip and the
+   settled stage strip shrink to ribbon height so the port gains the room. */
+@media (max-width: 760px) {
+  h1 { font-size: 22px; line-height: 1.15; margin-bottom: 10px; }
+  #step-copy { font-size: 15px; line-height: 1.4; }
+  #workshop.settled #step-copy { display: none; }
+  #answers { gap: 8px; }
+  #answers .question { font-size: 15px; }
+  #answers button, #answers .choice-settled, #teachback { font-size: 15px !important; min-height: 44px; padding: 8px 10px; }
+  #feedback { font-size: 15px; line-height: 1.35; }
+  #workshop.preguess #model-stage { height: clamp(72px, 12svh, 130px); }
+  #workshop.preguess #sheet { top: calc(clamp(72px, 12svh, 130px) + var(--peek, 12px)); }
+  #workshop.settled #model-stage { height: 140px; }
+  #workshop.settled #sheet { top: 140px; }
+  #workshop.settled #answers:has(.chosen) .choice-settled.guess-pinned { display: none; }
+}
+
+/* v2.5 (Gate 4B HOLD 8.6 item 1): the guide-content's live-barH padding-bottom
+   (147px at 390x844) is phantom scroll range - the fold already lands every
+   row whole above the bar, so the padding only made scrollHeight exceed the
+   port ("sheet scrolls on 68/70 states"). Rows clear the bar by port geometry
+   (--sheetB/--settledB reserves), never by this padding. */
+#guide-content { padding-bottom: 0 !important; }
+
+/* v2.5: the sheet's own 12px bottom padding is the same phantom scroll range
+   (scrollHeight counted it: +10px at every 390x844 state). The bar below owns
+   the safe-area reserve; the port ends after the last whole row by design. */
+@media (max-width: 760px) {
+  #sheet { padding-bottom: 0 !important; }
+}
+
+/* v2.5: at <=760 the settled gc's min-height:100% plus its 6px top offset gave
+   the port 6px of scroll range, which land()'s line-grid snap then consumed
+   (sheet scrollTop 6 on every verdict at 390x844). Shave the min-height so the
+   verdict rests at scroll 0 with zero range; the sheet takes the paper color
+   so the freed sliver never shows the stage behind it. */
+@media (max-width: 760px) {
+  #sheet { background: var(--paper); }
+  #workshop.settled #guide-content { min-height: calc(100% - 8px) !important; }
+}
+
+/* v2.5 (Gate 4B HOLD 8.6): once the right pick lands, the wrong pick's settled
+   row is superseded (it stays through the repick itself). The short-landscape
+   verdict drops the question row too - the chosen chip states the answer -
+   and settles to the 14px floor so the verdict fits the 256px port whole. */
+#workshop.settled #answers:has(.chosen) .choice-settled.wrong { display: none; }
+@media (orientation: landscape) and (max-height: 540px) and (max-width: 900px) {
+  #workshop.settled #answers .question { display: none; }
+  #workshop.settled #answers .choice-settled { font-size: 14px !important; min-height: 44px; }
+  #workshop.settled #feedback { font-size: 14px !important; line-height: 1.3; }
+}
+
+/* v2.5: settle-6's verdict needed ~87px more at 568x320 - give the guide
+   column a wider share (stage keeps ~258px, above its caption floor) and
+   tighten the settled chip. */
+@media (orientation: landscape) and (max-height: 540px) and (max-width: 900px) {
+  #workshop { grid-template-columns: minmax(0, 1.15fr) minmax(272px, 1fr); }
+  #workshop.settled #answers .choice-settled { padding: 6px 10px; }
+  #workshop.settled #feedback { line-height: 1.25; }
+}
+
+/* v2.5: the transfer verdict at >=901 inner-scrolled 106px at 1280x800
+   (616/510). The question row repeats what the chosen chip states; dropping
+   it lets the verdict + teach-back chip fit the port whole. */
+@media (min-width: 761px) {
+  #workshop.settled.finale:not(.replay) #answers .question { display: none; }
+}
+
+/* v2.6 (Gate 4B HOLD 8.6 item 2 polish): at the teach-back beats the
+   land-spacer ate the free space inside the port - it IS the blank band at
+   800x600 - and starved the auto-margin centering. The beats fit their port
+   whole at every size (430/430 at 800x600), so the spacer earns nothing
+   there; with it gone the reading block centres vertically. */
+body.finale .land-spacer { display: none !important; }
+body.finale #guide-content > #step-title { margin-top: auto !important; }
+body.finale #guide-content > #feedback { margin-bottom: auto !important; }
+
+/* v2.6 (Gate 3E BLOCKER on v2.5): the <=760 settled min-height shave is for
+   the WRAPPED portrait sheet. In short landscape the sheet is display:contents
+   and gc is a flex item - the !important full-height minimum overflowed the
+   guide and pushed the margin-top:auto bar below the viewport (y=326 in a
+   320px viewport; Next unreachable). Restore the tier's own min-height. */
+@media (orientation: landscape) and (max-height: 540px) and (max-width: 900px) {
+  #workshop.settled #guide-content { min-height: 0 !important; }
+}
+
+/* v2.6 (Gate 4B HOLD 8.6 item 1): short landscape, settled reveal states.
+   The settle-fit .land-spacer (31-49px) and the 34px cue gutter are both dead
+   weight once the reveal fits - they made reveals 5/6 scroll 254/189. The
+   spacer earns nothing in the unwrapped tier and the cue gutter is only for a
+   scrolling port, so settled states drop both. */
+@media (orientation: landscape) and (max-height: 540px) and (max-width: 900px) {
+  #workshop.settled #guide-content .land-spacer { display: none !important; }
+  #workshop.settled:not(.replay) #guide-content { margin-bottom: 0 !important; }
+}
+
+/* v2.6: remaining few px of the settled reveals (step 6: 9px, teach-back prompt: 22px)
+   - bottom padding and the stacked margins are slack once the cue gutter is gone. */
+@media (orientation: landscape) and (max-height: 540px) and (max-width: 900px) {
+  #workshop.settled:not(.replay) #guide-content { padding-bottom: 0 !important; }
+  #workshop.settled.reveal #step-title { margin-bottom: 4px; }
+  #workshop.settled.reveal #feedback { margin-top: 2px; }
+}
+
+/* v2.6: tighten the stacked gaps at the settled short-landscape reveals (the earlier
+   .reveal-scoped rules above lost on specificity/order; this one states it plainly). */
+@media (orientation: landscape) and (max-height: 540px) and (max-width: 900px) {
+  #workshop.settled:not(.replay) #guide-content { padding-top: 0 !important; }
+  #workshop.settled:not(.replay) #guide-content > #feedback { margin-top: 0 !important; }
+  #workshop.settled:not(.replay) #guide-content > #step-title { margin-bottom: 2px !important; font-size: 18px !important; line-height: 1.1 !important; }
+}
+
+/* v2.7 (bar unreachable at 390x844 pre-fin/beat1: guide is a flex column with
+   sheet display:contents, and gc's forced full-height min-height (666 of a 678 guide)
+   left no room for the 72px bar, which overflowed to y=836). In the portrait
+   finale gc takes only the room the bar leaves. */
+@media (orientation: portrait) and (max-width: 900px) {
+  #workshop.settled.finale #guide-content { min-height: 0 !important; flex: 1 1 0 !important; }
+}
+
+/* v2.7: the 6px settle-fit land-spacer left over in the sheet at picked/watch states is
+   phantom scroll range (sheet 242 vs 239 with gc 236/236 at 390x844). Unsettled
+   portrait states have nothing to fit. */
+@media (orientation: portrait) and (max-width: 900px) {
+  #workshop:not(.settled) .land-spacer { display: none !important; }
+}
+
+/* v2.7: 320x568 guess/re-pick sheet (portrait only). Title + question + three chips need
+   ~328px but the port gave 197-245, so chips 2-3 sat under the clip and the walk stalled.
+   The napping stage takes its 96px floor and the sheet type/padding tighten a notch. */
+@media (orientation: portrait) and (max-width: 420px) and (max-height: 600px) {
+  #workshop.preguess #model-stage { height: 96px; }
+  #workshop.preguess #sheet { top: calc(96px + var(--peek, 3px)); }
+  /* v2.7c: with the duplicate title hidden the re-pick sheet has room to give the strip back its height */
+  #workshop.preguess:has(#feedback:not(:empty)) #model-stage { height: 140px; }
+  #workshop.preguess:has(#feedback:not(:empty)) #sheet { top: calc(140px + var(--peek, 3px)); }
+  /* the boat scene draws a single shape and no lane labels, so its long re-pick note takes the room instead */
+  #workshop.preguess:has(#feedback:not(:empty)):has(#scene[data-scene-id="boat"]) #model-stage { height: 96px; }
+  #workshop.preguess:has(#feedback:not(:empty)):has(#scene[data-scene-id="boat"]) #sheet { top: calc(96px + var(--peek, 3px)); }
+  #workshop.preguess #answers .question { font-size: 14px; line-height: 1.15; }
+  #workshop.preguess #feedback { font-size: 14px; line-height: 1.22; margin-top: 7px; }
+  #workshop.preguess #step-title { font-size: 17px; line-height: 1.12; margin-bottom: 2px; }
+  #workshop.preguess #answers { gap: 4px; }
+  #workshop.preguess #answers button { padding: 3px 10px; font-size: 14px; line-height: 1.2; }
+}
+/* v2.7: 320x568 verdict sheet (portrait only): same trade for the settled port. The
+   settle-fit spacer is a landing allowance that only exists to scroll; with the port
+   fitting there is nothing to land, so it goes. */
+@media (orientation: portrait) and (max-width: 420px) and (max-height: 600px) {
+  #workshop.settled:not(.preguess) #model-stage { height: 140px; }
+  #workshop.settled:not(.preguess) #sheet { top: 140px; bottom: calc(var(--barH, 68px) + 12px); }
+  #workshop.settled:not(.preguess) .land-spacer { display: none !important; }
+  /* v2.7c: the verdict and re-pick sheets repeat the question the strip and answers already show, so the
+     title is visually hidden here (still in the accessibility tree) and the strip keeps its tuned height. */
+  #workshop.settled:not(.preguess) #step-title,
+  #workshop.preguess:has(#feedback:not(:empty)) #step-title { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  #workshop.settled:not(.preguess) #feedback { margin-top: 8px; font-size: 14px; line-height: 1.3; }
+}
+/* v2.7: 390x844 re-pick after a long wrong-answer note (Which change wins): content 306 vs
+   port 297. Trim 4px of title margin and 2px per chip edge. Portrait phones only. */
+@media (orientation: portrait) and (max-width: 420px) and (min-height: 700px) {
+  #workshop:not(.settled) #step-title { margin-bottom: 6px; }
+  #workshop:not(.settled) #answers button { padding-top: 6px; padding-bottom: 6px; }
+}
+
+/* v2.7e: opener at the two small sizes (320x568 and 568x320). Title and paragraph were 76 + 105px in a 179/180px port,
+   so the paragraph was cut mid-line and the port scrolled. Same words; smaller title, tighter leading, no scroll. */
+@media (max-height: 600px) and (max-width: 600px) {
+  #workshop.step-cover:not(.settled) #step-title { font-size: 19px; line-height: 1.12; margin-bottom: 4px; }
+  #workshop.step-cover:not(.settled) #step-copy { font-size: 14px; line-height: 1.3; margin-bottom: 2px; }
+}
+/* v2.7e: feedback never touches the answer buttons' border or shadow (568x320 quiz and teach-back) */
+@media (orientation: landscape) and (max-height: 340px) and (max-width: 600px) {
+  #workshop.settled:not(.replay) #guide-content:has(#answers button, #teachback) > #feedback { margin-top: 8px !important; }
+}
+/* v2.7e: the 568x320 teach-back reveal gives back the 8px the feedback gap took, from leading and the title margin */
+@media (orientation: landscape) and (max-height: 340px) and (max-width: 600px) {
+  #workshop.settled:not(.replay) #guide-content:has(#teachback) > #step-title { margin-bottom: 0 !important; line-height: 1.05 !important; }
+  #workshop.settled:not(.replay) #guide-content:has(#teachback) > #feedback { line-height: 1.2 !important; }
+  #workshop.preguess #answers { padding-top: 3px; }
+}
+
+/* v2.7h (Gate 4 scoped PASS leftover): the leaky-boat re-pick at 390x733 had #sheet 350 in 348.
+   The 4-line setup question sat at a loose line-height. A tighter one gives the sheet room.
+   Scoped to narrow portrait states that show the question, picks and feedback together. */
+@media (max-width: 480px) and (orientation: portrait) {
+  #guide-content:has(#answers button):has(#feedback:not(:empty)) > #answers > .question { line-height: 1.3; }
+}
+
+/* v2.7i (Gate 4 HOLD 8.9): at 1024x768 the 367px guide column inner-scrolled (S8, S15, S17, S22).
+   Tablet band only (761-1100 wide, taller than 600): smaller guide type, and the empty land-spacer
+   no longer counts toward the column's height. 800x600 (max-height 600) and 1280x800 are outside it. */
+@media (min-width: 761px) and (max-width: 1100px) and (min-height: 601px) {
+  .land-spacer { display: none; }
+  #step-copy { font-size: 16px; line-height: 1.4; margin-bottom: 14px; }
+  #feedback { font-size: 16px; line-height: 1.35; margin-top: 12px; }
+  #answers .question { font-size: 15px; line-height: 1.35; margin: 10px 0; }
+  #answers button, #answers .choice-settled, #teachback { font-size: 15px; padding: 8px 12px; }
+  #workshop.settled h1, #workshop.preguess h1, h1 { font-size: 24px; line-height: 1.15; margin-bottom: 10px; }
+}

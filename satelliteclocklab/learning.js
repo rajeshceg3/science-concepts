@@ -117,7 +117,7 @@ export const transfer = {
 };
 
 export const teachback = {
-  prompt: 'Try telling a friend why the clocks are set a little slow before launch.',
+  prompt: 'Engineers set these clocks a little slow before launch. Why would they do that on purpose?',
   reveal: 'One good way to say it: racing slows the satellite clocks by 7 millionths of a second a day, and weak gravity up high speeds them by 45. Together they land 38 ahead, about 10 km of map error a day, so the clocks are set slow before launch and your blue dot works. What would happen to the map if we skipped that fix?',
   revealShort: 'The full story, short: racing slows the clocks by 7, weak gravity speeds them by 45, together 38 ahead, about 10 km of map error a day. The clocks are set slow before launch, and your blue dot works. What if we skipped that fix?',
 };
@@ -125,14 +125,14 @@ export const teachback = {
 export const STEP_COUNT = 8; // 0 cover ... 7 transfer
 
 export function createJourney() {
-  return { step: 0, answers: {}, guesses: {}, wrongs: {}, feedbackFor: null, feedbackChoice: null, transferChoice: null, transferFeedback: false, taughtBack: false, acted: {} };
+  return { step: 0, answers: {}, guesses: {}, wrongs: {}, feedbackFor: null, feedbackChoice: null, transferChoice: null, transferFeedback: false, taughtBack: false, finaleBeat: 0, acted: {} };
 }
 
 export function reduceJourney(s, a) {
   const n = { ...s, answers: { ...s.answers }, guesses: { ...s.guesses }, wrongs: { ...s.wrongs }, acted: { ...s.acted } };
   switch (a.type) {
     case 'start': n.step = 1; return n;
-    case 'next': if (s.step < STEP_COUNT - 1) { n.step++; n.feedbackFor = null; n.feedbackChoice = null; } return n;
+    case 'next': if (a.ready === true && s.step < STEP_COUNT - 1) { n.step++; n.feedbackFor = null; n.feedbackChoice = null; } return n; // belt and suspenders: the reducer refuses an unready advance
     case 'back': if (s.step > 0) { n.step--; n.feedbackFor = null; n.feedbackChoice = null; } return n;
     case 'reset': return createJourney();
     case 'guess':
@@ -165,7 +165,8 @@ export function reduceJourney(s, a) {
         n.transferFeedback = true; n.feedbackChoice = a.choice;
         return n;
     }
-    case 'teachback': n.taughtBack = true; return n;
+    case 'teachback': n.taughtBack = true; n.finaleBeat = 1; return n;
+    case 'finaleNext': if (s.taughtBack && s.finaleBeat === 1) n.finaleBeat = 2; return n; /* v2.5 (Gate 4B HOLD 8.6): the teach-back finale splits into two single-focus beats - 1 boat part (Next), 2 the full story (Begin again) - wording unchanged */
     case 'acted': n.acted[a.step] = true; return n;
     default: return n;
   }

@@ -17,27 +17,27 @@ const STEPS = [
     scene: 'cover' },
   { id: 'pings', title: 'How do ticking satellites find you?',
     copy: 'Remember counting the seconds between lightning and thunder to tell how far the storm is? Your phone plays that game with ticking satellites. Tap Send the ticks and watch it catch them.',
-    more: 'The phone measures how long each shout took to arrive. A shout from a nearer satellite arrives sooner. Draw a ring that far around each satellite and the rings cross in exactly one place: you. That is why the clocks must be timed to billionths of a second.',
+    more: 'The phone times each shout; a nearer satellite\'s arrives sooner. A ring that far around each satellite crosses in one place: you. So the clocks need billionths of a second.',
     question: 'pings', scene: 'pings' },
   { id: 'fast', title: 'What does speed do to a clock?',
     copy: 'You know how time seems to crawl in a long queue? That is just a feeling, but a racing clock really does tick slower, and scientists measure it. Tap Race the satellite and watch both clocks count.',
-    more: 'The moving-clock rule, real this time: a racing clock ticks slower. At GPS speed the satellite clock falls behind by 7 millionths of a second every day. Tiny, but measured again and again. We drew the gap much bigger so you can see it.',
+    more: 'A racing clock ticks slower: at GPS speed, 7 millionths of a second behind every day, measured again and again. We drew the gap much bigger so you can see it.',
     question: 'fast', scene: 'fastsat' },
   { id: 'high', title: 'What does weaker gravity do to a clock?',
     copy: 'Think of gravity like a backpack: the heavier it feels, the slower you go. Way up high the backpack is lighter, and the clock ticks faster. Tap Lift the clock and watch its tick change.',
-    more: 'Einstein\'s other rule: weaker gravity, faster clock. High in orbit the satellite clock runs ahead by 45 millionths of a second every day, measured, not guessed. Even one foot of height changes a good clock\'s tick in the lab. The backpack is only a feel for it: gravity changes time itself, not the clock\'s parts.',
+    more: 'Weaker gravity, faster clock. In orbit the clock runs 45 millionths of a second ahead every day, measured. Even one foot of height changes a lab clock\'s tick: gravity changes time itself.',
     question: 'high', scene: 'lift' },
   { id: 'both', title: 'Which change wins, speed or height?',
     copy: 'Imagine a scorekeeper adding 45 points and taking 7 away each round. The score still grows. The clock\'s two changes work like that, in millionths of a second each day. Tap Weigh the effects and watch which side wins.',
-    more: 'Speed slows the clock 7 millionths of a second a day; height speeds it 45. Opposite ways, so they subtract: 45 minus 7 leaves 38 millionths ahead, every single day. That is 38,000 billionths of a second, and the map needs billionths. The scorekeeper is only a counting picture: speed and gravity are the real causes, from the last two steps.',
+    more: 'Speed slows the clock 7 millionths of a second a day; height speeds it 45. They subtract: 38 ahead every day, 38,000 billionths, and the map needs billionths. Speed and gravity are the real causes.',
     question: 'both', scene: 'ledger' },
   { id: 'drift', title: 'What happens to the dot on your map if nobody fixes it?',
     copy: 'A watch that gains a second a day feels fine, until you are late for lunch. Now imagine nobody ever fixed the satellite clocks. Tap Skip the fix and watch ten days go by.',
-    more: 'The clock error grows 38 millionths of a second every day. The ticks travel at light speed, so each day of error becomes about 10 km of map error. After two minutes the fix is already false; after ten days the dot is 115 km off the road. Real arithmetic, not a story.',
+    more: 'The error grows 38 millionths of a second a day; at light speed each day becomes about 10 km of map error. Two minutes and the fix is false; ten days, 115 km off. Real arithmetic.',
     question: 'drift', scene: 'drift' },
   { id: 'fix', title: 'How do engineers keep your map right anyway?',
     copy: 'You know the trick of setting your watch a few minutes fast so you are never late? That is what the engineers really do. Tap Fix the clock, then watch the same ten days.',
-    more: 'Before launch, each satellite clock is set to tick a hair slow, exactly 38 millionths of a second a day slow, so once it is racing and high, it ticks right on time. Receivers correct the rest. GPS is Einstein\'s longest-running test, and it passes every day.',
+    more: 'Before launch each satellite clock is set a hair slow, exactly 38 millionths of a second a day, so racing and high it ticks on time. Receivers correct the rest. GPS passes Einstein\'s test daily.',
     question: 'fix', scene: 'fix' },
   { id: 'transfer', title: 'The leaky boat: what happens to it?', scene: 'boat', transfer: true },
 ];
@@ -78,7 +78,7 @@ function zoneState(st) {
      until he commits a guess; then he touches and watches; the toy confirms
      or contradicts the guess; a wrong guess earns one more try. Next only
      ever on his press; replay stays live once the toy has run. */
-  if (!guessMade(st)) return { active: 'question', nextEnabled: false, why: 'Make your guess first' };
+  if (!guessMade(st)) return { active: 'question', nextEnabled: false, why: 'Your guess comes first' };
   if (!journey.acted[st.id]) return { active: 'scene', nextEnabled: false, why: WHY_ACT[n.action] };
   if (!questionDone(st)) return { active: 'question', nextEnabled: false, why: 'Watch what happened, then pick once more' };
   return { active: 'done', nextEnabled: true };
@@ -229,7 +229,8 @@ function noteTextScreen(name, str, sx, sy, size, align = 'left') {
 function fitCaption(name, str, x, y, size, chip = false) {
   let s = size;
   let out = str;
-  const sx = tfX(x), sy = tfY(y);
+  let sx = tfX(x);
+  const sy = tfY(y);
   sctx.save();
   while (s > 13) {           /* gate r10: never render scene text under 13px */
     sctx.font = `600 ${s}px system-ui, sans-serif`;
@@ -237,6 +238,8 @@ function fitCaption(name, str, x, y, size, chip = false) {
     s -= 1;
   }
   sctx.font = `600 ${s}px system-ui, sans-serif`;
+  /* v2.7e: a line that fits the card whole but not from the left margin slides left instead of ending in an ellipsis */
+  { const w0 = sctx.measureText(out).width; if (sx + w0 > SW - 8 && w0 <= SW - 8) { x = Math.max(4, Math.min(Math.floor((SW - w0) / 2), SW - 8 - Math.ceil(w0))); sx = tfX(x); } }
   while (out.length > 4 && sx + sctx.measureText(out).width > SW - 8) {
     out = out.slice(0, -5).trimEnd() + '\u2026';
   }
@@ -315,6 +318,12 @@ function fit() {
   draw();
 }
 addEventListener('resize', fit);
+/* v2.7c: the stage can change height without a window resize (the re-pick strip takes its height from the
+   sheet's content), which left the canvas drawn for the old box and stretched. Refit whenever the box moves. */
+if (window.ResizeObserver) new ResizeObserver(() => {
+  const r = sceneCanvas.parentElement.getBoundingClientRect();
+  if (Math.abs(r.height - SH) > 1 || Math.abs(r.width - SW) > 1) fit();
+}).observe(sceneCanvas.parentElement);
 
 const STAGE_TOP = 40;
 const TUNED_AH = 139; // the art + fixed chips were tuned for this availH (stage floor 300 with the acted dock)
@@ -496,8 +505,9 @@ function draw() {
     clockAt(70, gy - 4, 550);
     noteRect('groundClock', 56, gy - 18, 84, gy + 10);
     const ly = gy - 4 - scene.prog * (gy - hy - 4);
-    clockAt(140, ly, 560);
-    noteRect('highClock', 126, ly - 14, 154, ly + 14);
+    const hcx = SW < 300 ? 114 : 140; /* v2.7e: narrow cards pull the high twin left so its label ends inside the card */
+    clockAt(hcx, ly, 560);
+    noteRect('highClock', hcx - 14, ly - 14, hcx + 14, ly + 14);
     /* gravity pull arrows (gate r10): strong solid pull at the ground clock,
        weak dashed pull at the high twin - the picture says 'gravity is weaker
        up high' before the words do */
@@ -513,17 +523,17 @@ function draw() {
        IN here (crossing the ground line is the point) */
     gArrow(70, gy + 12, 14, false, 570);
     noteRect('gravGroundArt', 64, gy + 11, 76, gy + 27);
-    gArrow(158, ly + 16, 10, true, 571);
-    noteRect('gravHighArt', 152, ly + 14, 164, ly + 28);
+    gArrow(hcx + 18, ly + 16, 10, true, 571);
+    noteRect('gravHighArt', hcx + 12, ly + 14, hcx + 24, ly + 28);
     if (scene.lifted) {
       const gl = 'ground: 100 ticks';
-      const gly = box.k < 1 ? box.cyRef + 38 : box.cy + 58;
+      const gly = box.k < 1 ? box.cyRef + (SW <= 340 ? 27 : 38) : box.cy + 58; /* v2.7d: on the 320 strip the label sits just above the ground line, not on it */
       inkText(sctx, gl, 100, gly, 13, palette.ink);
       noteText('groundLab', gl, 100, gly, 13);
       const hl = 'high: 104 ticks';
       const hly = box.k < 1 ? box.cyRef - 26 : Math.max(box.cy - 52, 52);
-      inkText(sctx, hl, 160, hly, 13, palette.coralInk);
-      noteText('highLab', hl, 160, hly, 13);
+      inkText(sctx, hl, hcx + 20, hly, 13, palette.coralInk);
+      noteText('highLab', hl, hcx + 20, hly, 13);
       msg = pickMsg('Weaker gravity up high: the clock runs faster.', 'Weaker gravity: faster clock.');
     } else {
       msg = pickMsg('Two twin clocks. Lift one 20,000 km up.', 'Two twin clocks. Lift one up.');
@@ -584,7 +594,8 @@ function draw() {
     noteRect('rulerArt', rx - 2, ry - 2, rx + 48, ry + 10);
     const days = Math.round(scene.prog * 10);
     const errKm = Math.round(mapErrorKm(Math.max(1, days)));
-    const dx = box.cx - scene.prog * 60, dy = roadY - scene.prog * 52;
+    const narrow = SW <= 340; /* v2.7c: on the 320 strip the end of the dot's walk sat on the error label; it stops 24px lower */
+    const dx = box.cx - scene.prog * 60, dy = roadY - scene.prog * (narrow ? 28 : 52);
     sctx.save(); sctx.fillStyle = palette.coral;
     sctx.beginPath(); sctx.arc(dx, dy, 6, 0, 7); sctx.fill();
     sctx.restore();
@@ -695,8 +706,18 @@ function draw() {
     } else if (!tinyStage) {
       /* 26px ref pitch: glyphs never shrink with k but lane pitch does -
          18px ref is ~15px on stage at k~0.82 (r10 walk7 320 overlap) */
-      chipText('inLab', il, 28, ly, 13, palette.ink);
-      chipText('outLab', ol, 28, ly + 26, 13, palette.ink);
+      /* v2.7f (Gate 4 HOLD 8.7): at 390 wide the label pair sat on the hull top and the water.
+         Keep the pair above the hull's top edge (10px clear) and apart from each other. */
+      if (by - bh - ly - 26 < 14) {
+        /* tight stage: the pair shares one row above the hull so neither label touches the message, the hull or the net label */
+        const rowY = Math.max(by - bh - 12, 48);
+        const wIn = 158;
+        chipText('inLab', il, 16, rowY, 13, palette.ink);
+        chipText('outLab', ol, 16 + wIn + 8, rowY, 13, palette.ink);
+      } else {
+        chipText('inLab', il, 28, ly, 13, palette.ink);
+        chipText('outLab', ol, 28, ly + 26, 13, palette.ink);
+      }
     }
     if (scene.poured) {
       const nl = 'the boat fills: 28 a day';
@@ -712,7 +733,9 @@ function draw() {
   }
 
   if (artTf) { sctx.restore(); artTf = null; }
-  const chip = st.scene === 'pings';
+  /* v2.7b: 320x568 strips (stage under 130px, 320 wide): headline and caption sit on paper chips so art
+     tucked under them never hurts legibility */
+  const chip = st.scene === 'pings' || (tinyStage && SW <= 340);
   if (msg) fitCaption('message', msg, 16, 26, 14, chip);
   if (capCenter) {
     sctx.save(); sctx.font = '600 13px system-ui, sans-serif';
@@ -824,7 +847,7 @@ function finishDock(dock) {
     const sideBySide = getComputedStyle($('workshop')).gridTemplateColumns.trim().split(/\s+/).length > 1;
     lab.textContent = sideBySide ? 'Make your guess on the right \u2192' : 'Make your guess below \u2193';
     dock.appendChild(lab);
-    [...dock.querySelectorAll('button')].forEach((b) => { b.disabled = true; });
+    [...dock.querySelectorAll('button')].forEach((b) => { b.inert = true; b.classList.add('not-ready'); b.setAttribute('aria-hidden', 'true'); });
   }
 }
 function buildDock() {
@@ -1256,7 +1279,7 @@ function renderGuide() {
      (the acknowledgement of the guess/pick); the bar note already says to watch
      and pick again, so the appended 'Watch what happened...' repeat goes too.
      The full explanation still lands in the settled reveal after the right pick. */
-  if (fb && st.question && (isTransfer ? journey.transferChoice === null : journey.answers[st.question] === undefined)) {
+  if (fb && (st.question || isTransfer) && (isTransfer ? journey.transferChoice === null : journey.answers[st.question] === undefined)) { /* v2.7g: the transfer step has no st.question, so its re-pick feedback was never trimmed (390x844 sheet scroll) */
     fb = fb.replace(/\s*Watch what happened, then pick once more\.$/, '');
     const m1 = fb.match(/^.*?[.!?](?=\s|$)/);
     if (m1) fb = m1[0];
@@ -1270,11 +1293,21 @@ function renderGuide() {
     tb.addEventListener('click', () => { journey = reduceJourney(journey, { type: 'teachback' }); renderGuide(); });
     box.appendChild(tb);
   }
-  if (isTransfer && journey.taughtBack) {
-    if (matchMedia('(min-width: 761px) and (max-height: 600px)').matches) {
-      fb += `\n\n${teachback.revealShort}`; /* v3: the short-landscape finale gets the compact reveal so the feedback never scrolls inside its port (cap-and-scroll, Gate 3 hold) */
+  /* v2.7f (Gate 4 HOLD 8.7): the wrong-pick feedback plus the teach-back button
+     overflowed the card at 568x320 and 390x844. At compact sizes the two wrong
+     picks get one short sentence each (same facts, the correction kept). */
+  if (isTransfer && journey.transferFeedback && !journey.taughtBack && matchMedia('(max-width: 760px), (max-height: 600px)').matches) {
+    if (fb.startsWith(transfer.why[0].slice(0, 30))) fb = 'The bailer helps, but 12 is less than 40: it fills by 28 a day.';
+    else if (fb.startsWith(transfer.why[1].slice(0, 30))) fb = 'They cancel only when they match. 40 and 12 do not: it fills by 28.';
+  }
+  if (isTransfer && journey.taughtBack && journey.finaleBeat >= 2) {
+    /* v2.5 (Gate 4B HOLD 8.6): beat 2 is the full story ALONE - one reading
+       focus per beat, so the finale copy never inner-scrolls. Beat 1 keeps
+       the boat part (the settle feedback) as its own beat. Wording unchanged. */
+    if (matchMedia('(max-width: 760px), (max-height: 600px)').matches) { /* v2.4 (Gate 4B): compact reveal at every small size, not just short-landscape desktop - the full reveal forced page scroll at 320x568 and 390x844 too */
+      fb = teachback.revealShort;
     } else {
-      fb += `\n\n${teachback.prompt} ${teachback.reveal}`;
+      fb = `${teachback.prompt} ${teachback.reveal}`;
     }
   }
   $('feedback').textContent = fb;
@@ -1318,8 +1351,12 @@ function renderGuide() {
   const note = $('gate-note');
   if (note) { note.textContent = nextGone ? zone.why : ''; note.hidden = !nextGone; }
   if (journey.step === 0) next.innerHTML = 'Start learning <span aria-hidden="true">→</span>';
-  else if (journey.step === STEP_COUNT - 1) next.innerHTML = 'Begin again <span aria-hidden="true">↺</span>';
+  else if (journey.step === STEP_COUNT - 1) next.innerHTML = (journey.taughtBack && journey.finaleBeat < 2) ? 'Next <span aria-hidden="true">→</span>' : 'Begin again <span aria-hidden="true">↺</span>'; /* v2.5: beat 1's one control is Next, beat 2's is Begin again */
   else next.innerHTML = 'Next <span aria-hidden="true">→</span>';
+  /* v2.4 (Gate 4B one-focus): at the teach-back finale the only control
+     possible now is Begin again - mark the state so CSS lifts Back, restart
+     and Show-it-again (and the scene dock's replay chip) out of the bar. */
+  document.body.classList.toggle('finale', journey.step === STEP_COUNT - 1 && journey.taughtBack);
   syncBarH(); // the gate-note and Next visibility change the bar height per state: keep --barH live (MCL port)
   const scroller = () => { const sh = $('sheet'); return (sh && getComputedStyle(sh).display !== 'contents') ? sh : $('guide-content'); };
   if (fb) {
@@ -1467,7 +1504,8 @@ function positionCue(zone) {
 }
 
 function go(type) {
-  journey = reduceJourney(journey, { type });
+  const ready = zoneState(STEPS[journey.step]).nextEnabled;
+  journey = reduceJourney(journey, { type, ready });
   enterScene();
   renderGuide();
 }
@@ -1482,7 +1520,11 @@ function enterScene() {
 
 /* ---------- chrome ---------- */
 $('next').addEventListener('click', () => {
-  if (journey.step === STEP_COUNT - 1) go('reset');
+  if ($('next').classList.contains('gone')) return; // gate lives in the handler, not the styling
+  if (journey.step === STEP_COUNT - 1) {
+    if (journey.taughtBack && journey.finaleBeat < 2) { journey = reduceJourney(journey, { type: 'finaleNext' }); renderGuide(); } /* v2.5: beat 1 -> beat 2 */
+    else go('reset');
+  }
   else go(journey.step === 0 ? 'start' : 'next');
 });
 $('back').addEventListener('click', () => go('back'));
@@ -1500,6 +1542,9 @@ $('about-open').addEventListener('click', () => {
   const more = st.more;
   $('about-step').hidden = !more;
   if (more) $('about-step-more').textContent = more;
+  /* v2.3: mid-step the step text replaces the toy-level cover copy (no stacking), so the
+     dialog never outgrows small viewports and Close stays reachable without inner-scroll */
+  $('about').classList.toggle('step-mode', !!more);
   $('about').showModal();
 });
 $('about-close').addEventListener('click', () => $('about').close());
