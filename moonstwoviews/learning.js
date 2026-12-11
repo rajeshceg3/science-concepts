@@ -31,7 +31,7 @@ export const questions = {
     ],
   },
   nospin: {
-    title: 'Now the pretend Moon: same trip, but it NEVER spins. Watch where the crater points. What would we see from Earth over one month?',
+    title: 'What would we see from Earth over one month?',
     choices: [
       'Every side of the Moon, one after another.',
       'The same face, just like always.',

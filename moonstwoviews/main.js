@@ -26,7 +26,7 @@ const STEPS = [
     copy: 'Here is the trick question: is the Moon spinning, or holding still? Tap Watch it turn and follow the little arrow on the Moon.',
     more: 'It really looks like the Moon never turns - we never see it rotate. But watch from space: during one trip around Earth, the Moon makes exactly one full turn. The trip and the turn take the same time.',
     question: 'spin', scene: 'system', mode: 'locked', arrow: true },
-  { id: 'still', title: 'The pretend Moon',
+  { id: 'still', title: '',
     copy: 'What if the Moon NEVER spun? Same trip, no turning at all. Tap Run the pretend Moon and watch where the crater points this time.',
     more: 'This is the question that separates knowing from guessing. A Moon that never spins keeps its crater pointing at one fixed direction in space - so as it travels around Earth, every side sweeps past our view, one after another.',
     question: 'nospin', scene: 'system', mode: 'still' },
@@ -143,16 +143,16 @@ function noteRect(name, x0, y0, x1, y1) {
     : { x0, y0, x1, y1 };
 }
 /* shrink a caption until it fits inside the canvas (never clip at the edge) */
-function fitCaption(name, str, x, y, size, maxBottom) {
+function fitCaption(name, str, x, y, size, maxBottom, weight = 600) {
   let s = size;
   let out = str;
   sctx.save();
   while (s > 14) {
-    sctx.font = `600 ${s}px system-ui, sans-serif`;
+    sctx.font = `${weight} ${s}px system-ui, sans-serif`;
     if (x + sctx.measureText(out).width <= SW - 8) break;
     s -= 1;
   }
-  sctx.font = `600 ${s}px system-ui, sans-serif`; // the loop leaves the font unset at s == size
+  sctx.font = `${weight} ${s}px system-ui, sans-serif`; // the loop leaves the font unset at s == size
   if (x + sctx.measureText(out).width <= SW - 8) {
     sctx.restore();
     inkText(sctx, out, x, y, s);
@@ -208,6 +208,7 @@ function fit() {
   sceneCanvas.width = Math.round(SW * dpr); sceneCanvas.height = Math.round(SH * dpr);
   sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   draw();
+  syncMoreCue();
 }
 addEventListener('resize', fit);
 // the stage panel can settle to a new size after first paint (dock wrap, fonts) - refit so the bitmap matches the rendered panel
@@ -420,6 +421,7 @@ function draw() {
 
   let msg = '';
   let caption = '';
+  let captionLight = false; // the twoViews caption is the key only: smaller and lighter than the tally
 
   if (st.scene === 'system') {
     const g = systemGeom(box, !!scene.bars);
@@ -567,7 +569,7 @@ function draw() {
       msg = {
         watch: narrow ? 'A painted crater. One trip.' : 'A painted crater. One trip around Earth.',
         spin: narrow ? 'Same trip - watch the arrow.' : 'Same trip - now watch the arrow on the Moon.',
-        still: narrow ? 'The pretend Moon never turns.' : 'The pretend Moon: it travels, but never turns.',
+        still: '',
         match: narrow ? 'Two bars: trip and turn.' : 'Two bars: one counts the trip, one the turn.',
         sunlit: narrow ? 'The Sun lights one half.' : 'The Sun lights one half. Watch it travel.',
       }[st.id] || '';
@@ -575,16 +577,15 @@ function draw() {
       msg = {
         watch: narrow ? 'One trip - crater stays put.' : 'One whole trip - the crater stayed in the middle.',
         spin: narrow ? 'One turn in one trip - a match.' : 'One full turn in one full trip - a perfect match.',
-        still: narrow ? 'No spin: every side visits us.' : 'No spin: every side would visit us, one by one.',
+        still: '',
         match: narrow ? 'Both end together - the face stays.' : 'Trip and turn finish together. The face stays.',
         sunlit: narrow ? 'Sunlight visits every side.' : 'Sunlight visited every side - even the far side.',
       }[st.id] || '';
     } else {
       msg = 'Following the Moon...';
     }
-    caption = scene.mode === 'still'
-      ? 'pretend Moon - same trip, no spin'
-      : `1 tick ~ 1 day - the real trip takes 27.3 days`;
+    caption = '1 tick = 1 day';
+    captionLight = true;
   } else if (st.scene === 'phasesRow') {
     const tick = Math.min(scene.tickF, TICKS_PER_TRIP);
     const n = 8;
@@ -663,7 +664,7 @@ function draw() {
 
   const shortStage = SH < 280;
   if (msg) fitCaption('message', msg, 16, 26, 14);
-  fitCaption('caption', caption, 16, box.availH + (shortStage ? 32 : 24), 14, box.availH + (shortStage ? 60 : 58)); // wide too: two lines fit below the readout without lifting into its row
+  fitCaption('caption', caption, captionLight ? 14 : 16, box.availH + (shortStage ? 30 : 22), 14, box.availH + (shortStage ? 58 : 56), captionLight ? 400 : 600); // wide too: two lines fit below the readout without lifting into its row
   markActed();
 }
 
@@ -982,7 +983,19 @@ function renderGuide() {
   buildDock();
   draw();
   positionCue(zone);
+  requestAnimationFrame(syncMoreCue); // after layout: the port may or may not scroll this step
 }
+
+/* Is there more of the guide below the fold? A clipped paragraph with no cue
+   reads as a typo rather than as overflow, so the port says so out loud. */
+function syncMoreCue() {
+  const g = $('guide-content'), guide = $('guide');
+  if (!g || !guide) return;
+  const more = g.scrollHeight - g.scrollTop - g.clientHeight > 6;
+  guide.dataset.more = more ? '1' : '0';
+}
+$('guide-content').addEventListener('scroll', syncMoreCue, { passive: true });
+addEventListener('resize', syncMoreCue);
 
 function positionCue(zone) {
   const cue = $('cue');
@@ -1016,14 +1029,37 @@ $('next').addEventListener('click', () => {
 });
 $('back').addEventListener('click', () => go('back'));
 
-/* theme follows the device, live; presentation only, no journey reset */
-const themeQuery = matchMedia('(prefers-color-scheme: dark)');
-const applyDeviceTheme = () => {
-  document.documentElement.dataset.theme = themeQuery.matches ? 'dark' : '';
+/* light by default; only a saved choice turns dark on (dark is a choice, never the device default) */
+{
+  let t = '';
+  try { t = localStorage.getItem('theme') || ''; } catch (e) {}
+  document.documentElement.dataset.theme = t;
   syncPalette(); draw();
-};
-themeQuery.addEventListener('change', applyDeviceTheme);
-applyDeviceTheme();
+}
+
+/* The theme button and the About panel are real controls: they shipped in the
+   markup with nothing wired to them, so both were dead on screen. The theme
+   system itself was already here (saved choice applied at load) - this is the
+   switch that was missing. */
+{
+  const btn = $('theme-toggle');
+  const paint = () => {
+    const dark = document.documentElement.dataset.theme === 'dark';
+    btn.setAttribute('aria-pressed', String(dark));
+    btn.setAttribute('aria-label', dark ? 'Switch to light' : 'Switch to dark');
+    btn.title = dark ? 'Switch to light' : 'Switch to dark';
+    btn.textContent = dark ? '\u2600' : '\u263e';
+  };
+  paint();
+  btn.addEventListener('click', () => {
+    const dark = document.documentElement.dataset.theme === 'dark';
+    document.documentElement.dataset.theme = dark ? '' : 'dark';
+    try { localStorage.setItem('theme', dark ? '' : 'dark'); } catch (e) {}
+    paint(); syncPalette(); draw();
+  });
+  $('about-open').addEventListener('click', () => $('about').showModal());
+  $('about-close').addEventListener('click', () => $('about').close());
+}
 
 /* ---------- test evidence ---------- */
 function dockCanvasRect() {

@@ -153,6 +153,26 @@ button:focus-visible, summary:focus-visible, a:focus-visible {
   box-shadow: 2px 3px 0 var(--ink);
 }
 #scene-dock button[aria-pressed="true"] { background: var(--coral); color: #fff9ef; }
+/* The guide port scrolls at phone sizes. A line clipped by the port edge with
+   no cue reads as a typo, so while there is more below, the port fades its last
+   lines and shows a hand-drawn chevron (owner report 2026-12-11: the step
+   question was cut mid-sentence at 390x844). */
+.more-cue {
+  position: sticky;
+  bottom: -1px;
+  height: 44px;
+  margin-top: -44px;
+  display: grid;
+  place-items: end center;
+  padding-bottom: 2px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 160ms ease;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0, var(--paper) 52%);
+}
+#guide[data-more="1"] .more-cue { opacity: 1; }
+.more-cue svg { color: var(--ink); opacity: 0.62; }
+
 #guide {
   display: flex;
   flex-direction: column;
