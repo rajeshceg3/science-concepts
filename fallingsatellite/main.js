@@ -169,7 +169,7 @@ const STEPS = [
     copy: 'The near satellite circles in an hour and a half. The far one needs a whole day. Play one day and count.',
     question: 'compare', scene: 'compare' },
   { id: 'spin', title: 'What is the ground doing under the satellite?',
-    copy: 'Earth turns once a day. Watch the home flag and the small panel that moves with the spin.',
+    copy: 'Earth turns once a day. Watch the blue dot.',
     question: 'spin', scene: 'spin', ground: true },
   { id: 'match', title: 'Can a satellite stay parked over one spot?',
     copy: 'Far enough out, one circle takes exactly one day. Put one high above the middle of Earth, going Earth’s way, and watch a full day.',
@@ -206,12 +206,12 @@ const STEP_SIZES = { orbitLow: [60, 600], compare: [900, 3600], spin: [900, 3600
 
 /* ---------- one-control journey ---------- */
 const LESSON = {
-  drop: { actions: ['Drop the ball'], before: ['You let go of a ball. Where will it go?'], results: ['It fell straight down. Something pulled it toward the ground. Earth’s pull reaches far beyond the sky: the Moon is falling toward Earth too. It stays up the same way a satellite does, by moving sideways while it falls.'] },
+  drop: { actions: ['Drop the ball'], before: ['Let go of the ball. Watch what happens.'], results: ['It fell straight down. Something pulled it toward the ground. Earth’s pull reaches far beyond the sky: the Moon is falling toward Earth too. It stays up the same way a satellite does, by moving sideways while it falls.'] },
   throw: { actions: ['Throw gently', 'Throw harder'], before: ['What changes when the ball moves sideways?', 'Same ball. Same height. More sideways speed.'], results: ['A sideways throw still falls. Now compare a stronger throw.', 'The stronger throw travels farther, but still falls. The sideways speed and the falling are separate: gravity pulls down at the same rate however fast the ball moves sideways.'] },
   miss: { actions: ['Try an orbital throw'], before: ['The ground curves away. What if the ball moves sideways fast enough?'], results: ['The ball keeps falling. The round ground curves away just as fast. At about 8 kilometres every second the ball falls as fast as the ground curves away, so it keeps missing. That is an orbit. This model leaves out air and mountains. Past about 11 kilometres a second, the ball escapes Earth.'] },
   float: { actions: ["Reveal Earth's pull"], before: ['The station is high above the ground. Has gravity disappeared?'], results: ['Earth still pulls the station inward. Down here the pull is about nine-tenths of the pull on the ground. Astronauts float because they and their station fall around Earth together, so nothing presses them to the floor. “Weightless” never means “no gravity”.'] },
   compare: { actions: ['Compare one day'], before: ['A near satellite and a far satellite. Which takes longer to circle?'], results: ['The near satellite circles about sixteen times while the far one circles once. Farther out, Earth’s pull is weaker, so a slower sideways speed is enough to keep missing the ground. Slow and far means each circle takes longer.'] },
-  spin: { actions: ['Turn Earth one day'], before: ['Earth turns too. Follow the blue home flag.'], results: ['Earth spins once. The near satellite passes many different places. The small panel shows the spot on the ground directly under the satellite, moving with the spinning Earth.'] },
+  spin: { actions: ['Turn Earth one day'], before: ['Earth turns too. Follow the blue dot home.'], results: ['Earth spins once. The near satellite passes many different places. The small panel shows the spot on the ground directly under the satellite, moving with the spinning Earth.'] },
   match: { actions: ['Match one day'], before: ['Give the far satellite one circle per Earth spin, above the middle of Earth.'], results: ['One circle. One spin. Same direction. The satellite stays over home. This is a geostationary orbit: circular, above the middle of Earth, going the way Earth turns. That is why TV dish antennas can point at one place in the sky.'] },
   tilt: { actions: ['Tilt the orbit'], before: ['Keep the one-day time, but tilt the orbit. What changes?'], results: ['The path on the ground wanders north and south. A one-day orbit alone is not enough. A tilted one-day orbit is geosynchronous, but not geostationary. Ground trackers really do see this loop.'] },
 };
@@ -269,7 +269,7 @@ function renderGuide() {
     : phase === 'explain' ? 'One good way to say it: it IS falling, the whole time. But it moves sideways so fast that the ground curves away beneath it, so it keeps missing. And the special far satellites fall in time with Earth’s spin, so they hang over one spot.'
     : phase === 'done' ? 'You followed a ball all the way to an orbit. Look up. Every satellite is doing the same thing.'
     : phase === 'result' ? resultOf(st) : config?.before[flow.action] || '';
-  if (st.transfer && question) copy = 'A new case: a satellite also takes one day per circle, but its path is tilted, not flat above the middle of Earth. Does it stay over one spot?';
+  if (st.transfer && question) copy = 'Same circle, tilted path.';
   if (st.transfer && phase === 'running') copy = 'Watch one full day with the tilted orbit. Does the satellite stay over one spot on the ground?';
   $('step-copy').textContent = copy;
   $('feedback').textContent = '';
@@ -581,17 +581,31 @@ function drawCover() {
 
 function drawDrop() {
   const dsk = ART_DESK();
-  const gy = SH * (SH < 260 ? 0.68 : 0.74);                     // ground line, lower third of the stage
+  const tick = Math.max(5, Math.min(8, SH * 0.013));            // ground-hatch depth, shared with the hatch row below
+  const gy = SH - tick - 10;                                    // ground near the card's bottom edge: the card is a fall,
+                                                                // so the height belongs to the path, and 10px under the hatch is the floor
   const ballR = Math.max(14, Math.min(dsk ? 52 : 34, SH * 0.1, SW * 0.08));
   const cx = SW / 2, holdY = Math.max(ballR + 16, SH * 0.2);
   const halfW = SW * 0.44;
   sctx.strokeStyle = palette.ink; sctx.lineWidth = 2.6;
   inkLine(sctx, cx - halfW, gy, cx + halfW, gy, 11, 2.6);
-  hatch(sctx, cx, gy + 18, Math.min(60, SW * 0.14), Math.min(77, SH * 0.1), 4);
+  // ground hatching: one even row of short ticks hanging off the surface line, the same
+  // convention the sibling labs use under a bench. The old call scattered four strokes at
+  // random angles in a disc 18px below the line, which read as dust rather than as ground.
+  {
+    const span = Math.min(SW * 0.22, ballR * 2.4);
+    sctx.save(); sctx.strokeStyle = palette.ink; sctx.globalAlpha = 0.45; sctx.lineWidth = 1.6;
+    for (let hx = cx - span; hx <= cx + span + 0.5; hx += tick * 3) {
+      inkLine(sctx, hx, gy + 1, hx - tick * 0.75, gy + 1 + tick, 400 + Math.round(hx), 0.25);
+    }
+    sctx.restore();
+  }
   const landY = gy - ballR;
-  // the fall path: a faint dashed guide from the held ball to the ground, always visible
+  // the fall path: a faint dashed guide from the held ball to the ground, always visible.
+  // It starts at the surface (gy + 2) and runs up to the held ball, so the dash phase puts ink
+  // on the ground. Ending a fall path a ball diameter above the surface read as a rendering fault.
   sctx.save(); sctx.globalAlpha = scene.dropped ? 0.3 : 0.55; sctx.setLineDash([4, 9]); sctx.lineWidth = 2;
-  sctx.beginPath(); sctx.moveTo(cx, holdY + ballR + 4); sctx.lineTo(cx, landY - ballR - 2); sctx.stroke(); sctx.restore();
+  sctx.beginPath(); sctx.moveTo(cx, gy + 2); sctx.lineTo(cx, holdY + ballR + 4); sctx.stroke(); sctx.restore();
   let by = holdY;
   if (scene.dropped) {
     const a = scene.anim;
@@ -717,23 +731,61 @@ function drawOrbitSet(st) {
   // readout block reserves its real wrapped height so the orbit always draws below it
   const topPad = (SH < 300 && matchMedia('(max-width: 760px)').matches) ? readoutBottom(lines, st.ground) + 6 : 0;
   const availH = Math.max(72, SH - dockH() - 12 - topPad);
-  const gPad = st.ground ? (shortPhone ? 0.85 : SW < 340 ? 0.62 : 0.82) : 1; // ground steps make room for the inset
+  const gPad = 1; // the inset floats over the corner now; it no longer reserves a band
   const cx = st.ground ? SW * 0.45 : SW / 2;
   let cy = topPad + availH / 2 + 6;
   const gr = st.ground ? groundCanvas.getBoundingClientRect() : null;
   const sr = sceneCanvas.getBoundingClientRect();
   const inset = gr ? {x0:gr.left-sr.left,y0:gr.top-sr.top,x1:gr.right-sr.left,y1:gr.bottom-sr.top} : null;
-  const fitR = sid === 'orbitLow' || sid === 'spin' ? EARTH_RADIUS * 2.6 : MATCHED_RADIUS * 1.12;
-  let k = (Math.min(SW, availH) * (shortPhone ? 0.5 : 0.47) * gPad) / fitR;
+  // scale from the projected geometry instead of a width guess: the orbit spans the card
+  // width less 14px of padding a side, and its REAL vertical extent must clear the band.
+  // A tilted orbit is a flat ellipse, so the old min(SW, availH) limit shrank it by height
+  // it never used. mx and my are the projected half-extents at k=1.
+  const o0 = orbitOf(sid);
+  let k, myNow = 1;
+  if (o0) {
+    let mx = 1;
+    for (let i = 0; i <= 90; i++) {
+      const p = project(at(o0, (i / 90) * o0.period).position, 1, 0, 0);
+      mx = Math.max(mx, Math.abs(p[0])); myNow = Math.max(myNow, Math.abs(p[1]));
+    }
+    // width first (the orbit is the subject), with the real vertical extent as the ceiling
+    // the scene centre sits at 45% of the card on ground beats, so the width budget is the
+    // smaller side doubled: filling SW - 28 from an off-centre origin pushed the path off the edge.
+    k = Math.min((2 * Math.min(cx, SW - cx) - 28) / (2 * mx), (availH * 0.9 * gPad) / (2 * myNow));
+  } else {
+    // scenes whose path is not an orbitOf() object keep the old width/height guess
+    const fitR = sid === 'orbitLow' || sid === 'spin' ? EARTH_RADIUS * 2.6 : MATCHED_RADIUS * 1.12;
+    k = (Math.min(SW, availH) * (shortPhone ? 0.5 : 0.47) * gPad) / fitR;
+  }
   if (inset) {
-    // Fit the whole satellite sweep below the inset, including its glyph.
-    // A current-frame-only check misses a satellite that crosses behind it.
-    const orbit = orbitOf(sid);
-    const amplitude = orbit.radius * k * Math.abs(Math.sin(orbit.inclination + ELEV));
-    const maximum = Math.max(1, (SH - inset.y1 - 28) / 2);
-    if (amplitude > maximum) k *= maximum / amplitude;
-    const fitted = orbit.radius * k * Math.abs(Math.sin(orbit.inclination + ELEV));
-    cy = Math.min(SH - 14 - fitted, Math.max(cy, inset.y1 + 14 + fitted));
+    // The inset floats over the corner and the sweep uses the whole card, passing under it:
+    // reserving a band below the inset is what capped this ellipse at 41 percent of the width.
+    const fitted = myNow * k;
+    cy = Math.min(SH - 14 - fitted, Math.max(cy, 14 + fitted));
+  }
+  // The path is the subject of the beat, so it may graze the inset but not vanish behind it.
+  // Shrink the fit until at most 5 percent of the sweep is hidden, which keeps the small
+  // screens (where the panel is a corner accent) and pulls the big ones clear.
+  if (o0 && inset && SW >= 500) {
+    // Large cards only: there the panel is 180px and a bite into its corner reads as a collision.
+    // On phones the panel is a corner accent and the path grazing it reads as depth, which is
+    // the frame that was accepted at 390 and 568 by 320.
+    const hidden = (kk, cyy) => {
+      let n = 0, tot = 0;
+      for (let i = 0; i < 90; i++) {
+        const p = project(at(o0, (i / 90) * o0.period).position, kk, cx, cyy);
+        tot++;
+        if (p[0] > inset.x0 - 3 && p[0] < inset.x1 + 3 && p[1] > inset.y0 - 3 && p[1] < inset.y1 + 3) n++;
+      }
+      return n / tot;
+    };
+    let guard = 0;
+    while (hidden(k, cy) > 0 && guard++ < 60) {
+      k *= 0.985;
+      const fitted = myNow * k;
+      cy = Math.min(SH - 14 - fitted, Math.max(cy, 14 + fitted));
+    }
   }
   drawEarthDisk(sctx, cx, cy, EARTH_RADIUS * k, 5, sid === 'spin' || sid === 'match', scene.t);
   const drawOne = (o, color, seed, label) => {
@@ -764,6 +816,19 @@ function drawOrbitSet(st) {
   }
   const o = orbitOf(sid);
   const p = drawOne(o, palette.coral, 300);
+  // a magnified inset is read by its leader, not by a word: one hairline from the satellite
+  // to the panel's near corner, stopping short at both ends so it never touches either mark
+  if (inset && st.ground) {
+    const ax = p[0], ay = p[1], bx = inset.x0, by = inset.y1;
+    const dx = bx - ax, dy = by - ay, len = Math.hypot(dx, dy) || 1;
+    sctx.save();
+    sctx.strokeStyle = palette.ink; sctx.globalAlpha = 0.32; sctx.lineWidth = 1.2;
+    sctx.beginPath();
+    sctx.moveTo(ax + (dx / len) * 15, ay + (dy / len) * 15);
+    sctx.lineTo(bx - (dx / len) * 5, by - (dy / len) * 5);
+    sctx.stroke();
+    sctx.restore();
+  }
   if (sid === 'orbitLow' && scene.pull) {
     // gravity arrow from satellite toward Earth, plus honest strength note
     const dx = cx - p[0], dy = cy - p[1];
@@ -797,11 +862,29 @@ function drawGround() {
     gctx.beginPath(); gctx.arc(cx, cy, ((90 - lat) / 90) * R, 0, 7); gctx.stroke();
   }
   gctx.restore();
-  // home spot fixed on the rim (we ride along with the spin)
+  // home spot fixed on the rim (we ride along with the spin). The ink ring is the
+  // second distinction: shape, not hue, so "follow the blue dot" survives for a child
+  // who cannot separate the blue dot from the coral moving point.
   gctx.fillStyle = palette.sky;
   gctx.beginPath(); gctx.arc(cx + R, cy, 4.5, 0, 7); gctx.fill();
   gctx.strokeStyle = palette.ink; gctx.lineWidth = 1.2; gctx.stroke();
-  inkText(gctx, 'home', Math.max(4, Math.min(cx + R - 62, w - 48)), cy + 17, 13);
+  gctx.save(); gctx.strokeStyle = palette.ink; gctx.lineWidth = 1.4; gctx.globalAlpha = 0.9;
+  gctx.beginPath(); gctx.arc(cx + R, cy, 11, 0, 7); gctx.stroke(); gctx.restore();
+  // the label is centred in the panel: clamped to a 4px left margin it ran into the
+  // rounded border at every size, which a 4x crop shows as a clipped h.
+  {
+    const lbl = 14;
+    gctx.save(); gctx.font = `600 ${lbl}px system-ui, sans-serif`;
+    const tw = gctx.measureText('home').width;
+    gctx.restore();
+    // the label sits at the dot it names, on whichever side has more room, with a fixed gap
+    // so it reads as belonging to the dot rather than to the ring
+    const gapLbl = 7;
+    const roomRight = w - 6 - (cx + R + 11 + gapLbl);
+    const roomLeft = (cx + R - 11 - gapLbl) - 6 - tw;
+    const hx = roomRight >= roomLeft ? cx + R + 11 + gapLbl : cx + R - 11 - gapLbl - tw;
+    inkText(gctx, 'home', Math.max(6, Math.min(w - tw - 6, hx)), cy + 6, lbl);
+  }
   const tiny = w < 80;
   // trail + current ground point
   // trail + current ground point, older ink fading
@@ -824,8 +907,12 @@ function drawGround() {
   if (cur) {
     const rr = ((Math.PI / 2 - cur.lat) / (Math.PI / 2)) * R;
     const x = cx + Math.cos(cur.lon) * rr, y = cy - Math.sin(cur.lon) * rr;
-    gctx.fillStyle = palette.coral;
-    gctx.beginPath(); gctx.arc(x, y, 4, 0, 7); gctx.fill();
+    // hollow, not filled: the moving point is a ring, so the solid blue home dot
+    // stays visible when the satellite is directly over it (that arrival IS the beat)
+    // one colour, one meaning in both views: coral is the satellite, so the ground point
+    // under it is a neutral ink ring here and on the card, and blue stays home.
+    gctx.strokeStyle = palette.ink; gctx.lineWidth = 2;
+    gctx.beginPath(); gctx.arc(x, y, 5, 0, 7); gctx.stroke();
   }
 
 }

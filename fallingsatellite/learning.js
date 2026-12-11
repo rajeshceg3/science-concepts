@@ -84,11 +84,11 @@ export const questions = {
 };
 
 export const transfer = {
-  title: 'A new case: another satellite also takes exactly one day per circle, but its path is tilted instead of flat above the middle of Earth. Does it stay over one spot?',
+  title: 'Same circle, tilted path.',
   choices: [
-    'No. It drifts north and south over the day, then comes back.',
-    'Yes. Any one-day orbit stays over one spot.',
-    'It falls, because tilted paths are unbalanced.',
+    'No. It drifts north and south, then comes back.',
+    'Yes. One day always means one spot.',
+    'It falls. Tilted paths are unbalanced.',
   ],
   answer: 0,
   why: [

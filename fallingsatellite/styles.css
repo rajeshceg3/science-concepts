@@ -529,3 +529,7 @@ button:active{transform:none}
   body.question-moment #step-copy { line-height: 1.15; }
   body.question-moment #answers button { padding: 1px 10px; line-height: 1.1; }
 }
+
+/* the inset is a reference, not a subject: it takes at most 45 percent of the card's
+   height and shrinks with the card, instead of a fixed width that eats a short card. */
+#ground { height: min(45%, 180px); width: auto; aspect-ratio: 1; right: 12px; top: 10px; }
