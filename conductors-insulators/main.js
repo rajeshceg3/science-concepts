@@ -1,727 +1,309 @@
-// Learning-playground engine (shared shell). Content and art live in app.js and content.js.
-import { APP } from './app.js';
-import {
-  questions, transfer, teachback, STEP_COUNT, createJourney, reduceJourney,
-} from './learning.js';
+import { steps, intro, reveal } from './learning.js';
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
 const $ = (id) => document.getElementById(id);
-const sceneCanvas = $('scene');
-let sctx = sceneCanvas.getContext('2d');
-const realCtx = sctx;
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const STEPS = APP.steps;
+const lab = $('lab'), title = $('title'), copy = $('copy'), answers = $('answers'), feedback = $('feedback');
+const nextBtn = $('next'), replayBtn = $('replay');
+const canvas = $('scene'), ctx = canvas.getContext('2d');
+const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+const DUR = { key: 4000, wood: 4000, sort: 9000, switch: 4000, coat: 4500, water: 7500, lantern: 4500 };
 
-/* ---------- one active zone at a time ---------- */
-function stepNeeds(st) {
-  if (st.id === 'cover') return null;
-  return { action: st.act, question: st.transfer ? 'transfer' : st.question || null };
-}
-function questionDone(st) {
-  const n = stepNeeds(st);
-  if (!n || !n.question) return true;
-  return n.question === 'transfer' ? journey.transferChoice !== null : journey.answers[st.question] !== undefined;
-}
-function zoneState(st) {
-  const n = stepNeeds(st);
-  if (!n) return { active: 'none', nextEnabled: true };
-  if (!journey.acted[st.id]) return { active: 'scene', nextEnabled: false, why: st.why };
-  if (!questionDone(st)) return { active: 'question', nextEnabled: false, why: '' };
-  return { active: 'done', nextEnabled: true };
-}
-function markActed() {
-  const st = STEPS[journey.step];
-  const n = stepNeeds(st);
-  if (!n || journey.acted[st.id] || !scene) return;
-  if (scene.done) {
-    journey = reduceJourney(journey, { type: 'acted', step: st.id });
-    renderGuide();
-  }
-}
+const st = { idx: -1, screen: 'intro', misses: 0, prevSlot: -1, ran: false, running: false };
+const S = { id: 'key', item: null, p: 0, sw: 0, flow: 0, glow: 0, water: 0, coat: false, lantern: false, door: 0, t: 0 };
 
-/* ---------- scene state ---------- */
-let journey = createJourney();
-let scene = null;
-function makeScene(id) { return { id, playing: false, t: 0, done: false, ...APP.makeScene(id) }; }
+/* ---------- sound: tiny synthesized cues, start after the first tap ---------- */
+let actx = null, muted = localStorage.getItem('cond-mute') === '1';
+function tone(f, d = 0.12, type = 'sine', g = 0.06, when = 0) {
+  if (muted) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), v = actx.createGain(), t = actx.currentTime + when;
+    o.type = type; o.frequency.value = f; v.gain.setValueAtTime(g, t); v.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(v); v.connect(actx.destination); o.start(t); o.stop(t + d);
+  } catch (e) { /* sound is optional */ }
+}
+const cue = { tap: () => tone(520, 0.08), good: () => { tone(660, 0.12); tone(880, 0.16, 'sine', 0.06, 0.1); }, nope: () => tone(220, 0.18, 'triangle'), go: () => tone(330, 0.3, 'sine', 0.05) };
+function setMute(m) { muted = m; localStorage.setItem('cond-mute', m ? '1' : '0'); const b = $('mute'); b.setAttribute('aria-pressed', String(m)); b.setAttribute('aria-label', m ? 'Sound is off, tap to turn on' : 'Sound is on, tap to mute'); b.style.opacity = m ? 0.5 : 1; }
+$('mute').addEventListener('click', () => { setMute(!muted); cue.tap(); });
+setMute(muted);
 
-/* ---------- seeded ink strokes (deterministic for stable frames) ---------- */
-const hash = (n) => {
-  const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
-  return x - Math.floor(x);
-};
-function inkLine(ctx, x0, y0, x1, y1, seed, wobble = 1.6) {
-  const dx = x1 - x0, dy = y1 - y0;
-  const len = Math.hypot(dx, dy), n = Math.max(2, Math.round(len / 14));
-  ctx.beginPath();
-  for (let i = 0; i <= n; i++) {
-    const t = i / n;
-    const off = (hash(seed + i) - 0.5) * wobble;
-    const px = x0 + dx * t - (dy / (len || 1)) * off;
-    const py = y0 + dy * t + (dx / (len || 1)) * off;
-    i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
-  }
-  ctx.stroke();
-}
-/* watercolor depth: two low-alpha offset fills of the same color under the
-   ink stroke. Same palette, no new colors (science-lane TOKENS v1.0). */
-function wash(ctx, cx, cy, r, color) {
-  ctx.save();
-  ctx.globalAlpha = 0.1; ctx.fillStyle = color;
-  ctx.beginPath(); ctx.arc(cx + 1.5, cy - 1.5, r + 1.5, 0, 7); ctx.fill();
-  ctx.globalAlpha = 0.055;
-  ctx.beginPath(); ctx.arc(cx - 1, cy + 2, Math.max(1, r - 1), 0, 7); ctx.fill();
-  ctx.restore();
-}
-function inkCircle(ctx, cx, cy, r, seed, wobble = 1.2) {
-  ctx.beginPath();
-  const n = Math.max(24, Math.round(r / 3));
-  for (let i = 0; i <= n; i++) {
-    const a = (i / n) * Math.PI * 2;
-    const rr = r + (hash(seed + i) - 0.5) * wobble * 2;
-    const px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr;
-    i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
-  }
-  ctx.stroke();
-}
-const px = (n) => Math.max(n, 14); // 14px floor at every width (gate r3: floors are effective rendered px, desktop too)
-const isPhone = () => matchMedia('(max-width: 760px)').matches;
-const landShort = () => matchMedia('(orientation: landscape) and (max-height: 450px)').matches;
-let textOn = false; // art carries no text: only the one message line is drawn, above the art
-function inkText(ctx, str, x, y, size = 14, color) {
-  if (!textOn) return;
-  size = px(size);
-  ctx.save();
-  ctx.font = `600 ${size}px ${UI_FONT}`;
-  ctx.fillStyle = color || palette.ink;
-  ctx.fillText(str, x, y);
-  ctx.restore();
-}
-
-/* test hook: ?narrow swaps the UI font for a condensed face, so the layout can be
-   verified under a second, narrower font metric - positions must hold either way */
-const UI_FONT = new URLSearchParams(location.search).has('narrow') ? "'DejaVu Sans Condensed', 'Liberation Sans Narrow', sans-serif" : "system-ui, sans-serif";
-/* layout marks: bounding boxes of drawn text/art, for the no-overlap gate */
-const layoutMarks = {};
-function markReset() { for (const key in layoutMarks) delete layoutMarks[key]; }
-function noteRect(name, x0, y0, x1, y1) {
-  const cur = layoutMarks[name];
-  layoutMarks[name] = cur
-    ? { kind: 'rect', x0: Math.min(cur.x0, x0), y0: Math.min(cur.y0, y0), x1: Math.max(cur.x1, x1), y1: Math.max(cur.y1, y1) }
-    : { kind: 'rect', x0, y0, x1, y1 };
-}
-/* shrink a caption until it fits inside the canvas (never clip at the edge) */
-function fitCaption(name, str, x, y, size, maxBottom) {
-  if (name !== 'message') return;
-  const sm = $('stage-msg');
-  if (landShort()) { if (sm && sm.textContent !== str) sm.textContent = str; return; }
-  if (sm && sm.textContent) sm.textContent = '';
-  y = isPhone() ? 19 : Math.max(19, capSize() + 5); textOn = true;
-  try { fitCaptionDraw(name, str, x, y, size, maxBottom); } finally { textOn = false; }
-}
-function fitCaptionDraw(name, str, x, y, size, maxBottom) {
-  let s = px(size);
-  sctx.save();
-  while (s > px(10)) {
-    sctx.font = `600 ${s}px ${UI_FONT}`;
-    if (x + sctx.measureText(str).width <= SW - 8) break;
-    s -= 1;
-  }
-  sctx.font = `600 ${s}px ${UI_FONT}`;
-  if (x + sctx.measureText(str).width <= SW - 8) {
-    sctx.restore();
-    if (maxBottom && y + s * 0.3 > maxBottom) y -= (y + s * 0.3 - maxBottom);
-    inkText(sctx, str, x, y, s);
-    noteText(name, str, x, y, s);
-    return;
-  }
-  // wrap to two lines at a word boundary rather than truncating
-  const words = str.split(' ');
-  // balanced split: both lines fit, line 2 is never a single word when 3+ words, shortest longer line wins
-  let best = 0, bestScore = Infinity;
-  for (let i = 1; i < words.length; i++) {
-    const w1 = sctx.measureText(words.slice(0, i).join(' ')).width;
-    const w2 = sctx.measureText(words.slice(i).join(' ')).width;
-    if (x + w1 > SW - 8) continue;
-    const orphan = words.length >= 3 && (words.length - i) < 2 ? 1e6 : 0;
-    const over = x + w2 > SW - 8 ? 1e5 : 0;
-    const score = Math.max(w1, w2) + orphan + over;
-    if (score < bestScore) { best = i; bestScore = score; }
-  }
-  const line1 = best ? words.slice(0, best).join(' ') : str;
-  let line2 = best ? words.slice(best).join(' ') : '';
-  while (line2.length > 4 && x + sctx.measureText(line2).width > SW - 8) {
-    line2 = line2.slice(0, -5).trimEnd() + '…';
-  }
-  sctx.restore();
-  if (maxBottom) {
-    const lastBase = y + (line2 ? s + 3 : 0);
-    if (lastBase + s * 0.3 > maxBottom) y -= (lastBase + s * 0.3 - maxBottom);
-  }
-  inkText(sctx, line1, x, y, s);
-  noteText(name, line1, x, y, s);
-  if (line2) { inkText(sctx, line2, x, y + s + 3, s); noteText(name + '2', line2, x, y + s + 3, s); }
-}
-/* mirror of fitCaption's fit/wrap logic: bottom y of the drawn block, without drawing */
-function measureBottom(str, x, y, size) {
-  let s = px(size);
-  sctx.save();
-  while (s > px(10)) {
-    sctx.font = `600 ${s}px ${UI_FONT}`;
-    if (x + sctx.measureText(str).width <= SW - 8) break;
-    s -= 1;
-  }
-  sctx.font = `600 ${s}px ${UI_FONT}`;
-  const one = x + sctx.measureText(str).width <= SW - 8;
-  sctx.restore();
-  return (one ? y : y + s + 3) + s * 0.3;
-}
-function noteText(name, str, x, y, size, align = 'left') {
-  size = px(size);
-  sctx.save();
-  sctx.font = `600 ${size}px ${UI_FONT}`;
-  const w = sctx.measureText(str).width;
-  sctx.restore();
-  const x0 = align === 'center' ? x - w / 2 : x;
-  noteRect(name, x0, y - size, x0 + w, y + size * 0.3);
-  if (layoutMarks[name]) layoutMarks[name].kind = 'text';
-}
-
-/* ---------- palette ---------- */
-const palette = { ink: '#3d2f26', paper: '#fff8ed', coral: '#e8735a', sky: '#7a9cc4' };
-function syncPalette() {
+/* ---------- theme ---------- */
+let colors = {};
+function readColors() {
   const cs = getComputedStyle(document.documentElement);
-  palette.ink = cs.getPropertyValue('--ink').trim() || palette.ink;
-  palette.paper = cs.getPropertyValue('--paper').trim() || palette.paper;
-  palette.coral = cs.getPropertyValue('--coral').trim() || palette.coral;
-  palette.sky = cs.getPropertyValue('--sky').trim() || palette.sky;
+  for (const k of ['ink', 'muted', 'tankbench', 'capbench', 'water', 'water2', 'amber', 'plus', 'minus', 'glass', 'panel', 'line']) colors[k] = cs.getPropertyValue('--' + k).trim();
 }
+function setTheme(t) {
+  document.documentElement.dataset.theme = t;
+  const b = $('theme'); b.setAttribute('aria-pressed', String(t === 'dark')); b.setAttribute('aria-label', t === 'dark' ? 'Switch to light' : 'Switch to dark'); b.title = b.getAttribute('aria-label'); b.innerHTML = t === 'dark' ? '&#9728;' : '&#9790;';
+  readColors(); draw(0);
+}
+$('theme').addEventListener('click', () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('cond-theme', t); } catch (e) {} setTheme(t); });
 
-/* ---------- canvas sizing ---------- */
-let SW = 1, SH = 1;
-function fit() {
-  const r = sceneCanvas.parentElement.getBoundingClientRect();
-  const dpr = Math.min(devicePixelRatio || 1, 2);
-  SW = r.width; SH = r.height;
-  sceneCanvas.width = Math.round(SW * dpr); sceneCanvas.height = Math.round(SH * dpr);
-  sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  draw();
-}
-addEventListener('resize', fit);
-{ let lw = 0, lh = 0; new ResizeObserver(() => { const r = sceneCanvas.parentElement.getBoundingClientRect(); if (Math.abs(r.width - lw) > 1 || Math.abs(r.height - lh) > 1) { lw = r.width; lh = r.height; if (Math.abs(r.width - SW) > 1 || Math.abs(r.height - SH) > 1) fit(); } }).observe(sceneCanvas.parentElement); }
-// the dock can settle to a different height after a draw (hint rows, button reflow);
-// redraw so art and layout marks always match the dock that is actually on screen
-new ResizeObserver(() => { if (typeof scene !== 'undefined' && scene) draw(); }).observe($('scene-dock'));
-// late font arrival changes measured text boxes - redraw once fonts settle
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (typeof scene !== 'undefined' && scene) draw(); });
-
-/* stage geometry: content zone below the message line, above dock + caption */
-const STAGE_TOP = 44;
-const capSize = () => (isPhone() ? 14 : Math.round(Math.max(14, Math.min(24, SW / 30))));
-const bandTop = (msg) => (landShort() ? 12 : Math.max(44, measureBottom(msg, 16, isPhone() ? 19 : Math.max(19, capSize() + 5), capSize()) + 14));
-function stageBox() {
-  // reserve the dock's real height (it wraps to two rows on narrow screens)
-  // plus a caption row and margins, so the caption can never meet the dock
-  const ls = landShort();
-  const dockEl = $('scene-dock'); const dockH = (getComputedStyle(dockEl).position === 'fixed' ? 0 : dockEl.offsetHeight) || 0;
-  const availH = SH - dockH - 8 - 10;
-  window.__lastBox = { SH, dockH, availH, draws: (window.__lastBox ? window.__lastBox.draws + 1 : 1) };
-  const top = ls ? 12 : STAGE_TOP;
-  return { availH, cx: SW / 2, cy: top + (availH - top) / 2 };
-}
-
-
-/* ---------- scene drawing: the app draws inside the band the engine hands it ---------- */
-const H = {
-  ctx: () => sctx, hash, inkLine, inkCircle, wash, palette, noteRect, noteText, px, isPhone, landShort,
-  SW: () => SW, dark: () => document.documentElement.dataset.theme === 'dark',
-};
-function draw() {
-  sctx = realCtx;
-  sctx.clearRect(0, 0, SW, SH);
-  markReset();
-  if (!scene) return;
-  sceneCanvas.dataset.sceneId = scene.id;
-  const box = stageBox();
-  if (!landShort() && $('stage-msg') && $('stage-msg').textContent) $('stage-msg').textContent = '';
-  const msg = (APP.msg && APP.msg(scene)) || '';
-  box.bandT = msg ? bandTop(msg) : 14;
-  box.bandB = box.availH - 4;
-  APP.draw(scene, box, H);
-  if (msg) fitCaption('message', msg, 16, 26, capSize());
-  markActed();
-}
-
-/* ---------- animation: on-demand, learner-started ---------- */
-let lastWall = null, rafId = null;
-function loopActive() { return scene && !reducedMotion && scene.playing; }
-function tick(now) {
-  rafId = null;
-  if (!loopActive()) return;
-  if (lastWall === null) lastWall = now;
-  const dt = Math.min(0.1, (now - lastWall) / 1000);
-  lastWall = now;
-  scene.t += dt;
-  if (APP.tick) APP.tick(scene, dt);
-  draw();
-  if (loopActive()) rafId = requestAnimationFrame(tick);
-}
-function startLoop() {
-  if (reducedMotion) { if (APP.finish) APP.finish(scene); draw(); renderGuide(); return; }
-  scene.playing = true; lastWall = null;
-  if (!rafId) rafId = requestAnimationFrame(tick);
-}
-
-/* ---------- dock ---------- */
-function dockButton(label, on, opts = {}) {
-  const b = document.createElement('button');
-  b.textContent = label;
-  if (opts.aria) b.setAttribute('aria-label', opts.aria);
-  if (opts.pressed) b.setAttribute('aria-pressed', 'true');
-  b.addEventListener('click', () => { on(); buildDock(); draw(); markActed(); });
-  return b;
-}
-function finishDock(dock) {
-  const st = STEPS[journey.step];
-  const zone = zoneState(st);
-  const locked = zone.active === 'question';
-  dock.classList.toggle('locked', locked);
-  if (locked) {
-    const lab = document.createElement('span');
-    lab.className = 'dock-label';
-    lab.textContent = 'Answer below to go on ↓';
-    /* one status line only: the footer why-line */
-    [...dock.querySelectorAll('button, input')].forEach((b) => { b.classList.add('away'); b.inert = true; b.tabIndex = -1; });
-  }
-}
-function placeDock() {
-  const dock = $('scene-dock');
-  const want = landShort() ? $('guide-content') : $('model-stage');
-  if (dock.parentElement !== want) { if (landShort()) want.insertBefore(dock, $('answers')); else want.appendChild(dock); }
-}
-matchMedia('(orientation: landscape) and (max-height: 450px)').addEventListener('change', () => { placeDock(); if (typeof draw === 'function') draw(); });
-
-function buildDock() {
-  const dock = $('scene-dock');
-  dock.innerHTML = '';
-  if (!scene) return;
-  const st = STEPS[journey.step];
-  const ms = $('model-stage');
-  if (ms) {
-    ms.classList.toggle('stage-roomy', st.layout !== 'mid');
-    ms.classList.toggle('stage-mid', st.layout === 'mid');
-  }
-  APP.dock(scene, {
-    button(label, on, opts) { dock.appendChild(dockButton(label, on, opts)); },
-    start: startLoop,
-    slider(min, max, value, aria, onInput, labelText) {
-      const wrap = document.createElement('div');
-      wrap.className = 'watch-slider';
-      const lab = document.createElement('span');
-      lab.className = 'dock-label';
-      lab.textContent = labelText || 'Slide to change it';
-      const s = document.createElement('input');
-      s.type = 'range'; s.min = String(min); s.max = String(max); s.step = '1'; s.value = String(value);
-      s.setAttribute('aria-label', aria);
-      s.addEventListener('input', () => { onInput(Number(s.value)); draw(); markActed(); });
-      wrap.append(lab, s);
-      dock.appendChild(wrap);
-    },
+/* ---------- progress trail ---------- */
+const prog = $('progress');
+steps.forEach(() => prog.appendChild(document.createElement('i')));
+function paintProgress() {
+  [...prog.children].forEach((el, k) => {
+    el.className = (st.idx > k || (st.idx === k && st.screen === 'result')) ? 'done' : (st.idx === k ? 'now' : '');
   });
-  finishDock(dock);
+  const n = Math.max(0, st.idx + (st.screen === 'result' ? 1 : 0));
+  prog.setAttribute('aria-label', n ? `Lesson progress, ${n} steps finished of ${steps.length}` : 'Lesson progress, just starting');
 }
 
-/* ---------- journey rendering ---------- */
-const answerEls = [];
+/* ---------- scene setup per step ---------- */
+const BASE = { id: 'key', item: null, p: 0, sw: 0, flow: 0, glow: 0, water: 0, coat: false, lantern: false, door: 0, t: 0 };
+function setupScene(i) {
+  const id = i < 0 ? 'key' : steps[i].id;
+  Object.assign(S, BASE, { id });
+  if (id === 'switch') { S.item = 'switch'; S.p = 1; }
+  if (id === 'coat') S.coat = true;
+  if (id === 'lantern') S.lantern = true;
+  draw(0);
+}
+const SORT = [['coin', true], ['eraser', false], ['clip', true], ['comb', false]];
+const WATERS = [1, 2, 3];
+function frame(id, u) {
+  if (id === 'key') { S.item = 'key'; S.p = clamp(u * 2.5, 0, 1); S.flow = u > 0.45 ? 1 : 0; }
+  else if (id === 'wood') { S.item = 'spoon'; S.p = clamp(u * 2.5, 0, 1); S.flow = 0; }
+  else if (id === 'sort') { const ph = Math.min(3, Math.floor(u * 4)), lo = u * 4 - ph; S.item = SORT[ph][0]; S.p = clamp(lo * 2.5, 0, 1); S.flow = SORT[ph][1] && lo > 0.4 ? 1 : 0; }
+  else if (id === 'switch') { S.item = 'switch'; S.p = 1; S.sw = clamp((u - 0.2) * 2, 0, 1); S.flow = S.sw > 0.9 ? 1 : 0; }
+  else if (id === 'coat') { S.coat = true; S.flow = clamp(u * 2, 0, 1); }
+  else if (id === 'water') { const ph = Math.min(2, Math.floor(u * 3)), lo = u * 3 - ph; S.item = 'cup'; S.water = WATERS[ph]; S.p = clamp(lo * 2.5, 0, 1); S.flow = ph === 2 && lo > 0.4 ? 1 : 0; }
+  else if (id === 'lantern') { S.lantern = true; S.door = clamp((u - 0.15) * 1.7, 0, 1); S.item = 'card'; S.p = S.door; S.flow = 0; }
+  S.glow = S.flow;
+  S.t += S.flow * 0.02;
+}
+function runScene() {
+  const id = steps[st.idx].id, dur = mq.matches ? 1 : DUR[id], t0 = performance.now();
+  st.running = true; cue.go();
+  setupScene(st.idx);
+  return new Promise((res) => {
+    const tick = (now) => {
+      const u = clamp((now - t0) / dur, 0, 1);
+      frame(id, u); draw(now);
+      if (u < 1) requestAnimationFrame(tick); else { st.running = false; st.ran = true; res(); }
+    };
+    requestAnimationFrame(tick);
+  });
+}
 
-/* keep the newest content fully visible above the journey controls */
-let lastRenderedStep = -1;
-if (document.fonts && document.fonts.ready) {
-  document.fonts.ready.then(() => { scrollGuide(zoneState(STEPS[journey.step])); });
+/* ---------- drawing ---------- */
+const rr = (x, y, w, h, r) => { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); };
+let MAXW = 1e4;
+function text(s, x, y, size = 14, color = colors.ink, weight = 700, align = 'center') {
+  if (!/^[+\u2212NS]$/.test(s)) return;
+  ctx.font = `${weight} ${Math.max(14, size)}px ui-rounded, "Trebuchet MS", system-ui, sans-serif`;
+  ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y, MAXW);
 }
-let guideSettling = false;
-function scrollGuide(zone) {
-  scrollGuideNow(zone);
-  if (guideSettling || !isPhone()) return;
-  guideSettling = true;
-  /* layout (dock, hint, fonts) can settle a frame later: re-anchor once so nothing is left cut at the top */
-  requestAnimationFrame(() => requestAnimationFrame(() => { guideSettling = false; scrollGuideNow(zone, true); }));
+const dot = (x, y, r, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); };
+function bit(x, y, r, sign) { if (HIDE && HIDE(x, y)) return; dot(x, y, r + 1, sign < 0 ? colors.minus : colors.plus); text(sign < 0 ? '\u2212' : '+', x, y + 0.5, 14, '#fff', 800); }
+const C = { gold: '#d9a62b', copper: '#c46a3c', steel: '#8d98a3', rubber: '#e08a9a', plastic: '#4f8fc0', wood: '#a8764a', card: '#d8c29a' };
+function bulbShape(x, y, r, glow) {
+  ctx.fillStyle = 'rgba(20,30,60,0.13)'; ctx.beginPath(); ctx.ellipse(x, y + r * 1.25, r * 1.1, r * 0.3, 0, 0, 7); ctx.fill();
+  if (glow > 0.03) { const g = ctx.createRadialGradient(x, y, r * 0.3, x, y, r * 2.8); g.addColorStop(0, `rgba(255,214,80,${0.85 * glow})`); g.addColorStop(1, 'rgba(255,214,80,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 2.8, 0, 7); ctx.fill(); }
+  const on = glow > 0.05, g2 = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r * 1.1);
+  g2.addColorStop(0, on ? '#fff' : '#f4f7fb'); g2.addColorStop(0.4, on ? 'rgba(255,214,80,1)' : '#dbe3ee'); g2.addColorStop(1, on ? 'rgba(255,190,50,0.85)' : '#a9b6c8');
+  ctx.fillStyle = g2; ctx.strokeStyle = '#5d6a7a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = on ? '#b86a00' : '#7b8798'; ctx.lineWidth = 2.5; ctx.lineJoin = 'round'; ctx.beginPath();
+  ctx.moveTo(x - r * 0.45, y + r * 0.55); ctx.lineTo(x - r * 0.28, y - r * 0.15); ctx.lineTo(x, y + r * 0.3); ctx.lineTo(x + r * 0.28, y - r * 0.15); ctx.lineTo(x + r * 0.45, y + r * 0.55); ctx.stroke();
+  ctx.fillStyle = '#98a1ab'; rr(x - r * 0.5, y + r * 0.9, r, r * 0.55, 3); ctx.fill(); ctx.strokeStyle = '#5d6a7a'; ctx.lineWidth = 2; rr(x - r * 0.5, y + r * 0.9, r, r * 0.55, 3); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x, y, r * 0.75, Math.PI * 1.1, Math.PI * 1.45); ctx.stroke();
 }
-function scrollGuideNow(zone, again) {
-  const gc = $('guide-content');
-  if (!gc) return;
-  let sp = $('guide-spacer');
-  if (!sp) { sp = document.createElement('div'); sp.id = 'guide-spacer'; sp.setAttribute('aria-hidden', 'true'); gc.appendChild(sp); }
-  sp.style.height = '0px';
-  gc.style.maxHeight = '';
-  const fresh = again ? false : journey.step !== lastRenderedStep;
-  if (!again) lastRenderedStep = journey.step;
-  let anchor = null;
-  const portH = gc.clientHeight;
-  if (!fresh) {
-    /* anchor on a whole element so nothing is cut at the top edge: the picked receipt (then its feedback below),
-       or the question block (title if title + answers fit the port, else the question copy) */
-    const gtop = (e) => e.getBoundingClientRect().top - gc.getBoundingClientRect().top + gc.scrollTop;
-    const picked = gc.querySelector('#qline:not([hidden])') || gc.querySelector('#answers button.picked');
-    if (!isPhone()) {
-      if ($('feedback').textContent) { const fbB = $('feedback').getBoundingClientRect().bottom; anchor = picked && (fbB - picked.getBoundingClientRect().top <= portH - 6) ? picked : $('feedback'); }
-      else if (zone && zone.active === 'question') anchor = $('answers');
-    } else if ($('feedback').textContent) {
-      const fbB = $('feedback').getBoundingClientRect().bottom;
-      anchor = picked && (fbB - picked.getBoundingClientRect().top <= portH - 6) ? picked : $('feedback');
-    }
-    else if (zone && zone.active === 'question') {
-      const h = $('step-title'), c = $('step-copy'), a = $('answers');
-      const span = a.getBoundingClientRect().bottom - h.getBoundingClientRect().top;
-      anchor = span <= portH ? h : (c || a);
-    }
-    void gtop;
-  }
-  if (anchor && gc.scrollHeight > portH + 2 && !matchMedia('(orientation: landscape) and (max-height: 450px)').matches) {
-    const top = anchor.getBoundingClientRect().top - gc.getBoundingClientRect().top + gc.scrollTop;
-    const below = gc.scrollHeight - top;
-    sp.style.height = matchMedia('(max-width: 760px) and (orientation: portrait)').matches ? '0px' : `${Math.max(0, portH - below - (isPhone() ? 0 : 8))}px`;
-    gc.scrollTop = Math.max(0, top - 8);
-  } else {
-    gc.scrollTop = 0;
-  }
-  // snap the port's bottom edge down into the largest inter-element gap that fits
-  const gr = gc.getBoundingClientRect();
-  const kids = [...gc.querySelectorAll('h1, p, button, summary, .zone-label, details, #feedback p')]
-    .filter((e) => e.getBoundingClientRect().height > 0 && e.id !== 'guide-spacer')
-    .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
-  let snap = null;
-  for (let i = 0; i < kids.length; i++) {
-    const bottom = kids[i].getBoundingClientRect().bottom + 3;
-    const nextTop = i + 1 < kids.length ? kids[i + 1].getBoundingClientRect().top : Infinity;
-    if (bottom > nextTop - 1) continue; // no real gap here
-    if (bottom <= gr.top + 60) continue; // keep a usable viewport
-    if (bottom <= gr.bottom - 1.5) snap = bottom; else break;
-  }
-  if (snap !== null && gr.bottom - snap > 1.5 && isPhone()) {
-    gc.style.maxHeight = `${Math.floor(gc.clientHeight - (gr.bottom - snap))}px`;
-  }
-  if (anchor && gc.scrollHeight > gc.clientHeight + 2 && !matchMedia('(orientation: landscape) and (max-height: 450px)').matches) {
-    const t2 = anchor.getBoundingClientRect().top - gc.getBoundingClientRect().top + gc.scrollTop;
-    gc.scrollTop = Math.max(0, t2 - 8); // re-pin after the snap resized the port, so the anchor is never cut at the top
-  }
-  { const pk = gc.querySelector('#answers button.picked'); if (pk && !matchMedia('(orientation: landscape) and (max-height: 450px)').matches) { const r = pk.getBoundingClientRect(), g = gc.getBoundingClientRect(); if (r.top < g.top - 1 && r.bottom > g.top + 1) gc.scrollTop += Math.ceil(r.bottom - g.top) + 1; } } // never leave a chip half cut at the top edge
-  { const g = gc.getBoundingClientRect(); for (const e of gc.querySelectorAll('h1, h2, #step-title, p')) { const r = e.getBoundingClientRect(); if (r.height > 0 && r.top < g.top - 1 && r.bottom > g.top + 1) { gc.scrollTop += Math.ceil(r.bottom - g.top) + 2; } } } // never leave any text row half cut at the top edge
-  { const pk2 = gc.querySelector('#answers button.picked'); if (pk2 && gc.scrollTop > 0) { const gap = pk2.getBoundingClientRect().top - gc.getBoundingClientRect().top; if (gap >= 0 && gap < 10) gc.scrollTop = Math.max(0, gc.scrollTop - (10 - gap)); } } // air above a receipt chip so the top fade never covers its border
-  { const t = $('step-title'), g = gc.getBoundingClientRect(); if (t) { const r = t.getBoundingClientRect(); t.style.visibility = (r.height > 0 && r.top < g.top + 1 && r.bottom > g.top - 1) ? 'hidden' : ''; } } // a title the port cuts in half is hidden whole
-  updateScrollCues();
+function stroke(fill, line, lw = 2) { ctx.fillStyle = fill; ctx.strokeStyle = line; ctx.lineWidth = lw; ctx.fill(); ctx.stroke(); }
+function itemShape(id, gw) {
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  if (id === 'key') { ctx.beginPath(); ctx.arc(-gw * 0.42, 0, gw * 0.17, 0, 7); stroke(C.gold, '#6b4a00'); ctx.fillStyle = colors.panel; ctx.beginPath(); ctx.arc(-gw * 0.42, 0, gw * 0.07, 0, 7); ctx.fill();
+    rr(-gw * 0.27, -4, gw * 0.82, 8, 3); stroke(C.gold, '#6b4a00'); rr(gw * 0.34, 3, 7, 12, 2); stroke(C.gold, '#6b4a00'); rr(gw * 0.46, 3, 7, 9, 2); stroke(C.gold, '#6b4a00'); }
+  else if (id === 'spoon') { rr(-gw * 0.62, -5, gw * 0.8, 10, 5); stroke(C.wood, '#5c3a1c'); ctx.beginPath(); ctx.ellipse(gw * 0.36, 0, gw * 0.24, gw * 0.16, 0, 0, 7); stroke('#b98657', '#5c3a1c'); ctx.strokeStyle = 'rgba(92,58,28,0.5)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-gw * 0.5, -1); ctx.lineTo(gw * 0.05, -1); ctx.stroke(); }
+  else if (id === 'coin') { ctx.beginPath(); ctx.arc(0, 0, gw * 0.36, 0, 7); stroke(C.copper, '#6b3418', 2.5); ctx.strokeStyle = '#e9a37a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, gw * 0.26, 0, 7); ctx.stroke(); }
+  else if (id === 'eraser') { rr(-gw * 0.52, -gw * 0.2, gw * 1.04, gw * 0.4, 7); stroke(C.rubber, '#8a3d4d'); ctx.fillStyle = '#4f7fb8'; ctx.fillRect(-gw * 0.52 + 2, -gw * 0.2 + 2, gw * 0.3, gw * 0.4 - 4); }
+  else if (id === 'clip') { ctx.strokeStyle = '#5d6a7a'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(-gw * 0.5, 7); ctx.lineTo(-gw * 0.5, -9); ctx.arc(-gw * 0.38, -9, gw * 0.12, Math.PI, 0); ctx.lineTo(-gw * 0.26, 11); ctx.arc(-gw * 0.1, 11, gw * 0.16, Math.PI, 0); ctx.lineTo(gw * 0.06, -6); ctx.arc(gw * 0.2, -6, gw * 0.14, Math.PI, 0); ctx.lineTo(gw * 0.34, 7); ctx.stroke(); ctx.strokeStyle = C.steel; ctx.lineWidth = 3.5; ctx.stroke(); }
+  else if (id === 'comb') { rr(-gw * 0.52, -gw * 0.16, gw * 1.04, gw * 0.2, 5); stroke(C.plastic, '#26506f'); for (let k = 0; k < 8; k++) { rr(-gw * 0.47 + k * gw * 0.13, gw * 0.04, 5, gw * 0.2, 2); stroke(C.plastic, '#26506f', 1.5); } }
+  else if (id === 'card') { rr(-gw * 0.5, -gw * 0.3, gw, gw * 0.6, 3); stroke(C.card, '#7a6338'); ctx.strokeStyle = 'rgba(122,99,56,0.5)'; ctx.lineWidth = 1.5; for (let k = -1; k <= 1; k++) { ctx.beginPath(); ctx.moveTo(-gw * 0.36, k * gw * 0.14); ctx.lineTo(gw * 0.36, k * gw * 0.14); ctx.stroke(); } }
+  else if (id === 'cup') { const wl = S.water, top = -gw * 0.38, bot = gw * 0.34;
+    if (wl > 0) { ctx.beginPath(); ctx.moveTo(-gw * 0.34, top + (wl > 1 ? gw * 0.14 : gw * 0.5)); ctx.lineTo(gw * 0.34, top + (wl > 1 ? gw * 0.14 : gw * 0.5)); ctx.lineTo(gw * 0.27, bot); ctx.lineTo(-gw * 0.27, bot); ctx.closePath(); ctx.fillStyle = wl === 3 ? 'rgba(120,200,235,0.85)' : (wl === 2 ? 'rgba(170,215,240,0.6)' : 'rgba(0,0,0,0)'); ctx.fill();
+      if (wl === 3) { ctx.fillStyle = '#fff'; for (let k = 0; k < 6; k++) { ctx.beginPath(); ctx.arc(-gw * 0.2 + (k % 3) * gw * 0.2, -gw * 0.05 + Math.floor(k / 3) * gw * 0.2, 2, 0, 7); ctx.fill(); } } }
+    ctx.beginPath(); ctx.moveTo(-gw * 0.38, top); ctx.lineTo(-gw * 0.27, bot); ctx.lineTo(gw * 0.27, bot); ctx.lineTo(gw * 0.38, top); ctx.strokeStyle = '#5d6a7a'; ctx.lineWidth = 3; ctx.stroke(); }
 }
-function updateScrollCues() {
-  const gc = $('guide-content');
-  if (!gc) return;
-  gc.classList.toggle('has-above', gc.scrollTop > 2);
-  // fade only when REAL copy is hidden below the port: scrollHeight includes
-  // bottom padding, so it exceeds clientHeight even when every line is visible
-  // and the fade lay over the last copy line at all sizes (gate Nov 21)
-  const gr = gc.getBoundingClientRect();
-  const cs = getComputedStyle(gc);
-  const insetB = (parseFloat(cs.paddingBottom) || 0) + (parseFloat(cs.borderBottomWidth) || 0);
-  const kids = [...gc.querySelectorAll('h1, p, button, summary, .zone-label, details, #feedback p')]
-    .filter((e) => e.getBoundingClientRect().height > 0 && e.id !== 'guide-spacer' && e.id !== 'replay');
-  const lastBottom = kids.length ? Math.max(...kids.map((e) => e.getBoundingClientRect().bottom)) : gr.top;
-  gc.classList.toggle('has-below', lastBottom > gr.bottom - insetB + 2);
-}
-if (!$('guide-content').__cueWired) {
-  $('guide-content').__cueWired = true;
-  $('guide-content').addEventListener('scroll', () => updateScrollCues(), { passive: true });
-}
-function renderGuide() {
-  const st = STEPS[journey.step];
-  const zone = zoneState(st);
-  const ws = $('workshop');
-  ws.dataset.zone = zone.active;
-  ws.classList.toggle('covering', st.id === 'cover');
-  ws.dataset.last = String(journey.step === STEP_COUNT - 1);
-  const cr = $('credit'); if (cr) cr.hidden = true;
-  const hint = $('zone-hint');
-  if (hint) hint.textContent = zone.nextEnabled ? '' : (zone.why || '');
-  $('step-title').textContent = st.title;
-  const isTransfer = !!st.transfer;
-  $('step-copy').textContent = isTransfer
-    ? (st.copy || '')
-    : (zone.active === 'question' && matchMedia('(max-width: 760px) and (max-height: 650px)').matches
-        ? (st.phoneCopy || st.copy).split(/(?<=[.!?])\s+/).filter((t) => !/^Tap /.test(t)).join(' ') /* the tap is already done in the scene zone */
-        : st.copy);
-  const box = $('answers');
-  box.innerHTML = '';
-  { const qq0 = isTransfer ? null : st.question ? questions[st.question] : null; const ql = $('qline');
-    if (ql) { ql.textContent = (qq0 && qq0.title && (zone.active === 'question' || zone.active === 'done')) ? qq0.title : ''; ql.hidden = !ql.textContent; }
-    if (qq0 && qq0.title && zone.active === 'question') $('step-copy').textContent = st.copy; }
-  answerEls.length = 0;
-  const q = isTransfer ? transfer : st.question ? questions[st.question] : null;
-  box.classList.toggle('locked', zone.active === 'scene');
-  if (q) {
-    if (zone.active === 'scene') {
-      const lab = document.createElement('p');
-      lab.className = 'zone-label';
-      lab.textContent = 'First: use the scene';
-      box.appendChild(lab);
-    }
-    q.choices.forEach((c, i) => {
-      const b = document.createElement('button');
-      b.textContent = c;
-      if (zone.active === 'scene') { b.classList.add('away'); b.inert = true; b.tabIndex = -1; }
-      const chosen = isTransfer ? journey.transferChoice : journey.answers[st.question];
-      if (chosen === i) { b.setAttribute('aria-pressed', 'true'); b.classList.add('picked'); }
-      if ((isTransfer ? journey.transferFeedback : journey.feedbackFor === st.question) && i === q.answer) b.classList.add('correct');
-      b.addEventListener('click', () => {
-        journey = reduceJourney(journey, isTransfer ? { type: 'answerTransfer', choice: i } : { type: 'answer', question: st.question, choice: i });
-        renderGuide();
-      });
-      box.appendChild(b);
-      answerEls.push(b);
-    });
+let HIDE = null;
+function circuit(cx, cy, w, h, now) {
+  const x0 = cx - w * 0.42, x1 = cx + w * 0.42, yT = cy - h * 0.36, yB = cy + h * 0.35, gw = w * 0.26, r = Math.max(14, w * 0.1);
+  const showItem = S.item && S.p > 0.01, shut = S.lantern && S.door < 0.5;
+  { const bm0 = (yT + yB) / 2;
+    HIDE = (x, y) => (Math.abs(x - x0) < 26 && Math.abs(y - bm0) < 48) || (y < yT + 4 && Math.abs(x - cx) < r + 12) || (!S.coat && Math.abs(y - yB) < 22 && Math.abs(x - cx) < gw / 2 + 12 && (showItem || !S.flow || true)); }
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  const P = [[x0, yB], [x0, yT], [x1, yT], [x1, yB], [x0, yB]];
+  const gx0 = cx - gw / 2, gx1 = cx + gw / 2;
+  const wire = (pts) => { for (const [c, wd] of [['#a85f14', 6], ['#f0a030', 3.5], ['rgba(255,255,255,0.22)', 1]]) { ctx.strokeStyle = c; ctx.lineWidth = wd; ctx.beginPath(); pts.forEach((q, k) => (k ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]))); ctx.stroke(); } };
+  if (S.coat) wire([[x0, yB - 10], [x0, yT], [x1, yT], [x1, yB - 10]]);
+  else { wire([[x0, yB], [x0, yT], [x1, yT], [x1, yB], [gx1, yB]]); wire([[gx0, yB], [x0, yB]]); }
+  // terminals at the gap
+  if (!S.coat) for (const tx of [gx0, gx1]) { ctx.fillStyle = '#98a1ab'; rr(tx - 5, yB - 12, 10, 24, 3); ctx.fill(); ctx.strokeStyle = '#5d6a7a'; ctx.lineWidth = 2; rr(tx - 5, yB - 12, 10, 24, 3); ctx.stroke(); }
+  // battery on the left edge
+  const bm = (yT + yB) / 2, bhh = Math.min(42, (yB - yT) * 0.36);
+  { ctx.fillStyle = 'rgba(20,30,60,0.14)'; rr(x0 - 21 + 3, bm - bhh + 4, 42, bhh * 2, 8); ctx.fill();
+    const g = ctx.createLinearGradient(x0 - 21, 0, x0 + 21, 0); g.addColorStop(0, '#2f4d78'); g.addColorStop(0.45, '#6fa0e0'); g.addColorStop(1, '#233b5e');
+    ctx.fillStyle = g; rr(x0 - 21, bm - bhh, 42, bhh * 2, 8); ctx.fill(); ctx.strokeStyle = '#1c2c45'; ctx.lineWidth = 2; rr(x0 - 21, bm - bhh, 42, bhh * 2, 8); ctx.stroke();
+    ctx.fillStyle = '#d9dee6'; rr(x0 - 10, bm - bhh - 7, 20, 8, 2); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.fillRect(x0 - 21, bm - 4, 42, 8); }
+  text('+', x0, bm - bhh + 13, 16, '#fff', 800); text('\u2212', x0, bm + bhh - 13, 16, '#fff', 800);
+  // bulb on the top edge
+  bulbShape(cx, yT - r * 0.2, r, S.glow);
+  // item in the gap
+  if (S.coat) {
+    const cw = x1 - x0 - 24, ch = 40, cyc = yB;
+    rr(x0 + 12, cyc - ch / 2, cw, ch, 10); stroke(C.plastic, '#26506f', 2.5);
+    ctx.fillStyle = C.copper; ctx.fillRect(x0 + 20, cyc - 9, cw - 16, 18);
+    ctx.strokeStyle = '#6b3418'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x0 + 20, cyc); ctx.lineTo(x0 + cw + 4, cyc); ctx.stroke();
+  } else if (S.item) {
+    const slide = 1 - S.p, lift = S.item === 'switch' ? 0 : -slide * h * 0.3;
+    ctx.save(); ctx.translate(cx, yB + lift); ctx.globalAlpha = S.item === 'switch' ? 1 : Math.min(1, S.p * 3 + 0.2);
+    if (S.item === 'switch') {
+      ctx.strokeStyle = '#5d6a7a'; ctx.lineWidth = 3; rr(-gw * 0.55, -14, gw * 1.1, 28, 8); ctx.fillStyle = colors.panel; ctx.fill(); ctx.stroke();
+      const ang = lerp(-0.75, 0, S.sw); ctx.save(); ctx.translate(-gw / 2, 0); ctx.rotate(ang); rr(0, -4, gw + 4, 8, 3); stroke('#c9d1da', '#5d6a7a'); ctx.restore();
+      for (const tx of [-gw / 2, gw / 2]) { ctx.beginPath(); ctx.arc(tx, 0, 5, 0, 7); stroke('#98a1ab', '#5d6a7a'); }
+    } else itemShape(S.item, gw);
+    ctx.restore();
   }
-  let fb = '';
-  if (isTransfer && journey.transferFeedback) fb = transfer.why[journey.transferChoice];
-  else if (st.question && journey.feedbackFor === st.question) fb = questions[st.question].why[journey.answers[st.question]];
-  if (isTransfer && journey.transferFeedback && !journey.taughtBack) {
-    const tb = document.createElement('button');
-    tb.id = 'teachback';
-    tb.className = 'icon-text';
-    tb.textContent = (APP.teachLabel || 'Say it in your own words');
-    tb.style.marginTop = '16px';
-    tb.addEventListener('click', () => { journey = reduceJourney(journey, { type: 'teachback' }); renderGuide(); });
-    box.appendChild(tb);
-  }
-  if (isTransfer && journey.taughtBack) fb += `\n\n${(teachback.prompt ? teachback.prompt + ' ' : '')}${teachback.reveal}`;
-  {
-    const fbEl = $('feedback');
-    fbEl.innerHTML = '';
-    if (fb) {
-      const parts = fb.split(/\n\n+/).flatMap((part) => part.split(/(?<=[.!?])\s+(?=[A-Z"'(])/));
-      for (const s of parts) {
-        const p = document.createElement('p');
-        p.textContent = s.trim();
-        fbEl.appendChild(p);
+  // bits go round the loop; blocked or open they wait at the gap
+  const len = [0, 1, 2, 3].map((k) => Math.hypot(P[k + 1][0] - P[k][0], P[k + 1][1] - P[k][1])), tot = len.reduce((a, b) => a + b, 0);
+  const along = (t) => { let u = t * tot; for (let k = 0; k < 4; k++) { if (u <= len[k]) return [P[k][0] + (P[k + 1][0] - P[k][0]) * u / len[k], P[k][1] + (P[k + 1][1] - P[k][1]) * u / len[k]]; u -= len[k]; } return P[4]; };
+  const n = 12;
+  if (S.flow > 0.03) { const sp = now / 2600 * (0.4 + S.flow); for (let k = 0; k < n; k++) { const q = along(((k / n) + sp) % 1); if (S.coat && q[1] > yB - 12 && q[0] < x1 && q[0] > x0 && Math.abs(q[1] - yB) < 1) { bit(q[0], yB - 10 + 10, 8, -1); continue; } bit(q[0], q[1], 8, -1); } }
+  else { const tStop = (len[0] + len[1] + len[2] + (x1 - gx1)) / tot; for (let k = 0; k < 6; k++) { const q = along(Math.max(0, tStop - 0.035 * k - 0.02)); bit(q[0], q[1], 8, -1); } }
+}
+const lerp = (a, b, t) => a + (b - a) * t;
+function bench(x, y, w, h, now) {
+  MAXW = w - 8;
+  ctx.fillStyle = colors.capbench; rr(x, y, w, h, 18); ctx.fill();
+  const bg = ctx.createLinearGradient(0, y, 0, y + h); bg.addColorStop(0, 'rgba(255,255,255,0.12)'); bg.addColorStop(0.5, 'rgba(255,255,255,0)'); bg.addColorStop(1, 'rgba(0,0,0,0.05)'); ctx.fillStyle = bg; rr(x, y, w, h, 18); ctx.fill();
+  const cx = x + w / 2, top = y + 14, areaH = h - 28, cy = top + areaH / 2;
+  circuit(cx, cy, w, areaH, now);
+}
+
+let box = null;
+function size() {
+  const dpr = Math.min(2, window.devicePixelRatio || 1), W = canvas.clientWidth, H = canvas.clientHeight;
+  if (!W || !H) return false;
+  if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) { canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); box = { W, H }; return true;
+}
+function draw(now) {
+  if (!size()) return;
+  const { W, H } = box; ctx.clearRect(0, 0, W, H);
+  if (H > W * 1.1 && W < 700) { const pw = W - 20; MAXW = pw - 8; bench(10, 10, pw, H - 20, now); return; }
+  const pad = 10, ww = W - pad * 2, bh = Math.min(H - pad * 2, ww * 3.6), y = (H - bh) / 2;
+  const k = clamp(Math.min(ww / 300, bh / 230), 1, 2.4); ctx.save(); ctx.scale(k, k);
+  bench(pad / k, y / k, ww / k, bh / k, now); ctx.restore();
+}
+new ResizeObserver(() => draw(performance.now())).observe(canvas);
+function ambient(now) { if (!mq.matches && !st.running && canvas.offsetParent) draw(now); requestAnimationFrame(ambient); }
+
+/* ---------- screens ---------- */
+function show(screen) {
+  st.screen = screen; lab.dataset.screen = screen; lab.dataset.fin = '';
+  const step = steps[st.idx];
+  answers.replaceChildren(); lab.dataset.q = ''; feedback.textContent = ''; feedback.className = ''; copy.textContent = '';
+  nextBtn.style.visibility = ''; nextBtn.hidden = true; replayBtn.hidden = true; nextBtn.classList.remove('pulse'); nextBtn.classList.remove('quiet');
+  if (screen === 'intro') {
+    title.textContent = intro.title; copy.textContent = intro.copy; nextBtn.textContent = intro.start; nextBtn.hidden = false; nextBtn.classList.add('pulse');
+    setupScene(-1);
+  } else if (screen === 'ask') {
+    title.textContent = step.say; st.misses = 0; st.solved = false; setupScene(st.idx); lab.dataset.fin = '1';
+    nextBtn.textContent = step.act; nextBtn.dataset.mode = 'play'; nextBtn.hidden = false; nextBtn.classList.add('pulse');
+  } else if (screen === 'done') {
+    lab.dataset.fin = '1'; title.textContent = reveal; cue.good(); replayBtn.hidden = false; replayBtn.textContent = 'Start again';
+  } else if (screen === 'result') {
+    const last = st.idx === steps.length - 1;
+    lab.dataset.fin = '1'; copy.innerHTML = '';
+    const q = step.q;
+    if (q && !st.solved) {
+      title.textContent = q.title;
+      const ord = [0, 1, 2].map((n) => (n + st.idx) % 3);
+      for (const i of ord) {
+        const b = document.createElement('button'); b.type = 'button'; b.textContent = q.choices[i];
+        b.addEventListener('click', () => {
+          cue.tap();
+          if (i === 0) { st.solved = true; show('result'); }
+          else { st.misses++; b.classList.add('miss'); const nx = [...answers.children].find((x) => !x.classList.contains('miss')); if (nx) nx.focus({ preventScroll: true }); feedback.textContent = q.why[i]; feedback.className = 'wrong'; cue.nope(); }
+        });
+        answers.appendChild(b);
       }
+      lab.dataset.q = '1';
+    } else {
+      title.textContent = step.res; cue.good();
+      nextBtn.textContent = last ? 'All sorted!' : 'Next step'; nextBtn.dataset.mode = last ? 'again' : ''; nextBtn.hidden = false; nextBtn.classList.add('pulse');
+      replayBtn.hidden = !last; replayBtn.textContent = 'Start again';
     }
   }
-  const finaleOn = journey.step === STEP_COUNT - 1 && isTransfer && journey.taughtBack && !!APP.finale;
-  ws.dataset.finale = String(finaleOn);
-  { /* lock the art box: the answered state keeps the stage height the question state had */
-    const st = $('model-stage');
-    if (zone.active === 'question') {
-      st.style.removeProperty('height'); st.style.removeProperty('flex'); st.style.removeProperty('min-height'); st.style.removeProperty('max-height');
-      const key = journey.step; window.__qLock = { key, h: 0 };
-      requestAnimationFrame(() => requestAnimationFrame(() => { if (window.__qLock && window.__qLock.key === key && ws.dataset.zone === 'question') window.__qLock.h = st.getBoundingClientRect().height; }));
-    } else if (zone.active === 'done' && window.__qLock && window.__qLock.key === journey.step && window.__qLock.h > 0 && ws.dataset.finale !== 'true') {
-      const h = window.__qLock.h + 'px';
-      st.style.setProperty('height', h, 'important'); st.style.setProperty('min-height', h, 'important'); st.style.setProperty('max-height', h, 'important'); st.style.setProperty('flex', '0 0 ' + h, 'important');
-    } else { st.style.removeProperty('height'); st.style.removeProperty('flex'); st.style.removeProperty('min-height'); st.style.removeProperty('max-height'); }
-  }
-  if (finaleOn) {
-    const f = document.createElement('div'); f.id = 'finale';
-    const h = document.createElement('h2'); h.textContent = APP.finale.title; f.appendChild(h);
-    for (const l of APP.finale.lines) { const p = document.createElement('p'); p.textContent = l; f.appendChild(p); }
-    const c = document.createElement('p'); c.className = 'finale-credit'; c.textContent = $('credit') ? $('credit').textContent : ''; f.appendChild(c);
-    if (APP.finale.art) { const ar = document.createElement('div'); ar.className = 'finale-art'; ar.setAttribute('aria-hidden', 'true'); ar.innerHTML = APP.finale.art; f.insertBefore(ar, f.firstChild); }
-    const wrap = document.createElement('div'); wrap.id = 'finale-wrap';
-    for (let k = 0; k < 10; k++) { const sp = document.createElement('i'); sp.className = 'spark'; sp.setAttribute('aria-hidden', 'true'); sp.style.setProperty('--k', String(k)); wrap.appendChild(sp); }
-    wrap.appendChild(f);
-    const rp = document.createElement('button'); rp.id = 'replay'; rp.type = 'button'; rp.textContent = (APP.finale.replay || 'Play again'); rp.addEventListener('click', () => go('reset'));     const box = document.createElement('div'); box.id = 'finale-box'; box.appendChild(wrap); box.appendChild(rp);
-    $('feedback').appendChild(box);
-    setTimeout(() => { $('guide-content').scrollTop = 0; }, 120);
-  }
-  const prog = $('progress');
-  prog.innerHTML = '';
-  for (let i = 0; i < STEP_COUNT; i++) {
-    const d = document.createElement('i');
-    if (i === journey.step) d.className = 'active';
-    prog.appendChild(d);
-  }
-  { const bk = $('back'); const gone = journey.step === 0; bk.classList.toggle('away', gone); bk.inert = gone; }
-  const next = $('next');
-  next.classList.toggle('away', !zone.nextEnabled);
-  next.inert = !zone.nextEnabled;
-  if (!zone.nextEnabled) next.textContent = 'Next';
-  else if (journey.step === 0) next.innerHTML = 'Start learning <span aria-hidden="true">→</span>';
-  else if (journey.step === STEP_COUNT - 1) next.innerHTML = (ws.dataset.finale === 'true' ? ((APP.finale && APP.finale.button) || 'All done') : 'Begin again' + ' <span aria-hidden="true">↺</span>');
-  else next.textContent = 'Next';
-  $('answers').classList.toggle('has-fb', !!fb);
-  const shortLand = matchMedia('(orientation: landscape) and (max-height: 450px)').matches;
-  if (fb && !shortLand) { $('feedback').scrollIntoView({ block: 'nearest' }); setTimeout(() => { const gc = $('guide-content'), pk = gc.querySelector('#answers button.picked'); if (pk && $('workshop').dataset.finale !== 'true') { const d = pk.getBoundingClientRect().top - gc.getBoundingClientRect().top; if (d < 8 && gc.scrollTop > 0) gc.scrollTop = Math.max(0, gc.scrollTop - (8 - d)); } }, 60); }
-  if (fb) { const topFix = () => { const gc = $('guide-content'), ql = $('qline'); if (ql && !ql.hidden && $('workshop').dataset.finale !== 'true') { const need = $('feedback').getBoundingClientRect().bottom - ql.getBoundingClientRect().top; if (need <= gc.clientHeight - 2) gc.scrollTop = 0; } }; setTimeout(topFix, 90); setTimeout(topFix, 300); }
-  else $('guide-content').scrollTop = 0; // a fresh step always starts at its top
-  $('step-title').focus({ preventScroll: true });
-  { const sr = sceneCanvas.parentElement.getBoundingClientRect(); if (Math.abs(sr.width - SW) > 1 || Math.abs(sr.height - SH) > 1) fit(); }
-  buildDock();
-  draw(); // re-measure with this step's dock so the caption stays clear of it
-  positionCue(zone);
-
-  scrollGuide(zone);
+  paintProgress(); title.classList.remove('pop'); void title.offsetWidth; title.classList.add('pop');
+  title.focus({ preventScroll: true });
 }
-
-function positionCue(zone) {
-  const cue = $('cue');
-  if (!zone || zone.active === 'done' || zone.active === 'none') { cue.hidden = true; return; }
-  const target = $(zone.active === 'scene' ? 'scene-dock' : 'answers');
-  const host = $('workshop');
-  const tr = target.getBoundingClientRect(), hr = host.getBoundingClientRect();
-  cue.hidden = false;
-  cue.style.left = `${tr.left - hr.left + tr.width / 2 - 23}px`;
-  cue.style.top = `${tr.top - hr.top - 62}px`;
-}
-
-function go(type) {
-  journey = reduceJourney(journey, { type });
-  enterScene();
-  renderGuide();
-}
-function enterScene() {
-  const st = STEPS[journey.step];
-  if (!scene || scene.stepKey !== journey.step) {
-    scene = makeScene(st.scene);
-    scene.stepKey = journey.step;
-  }
-  draw();
-}
-
-/* ---------- interaction cues: idle nudge + wrong-tap ---------- */
-let lastAct = performance.now(), lastNudge = 0;
-function cueTargetEl() {
-  const z = zoneState(STEPS[journey.step]);
-  if (z.active === 'scene') return $('scene-dock');
-  if (z.active === 'question') return $('answers');
-  return null;
-}
-function chipFlash(el) {
-  if (!el) return;
-  el.classList.remove('chip-flash'); void el.offsetWidth; el.classList.add('chip-flash');
-  setTimeout(() => el.classList.remove('chip-flash'), 900);
-}
-addEventListener('pointerdown', () => { lastAct = performance.now(); }, true);
-$('model-stage').addEventListener('pointerdown', (e) => {
-  const z = zoneState(STEPS[journey.step]);
-  if (z.active === 'scene' && !e.target.closest('#scene-dock')) chipFlash($('scene-dock'));
+async function play() { if (st.running) return; nextBtn.style.visibility = 'hidden'; await runScene(); nextBtn.style.visibility = ''; show('result'); }
+nextBtn.addEventListener('click', () => {
+  cue.tap();
+  if (st.screen === 'intro') { st.idx = 0; show('ask'); }
+  else if (st.screen === 'ask' && nextBtn.dataset.mode === 'play') { nextBtn.dataset.mode = ''; play(); }
+  else if (st.screen === 'result' && nextBtn.dataset.mode === 'again') { nextBtn.dataset.mode = ''; show('done'); }
+  else if (st.screen === 'result') { st.idx++; show('ask'); }
 });
-$('answers').addEventListener('pointerdown', () => {
-  const z = zoneState(STEPS[journey.step]);
-  if (z.active === 'scene') chipFlash($('scene-dock'));
-});
-$('scene-dock').addEventListener('pointerdown', () => {
-  const z = zoneState(STEPS[journey.step]);
-  if (z.active === 'question') chipFlash($('answers'));
-});
-setInterval(() => {
-  const now = performance.now();
-  const el = cueTargetEl();
-  if (el && now - lastAct > 6500 && now - lastNudge > 8000) {
-    lastNudge = now;
-    if (!reducedMotion) { el.classList.remove('cue-pulse'); void el.offsetWidth; el.classList.add('cue-pulse'); }
-    chipFlash(el);
-  }
-}, 1000);
+replayBtn.addEventListener('click', () => { cue.tap(); nextBtn.dataset.mode = ''; st.idx = -1; st.prevSlot = -1; show('intro'); });
 
-/* ---------- chrome ---------- */
-$('next').addEventListener('click', () => {
-  if (journey.step === STEP_COUNT - 1) {
-    if ($('workshop').dataset.finale === 'true') { if (APP.finale.href) location.href = APP.finale.href; else if (document.referrer) location.href = document.referrer; else go('reset'); }
-    else go('reset');
-  }
-  else go(journey.step === 0 ? 'start' : 'next');
-});
-$('back').addEventListener('click', () => go('back'));
-/* the Dark choice persists (user rule); storage can be denied: a failed read
-   falls back to Light, a failed write still lets the palette apply in memory */
-const THEME_KEY = APP.themeKey;
-const themeRead = () => { try { return localStorage.getItem(THEME_KEY); } catch (e) { return null; } };
-const themeWrite = (v) => { try { localStorage.setItem(THEME_KEY, v); } catch (e) { /* best-effort */ } };
-if (themeRead() === 'dark') {
-  document.documentElement.dataset.theme = 'dark';
-  $('theme').setAttribute('aria-pressed', 'true');
-  $('theme').textContent = '☀';
-  syncPalette(); draw();
-}
-$('theme').addEventListener('click', () => {
-  const root = document.documentElement;
-  const dark = root.dataset.theme === 'dark';
-  root.dataset.theme = dark ? '' : 'dark';
-  $('theme').setAttribute('aria-pressed', String(!dark));
-  $('theme').textContent = dark ? '☾' : '☀';
-  syncPalette(); draw();
-  themeWrite(dark ? '' : 'dark'); // after the palette: a denied write never blocks the flip
-});
-$('about-open').addEventListener('click', () => {
-  const st = STEPS[journey.step];
-  const more = st.more;
-  $('about-step').hidden = !more;
-  if (more) $('about-step-more').textContent = more;
-  $('about').showModal();
-});
-$('about-close').addEventListener('click', () => $('about').close());
+export function journeyEvidence() { return { step: st.idx, screen: st.screen, misses: st.misses, ran: st.ran, running: st.running }; }
+export function hooks() { return { st, S, steps }; }
 
-/* ---------- test evidence ---------- */
-function dockCanvasRect() {
-  const stage = sceneCanvas.parentElement.getBoundingClientRect();
-  const d = $('scene-dock').getBoundingClientRect();
-  if (!d.height) return null;
-  return { x0: d.left - stage.left, y0: d.top - stage.top, x1: d.right - stage.left, y1: d.bottom - stage.top };
-}
-export function journeyEvidence() {
-  const z = zoneState(STEPS[journey.step]);
-  return {
-    step: journey.step,
-    stepId: STEPS[journey.step].id,
-    playing: !!(scene && scene.playing),
-    dock: [...$('scene-dock').children].map((b) => b.textContent),
-    answers: { ...journey.answers },
-    acted: { ...journey.acted },
-    zone: z.active,
-    nextEnabled: z.nextEnabled,
-    nextDisabled: $('next').classList.contains('gone'), // key kept for probes; now means hidden
-    nextText: $('next').textContent,
-    cue: $('cue').hidden ? null : z.active,
-    answersLocked: $('answers').classList.contains('locked'),
-    dockLocked: $('scene-dock').classList.contains('locked'),
-    transferChoice: journey.transferChoice,
-    feedback: $('feedback').textContent,
-    sceneT: scene ? scene.t : null,
-    scene: scene ? { ...scene } : null,
-    layout: { ...layoutMarks },
-    dockRect: dockCanvasRect(),
-    sceneSize: { w: SW, h: SH },
-    domRects: (() => {
-      const r = (el) => { if (!el) return null; const b = el.getBoundingClientRect(); return { x0: b.left, y0: b.top, x1: b.right, y1: b.bottom }; };
-      const ans = document.querySelectorAll('#answers .answer-enter');
-      return {
-        dock: r($('scene-dock')),
-        stepTitle: r($('step-title')),
-        guidePort: r($('guide-content')),
-        lastAnswer: ans.length ? r(ans[ans.length - 1]) : null,
-        viewport: { w: innerWidth, h: innerHeight },
-      };
-    })(),
+const aboutSheet = $('sheetAbout'), aboutClose = $('aboutClose'); let aboutPrior = null;
+function closeAbout() { aboutSheet.hidden = true; if (aboutPrior) aboutPrior.focus(); }
+$('info').addEventListener('click', () => { aboutPrior = document.activeElement; aboutSheet.hidden = false; aboutClose.focus(); });
+aboutClose.addEventListener('click', closeAbout);
+aboutSheet.addEventListener('click', (e) => { if (e.target === aboutSheet) closeAbout(); });
+aboutSheet.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { closeAbout(); return; }
+  if (e.key === 'Tab') { const l = [...aboutSheet.querySelectorAll('a,button')], i = l.indexOf(document.activeElement); e.preventDefault(); l[(i + (e.shiftKey ? -1 : 1) + l.length) % l.length].focus(); }
+});
+setTheme(localStorage.getItem('cond-theme') === 'dark' ? 'dark' : 'light');
+show('intro');
+/* r15: one coach height for every ask, question and result state, so the bench never changes size mid-step */
+const phoneQ = window.matchMedia('(max-width: 899px) and (min-height: 501px)');
+function reserveGuide() {
+  lab.style.removeProperty('--guide-h');
+  if (!phoneQ.matches) return;
+  const guide = $('guide');
+  const keep = {
+    screen: lab.dataset.screen, fin: lab.dataset.fin, q: lab.dataset.q, title: title.textContent, copy: copy.textContent,
+    answers: [...answers.childNodes], fb: feedback.textContent, fbCls: feedback.className,
+    nt: nextBtn.textContent, nh: nextBtn.hidden, rt: replayBtn.textContent, rh: replayBtn.hidden,
   };
+  let mx = 0;
+  const meas = (o) => {
+    lab.dataset.screen = o.screen; lab.dataset.fin = '1'; lab.dataset.q = o.q ? '1' : '';
+    title.textContent = o.title; copy.textContent = '';
+    answers.replaceChildren(...(o.choices || []).map((c) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = c; return b; }));
+    feedback.textContent = o.fb || '';
+    nextBtn.textContent = o.next || ''; nextBtn.hidden = !o.next;
+    replayBtn.textContent = o.replay || ''; replayBtn.hidden = !o.replay;
+    mx = Math.max(mx, guide.getBoundingClientRect().height);
+  };
+  steps.forEach((step, i) => {
+    const last = i === steps.length - 1;
+    meas({ screen: 'ask', title: step.say, next: step.act });
+    if (step.q) {
+      meas({ screen: 'result', q: true, title: step.q.title, choices: step.q.choices });
+      for (let j = 1; j < step.q.choices.length; j++) meas({ screen: 'result', q: true, title: step.q.title, choices: step.q.choices, fb: step.q.why[j] });
+    }
+    meas({ screen: 'result', title: step.res, next: last ? 'All sorted!' : 'Next step', replay: last ? 'Start again' : '' });
+  });
+  meas({ screen: 'done', title: reveal, replay: 'Start again' });
+  lab.dataset.screen = keep.screen; lab.dataset.fin = keep.fin; lab.dataset.q = keep.q;
+  title.textContent = keep.title; copy.textContent = keep.copy; answers.replaceChildren(...keep.answers);
+  feedback.textContent = keep.fb; feedback.className = keep.fbCls;
+  nextBtn.textContent = keep.nt; nextBtn.hidden = keep.nh; replayBtn.textContent = keep.rt; replayBtn.hidden = keep.rh;
+  lab.style.setProperty('--guide-h', Math.ceil(mx) + 'px');
 }
+let guideTimer = 0;
+window.addEventListener('resize', () => { clearTimeout(guideTimer); guideTimer = setTimeout(reserveGuide, 120); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(reserveGuide);
+reserveGuide();
+requestAnimationFrame(ambient);
 
-/* ---------- test hooks ---------- */
-window.__bho = { ev: journeyEvidence };
-window.__app = window.__bho;
-{
-  const pStep = parseInt(new URLSearchParams(location.search).get('step') || '0', 10);
-  if (pStep > 0 && pStep < STEP_COUNT) {
-    journey = { ...createJourney(), step: pStep };
-  }
-}
-
-/* ---------- go ---------- */
-syncPalette();
-enterScene();
-renderGuide();
-fit();
-
-
-
-/* Arrow keys step the journey from anywhere except inside dialogs and text fields. */
-document.addEventListener('keydown', (e) => {
-  if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || !['ArrowRight', 'ArrowLeft'].includes(e.key)) return;
-  const t = e.target;
-  if (t && t.closest && (t.closest('dialog') || /^(input|textarea|select)$/i.test(t.tagName))) return;
-  if (document.querySelector('dialog[open]')) return;
-  const b = $(e.key === 'ArrowRight' ? 'next' : 'back');
-  if (b && !b.inert && !b.classList.contains('away') && b.getClientRects().length) { e.preventDefault(); b.click(); }
-});
+document.addEventListener('keydown', (e) => { if (e.key !== 'ArrowRight' && e.key !== 'ArrowDown') return; const b = !nextBtn.hidden ? nextBtn : null; if (b) { e.preventDefault(); b.click(); } });

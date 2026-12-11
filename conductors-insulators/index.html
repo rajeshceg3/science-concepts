@@ -4,66 +4,52 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <title>Conductors and Insulators</title>
-    <meta
-      name="description"
-      content="A hand-inked journey for ages 7 to 10: put different things into a gap in an electric loop and find which let electricity through and which block it."
-    />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='5' fill='%233d2f26'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%233d2f26' stroke-width='1.8' stroke-dasharray='3 3'/%3E%3Cpath d='M4 24 C 10 20, 22 20, 28 24' fill='none' stroke='%23e8735a' stroke-width='1.6'/%3E%3C/svg%3E" />
+    <meta name="description" content="A step by step lab for ages 7 to 10: put a key, a spoon, a coin and more into the gap in a loop and find which things let electricity through." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='9' y='5' width='4' height='22' fill='%23d6402f'/%3E%3Crect x='19' y='5' width='4' height='22' fill='%232b7fd4'/%3E%3C/svg%3E" />
     <link rel="stylesheet" href="styles.css" />
-  </head>
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem('cond-theme')==='dark'?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
+</head>
   <body>
     <header>
-      <span id="brand">Conductors and Insulators</span>
-      <div class="header-tools"><button id="theme" class="icon-btn" aria-label="Use dark theme" aria-pressed="false" title="Change theme">☾</button><button id="about-open" class="icon-btn" aria-label="About this model" title="About this model">ℹ</button></div>
+      <span class="brand">Conductors and Insulators</span>
+      <div id="progress" role="img" aria-label="Lesson progress"></div>
+      <span class="tools">
+        <button id="info" class="icon" type="button" aria-label="About this lab" title="About">i</button>
+        <button id="mute" class="icon" type="button" aria-pressed="false" aria-label="Sound is on, tap to mute" title="Sound">&#9835;</button>
+        <button id="theme" class="icon" type="button" aria-pressed="false" aria-label="Switch to dark" title="Switch to dark">&#9790;</button>
+      </span>
     </header>
-    <main id="workshop">
-      <section id="model-stage" aria-label="Loop with a battery, a bulb and a gap">
-        <canvas id="scene" aria-label=""></canvas>
-        <div id="scene-dock" aria-label="Scene controls"></div>
+    <main id="lab" data-screen="intro">
+      <section id="stage" aria-label="Lab bench">
+        <canvas id="scene" role="img" aria-label="A battery, a bulb and a gap in a loop of wire"></canvas>
+        <div id="side">
+          <div id="dock"></div>
+        </div>
       </section>
-      <section id="guide" aria-label="Guided journey">
-        <div id="guide-content" aria-live="polite">
-          <h1 id="step-title" tabindex="-1"></h1>
-          <p id="step-copy"></p>
-          <p id="qline" hidden></p>
-          <p id="stage-msg"></p>
+      <section id="guide" aria-label="Coach">
+        <div id="sheet" aria-live="polite">
+          <h1 id="title" tabindex="-1"></h1>
+          <p id="copy"></p>
           <div id="answers"></div>
-          <div id="feedback"></div>
-          <p id="credit" hidden>Sources: Science Kids, Conductors and Insulators; NASA Space Place, What Is Electricity</p>
+          <p id="feedback"></p>
         </div>
-        <p id="zone-hint" role="status"></p>
-        <div id="journey-controls">
-          <div id="progress" aria-label="Journey progress"></div>
-          <div class="actions">
-            <button id="back" class="icon" aria-label="Previous step" title="Previous step">←</button>
-            <button id="next">Start learning <span aria-hidden="true">→</span></button>
-          </div>
+        <div id="controls">
+          <button id="next" type="button"></button>
+          <button id="replay" type="button">Start again</button>
         </div>
       </section>
-      <svg id="cue" viewBox="0 0 46 60" width="46" height="60" hidden aria-hidden="true">
-        <path d="M23 5 C 19 20, 27 32, 23 46" />
-        <path d="M13 37 L 23 50 L 33 37" />
-      </svg>
     </main>
-    <dialog id="about">
-      <h2>About this model</h2>
-      <div id="about-step" hidden>
-        <h3>About this step</h3>
-        <p id="about-step-more"></p>
-      </div>
-      <p>
-        This is a labelled toy model, not a real circuit. The bulb lights when the loop is closed by a conductor and stays dark when an insulator fills the gap. Real circuits follow the same idea, but they carry far more electricity than a small battery does.
-      </p>
-      <p>
-        Never test things with plugs or sockets at home. The battery here is small and safe. Wall sockets carry much more electricity, and wet skin, metal and water can all let it pass through a person.
-      </p>
-      <p>
-        No personal details are used, and nothing about you leaves this page.
-      </p>
-      
-      <button id="about-close">Back to the journey</button>
-    </dialog>
-    
     <script type="module" src="main.js"></script>
-  </body>
+    <div id="sheetAbout" hidden>
+    <div id="aboutCard" role="dialog" aria-modal="true" aria-label="About">
+      <h2>About this lab</h2>
+      <p id="aboutText">A bulb lights when a loop of wire is closed, so tiny bits can travel from the battery to the bulb and back. Metals such as copper, steel and gold are conductors, and they let the bits pass. Wood, rubber, plastic and cardboard are insulators, and they do not. Salty water is a conductor too.</p>
+      <p class="refs">
+        <a href="https://www.sciencekids.co.nz/sciencefacts/electricity.html" target="_blank" rel="noopener">Science Kids: Electricity facts</a>
+        <a href="https://en.wikipedia.org/wiki/Electrical_conductor" target="_blank" rel="noopener">Wikipedia: Electrical conductor</a>
+      </p>
+      <button id="aboutClose" type="button">Close</button>
+    </div>
+  </div>
+</body>
 </html>
