@@ -1,13 +1,13 @@
 // Journey content for the Capacitor Lab. Ages 7 to 8. One tap per stop.
 export const steps = [
-  { id: "need", say: "The capacitor in the middle saves what the battery trickles in. The bar shows how full it is. The lever is a switch.", res: "The capacitor fills slowly. The lamp stays dark because the switch is open.", act: "Fill it up" },
-  { id: "slows", say: "The fuller the capacitor gets, the slower it fills.", res: "Watch the bar. Filling slows down as it gets fuller.", act: "Fill and watch" },
-  { id: "plates", say: "A capacitor has two metal plates with a small gap. The battery moves tiny bits, the blue dots, onto the bottom plate.", res: "The bits cannot cross the gap, so they wait on the plate.", act: "Fill the plates" },
-  { id: "crowd", say: "Bits push each other away. The more bits on the plate, the harder the next one is to add.", res: "A crowded plate pushes back on new bits, so filling slows down.", act: "Add more bits" },
-  { id: "size", say: "Bigger plates have more room for bits.", res: "Bigger plates hold more bits before they feel crowded.", act: "Make them bigger" },
-  { id: "release", say: "The battery is unplugged. Close the switch, the small lever, and the waiting bits rush out through the lamp.", res: "The biggest rush comes first, then the light fades as the plates empty.", act: "Close the switch" },
-  { id: "contrast", say: "Top: a battery lights a lamp gently for long. Bottom: a capacitor lights it brightly, then it fades.", res: "One is slow and long, the other is fast and bright.", act: "Switch both on" },
-  { id: "car", say: "A toy car has a small motor. A capacitor filled slowly can spin the motor and send the car off with a kick.", res: "Slow filling, then a fast kick.", act: "Fill, then let go" },
+  { id: "need", say: "The capacitor saves what the battery trickles in. The bar shows how full it is. Why does the lamp stay dark?", res: "The lever is a switch, and it is open, so nothing reaches the lamp. The capacitor fills slowly.", act: "Fill it up", limit: "" },
+  { id: "plates", say: "Two plates with a small gap. The battery moves tiny bits, the blue dots, onto the bottom one. Why do they stay?", res: "The bits cannot cross the gap, so they wait on the plate.", act: "Fill the plates", limit: "Too small to see, so we draw them." },
+  { id: "slows", say: "The bar rises slower and slower. Why does a fuller capacitor fill slower?", res: "Watch the bar. Filling slows as it gets fuller.", act: "Fill and watch", limit: "" },
+  { id: "crowd", say: "Bits push each other away. Why does that make the next bit harder to add?", res: "A crowded plate pushes back on new bits, so filling slows down.", act: "Add more bits", limit: "" },
+  { id: "size", say: "A crowded plate pushes back. Why would bigger plates hold more bits?", res: "Bigger plates have more room, so they hold more bits before they feel crowded.", act: "Make them bigger", limit: "" },
+  { id: "release", say: "The battery is unplugged. Why does the lamp light when we close the switch?", res: "The waiting bits rush out through the lamp. The rush is biggest first, so the light fades as the plates empty.", act: "Close the switch", limit: "" },
+  { id: "contrast", say: "A battery lights a lamp gently for long. A capacitor lights it brightly, then it fades. Why?", res: "The battery trickles bits out for long. The capacitor lets its waiting bits rush out at once.", act: "Switch both on", limit: "" },
+  { id: "car", say: "A toy car has a small motor. Why does a slowly filled capacitor send it off with a kick?", res: "The waiting bits rush out at once through the motor, so it kicks off fast.", act: "Fill, then let go", limit: "" },
 ];
 
 export const intro = {
@@ -15,4 +15,3 @@ export const intro = {
   copy: '',
   start: 'Let us go'
 };
-export function arrange() { return { items: [], sane: true }; }

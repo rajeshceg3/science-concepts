@@ -74,7 +74,7 @@ h1 { font-size: 22px; line-height: 1.3; margin: 0; outline: none; }
 #answers button.miss { opacity: 0.6; text-decoration: line-through; }
 #answers button.hit { border-color: var(--good); box-shadow: 0 3px 0 var(--good); }
 #answers button:active { transform: translateY(2px); }
-#controls { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 18px 16px; }
+#controls { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 8px 18px 16px; }
 #feedback.right { color: var(--good); }
 [hidden] { display: none !important; }
 .pop { animation: pop 0.45s cubic-bezier(.3,1.6,.5,1); }
@@ -115,11 +115,11 @@ h1 { font-size: 22px; line-height: 1.3; margin: 0; outline: none; }
   #answers { gap: 8px; } #answers button { font-size: 16px; padding: 6px 12px; min-height: 48px; }
   #controls { padding: 4px 14px 10px; }
 }
-@media (max-width: 360px) { #progress { gap: 3px; } #progress i { min-width: 6px; } .brand { font-size: 13px; } }
+@media (max-width: 360px) { #progress { gap: 3px; } #progress i { min-width: 6px; } .brand { font-size: 14px; } }
 @media (max-height: 340px) {
   header { min-height: 40px; } #sheet { padding: 6px 14px 2px; gap: 5px; } h1 { font-size: 16px; line-height: 1.2; }
   #copy, #feedback, #answers button { font-size: 14px; line-height: 1.25; } #copy p { margin: 0 0 4px !important; }
-  #answers button { min-height: 44px; padding: 4px 8px; } #controls { padding: 2px 12px 6px; } #act, #next { min-height: 46px; }
+  #answers button { min-height: 44px; padding: 4px 8px; } #controls { padding: 4px 12px 12px; } #act, #next { min-height: 46px; }
 }
 #side { display: flex; flex-direction: column; flex: none; }
 @media (max-height: 500px) {
@@ -231,7 +231,7 @@ button.icon { background: var(--chip); border: 2px solid var(--ink); color: var(
 
 @media (max-width: 899px) and (min-height: 501px) { #lab[data-fin="1"] #stage { display: flex; } }
 #next, #replay { white-space: nowrap; }
-@media (min-width: 560px) { #lab[data-fin="1"] #controls { flex-direction: column; align-items: center; gap: 6px; } }
+@media (min-width: 560px) { #lab[data-fin="1"] #controls { flex-direction: column; align-items: center; gap: 14px; } }
 #act, #next { transition: transform .12s ease-out, box-shadow .2s; }
 #act:active, #next:active { transform: translateY(2px); }
 @media (max-height: 500px) { #controls { padding: 4px 12px 14px !important; } #act, #next { max-width: 100%; padding: 6px 14px; font-size: 16px; } #replay { max-width: 100%; } }

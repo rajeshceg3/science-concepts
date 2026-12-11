@@ -1,4 +1,4 @@
-import { steps, intro, arrange } from './learning.js';
+import { steps, intro } from './learning.js';
 import { fillAt, flowAt, drainAt, easeOut, clamp } from './model.js';
 
 const $ = (id) => document.getElementById(id);
@@ -12,7 +12,7 @@ const st = { idx: -1, screen: 'intro', misses: 0, prevSlot: -1, ran: false, runn
 const S = { level: 0, size: 1, flow: 0, out: 0, bat: 1, sw: 0, lamp: 0, bl: 0, br: 0, car: 0, bits: false, id: 'need' };
 
 /* ---------- sound: tiny synthesized cues, start after the first tap ---------- */
-let actx = null, muted = localStorage.getItem('cap-mute') !== '0';
+let actx = null, muted = localStorage.getItem('cap-mute') === '1';
 function tone(f, d = 0.12, type = 'sine', g = 0.06, when = 0) {
   if (muted) return;
   try {
@@ -115,11 +115,11 @@ function circ(x, y, w, h, kind, now) {
   if (h > w * 1.5) { y += (h - w * 1.5) / 2; h = w * 1.5; }
   const compact = h < 130, sc = compact ? 1 : clamp(Math.min(w, h * 0.78) / 200, 1, 2), isCap = kind === 'cap', hasBar = isCap, hasTrack = S.id === 'car' && !compact;
   const L = x + w * 0.14, R = x + w * 0.86, cx = x + w / 2;
-  const yTop = y + h * (compact ? 0.13 : 0.1), yBot = y + h * (hasTrack ? 0.78 : compact ? 0.87 : 0.9);
+  const yTop = y + h * (compact ? 0.13 : 0.07), yBot = y + h * (hasTrack ? 0.84 : compact ? 0.87 : 0.93);
   const cy = (yTop + yBot) / 2 - (hasBar ? 6 : 0), g = clamp(h * 0.06, 7, 15) * sc, pt = clamp(h * 0.045, 6, 11) * sc;
-  const bwTmp = Math.min((yBot - yTop) * (compact ? 0.92 : 0.5), 64 * sc) * 0.55, lrTmp = clamp(h * 0.075, compact ? 12 : 9, 17) * sc, pw = Math.min(w * 0.3, w * 0.2 * (isCap ? S.size : 1), (R - L) / 2 - Math.max(bwTmp / 2, lrTmp) - 10), ax = cx - pw + 9;
+  const bwTmp = Math.min((yBot - yTop) * (compact ? 0.92 : 0.5), 64 * sc) * 0.55, lrTmp = clamp(h * 0.075, compact ? 15 : 9, 17) * sc, pw = Math.min(w * 0.3, w * 0.2 * (isCap ? S.size : 1), (R - L) / 2 - Math.max(bwTmp / 2, lrTmp) - 10), ax = cx - pw + 9;
   const cyb = (yTop + yBot) / 2, bh = Math.min((yBot - yTop) * (compact ? 0.92 : 0.5), 64 * sc), bw = bh * 0.55;
-  const ly = yTop + (yBot - yTop) * 0.36, sy = yTop + (yBot - yTop) * 0.7, lr = clamp(h * 0.075, compact ? 12 : 9, 17) * sc;
+  const ly = yTop + (yBot - yTop) * 0.36, sy = yTop + (yBot - yTop) * 0.7, lr = clamp(h * 0.075, compact ? 15 : 9, 17) * sc;
   const showBat = true, plugged = kind === 'bat' || S.bat > 0.5, gx = (L + ax) / 2;
   const topPlateTop = cy - g - pt, botPlateBot = cy + g + pt;
   const lw = 5.5 * sc;
@@ -166,7 +166,7 @@ function circ(x, y, w, h, kind, now) {
     if (kind === 'bat') { const P = [[L, cyb + bh / 2], [L, yBot], [R, yBot], [R, yTop], [L, yTop], [L, cyb - bh / 2]]; for (let k = 0; k < 9; k++) { const q = pathPt(P, k / 9 + now / 6000); if (!hide(q)) bitDot(q[0], q[1], r); } }
   }
   if (hasTrack) {
-    const ty = y + h - 14, tw = w - 28, carx = x + 14 + (tw - 40) * S.car;
+    const ty = y + h - 12, tw = w - 28, carx = x + 14 + (tw - 40) * S.car;
     ctx.strokeStyle = colors.glass; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x + 14, ty + 8); ctx.lineTo(x + w - 14, ty + 8); ctx.stroke();
     ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.25)'; ctx.shadowBlur = 5; ctx.shadowOffsetY = 2;
     const gr = ctx.createLinearGradient(0, ty - 12, 0, ty + 4); gr.addColorStop(0, '#ff8a6a'); gr.addColorStop(1, '#c43c20'); ctx.fillStyle = gr; rr(carx, ty - 4, 40, 12, 5); ctx.fill(); rr(carx + 10, ty - 13, 20, 11, 4); ctx.fill(); ctx.restore();
@@ -211,32 +211,12 @@ function show(screen) {
     title.textContent = step.res; cue.good();
     const last = st.idx === steps.length - 1;
     lab.dataset.fin = '1'; copy.innerHTML = '';
-    // limit lines removed (analogy/contrast framing)
-    feedback.textContent = '';
+    feedback.className = ''; feedback.textContent = step.limit || '';
     nextBtn.textContent = last ? 'Charged up!' : 'Next step'; nextBtn.dataset.mode = last ? 'again' : ''; nextBtn.hidden = false; nextBtn.classList.add('pulse');
     replayBtn.hidden = !last; replayBtn.textContent = last ? 'Start again' : 'Show it again'; replayBtn.dataset.again = last ? '1' : '';
   }
   paintProgress(); title.classList.remove('pop'); void title.offsetWidth; title.classList.add('pop');
   if (screen !== 'watch') title.focus({ preventScroll: true });
-}
-function revealRight(why) {
-  feedback.className = 'right'; feedback.textContent = why; cue.good();
-  [...answers.children].forEach((b) => { if (!b.classList.contains('hit')) b.hidden = true; b.style.pointerEvents = 'none'; });
-  nextBtn.textContent = 'Watch it happen'; nextBtn.hidden = false; nextBtn.dataset.mode = 'watch'; nextBtn.classList.add('pulse');
-}
-function pick(k, btn) {
-  const it = st.cur[k]; cue.tap();
-  if (it.ok) {
-    btn.classList.add('hit'); revealRight(steps[st.idx].yes);
-  } else {
-    btn.classList.add('miss'); btn.hidden = true; st.misses++; cue.nope();
-    feedback.textContent = it.w;
-    if (st.misses >= 2) {
-      const ok = st.cur.find((x) => x.ok); const rb = [...answers.children].find((b) => st.cur[b.dataset.k] === ok);
-      if (rb) rb.classList.add('hit');
-      revealRight(ok.w);
-    }
-  }
 }
 async function play() { if (st.running) return; nextBtn.style.visibility = 'hidden'; await runScene(); nextBtn.style.visibility = ''; show('result'); }
 nextBtn.addEventListener('click', () => {
