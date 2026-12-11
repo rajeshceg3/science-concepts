@@ -1274,14 +1274,13 @@ $('next').addEventListener('click', () => {
 });
 $('back').addEventListener('click', () => go('back'));
 
-/* theme follows the device, live; presentation only, no journey reset */
-const themeQuery = matchMedia('(prefers-color-scheme: dark)');
-const applyDeviceTheme = () => {
-  document.documentElement.dataset.theme = themeQuery.matches ? 'dark' : '';
+/* light by default; only a saved choice turns dark on (dark is a choice, never the device default) */
+{
+  let t = '';
+  try { t = localStorage.getItem('theme') || ''; } catch (e) {}
+  document.documentElement.dataset.theme = t;
   syncPalette(); draw();
-};
-themeQuery.addEventListener('change', applyDeviceTheme);
-applyDeviceTheme();
+}
 
 /* ---------- test evidence ---------- */
 function dockCanvasRect() {
