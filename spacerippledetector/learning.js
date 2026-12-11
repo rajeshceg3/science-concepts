@@ -9,8 +9,6 @@ export const questions = {
       'Nothing - the rings pass through without a trace.',
     ],
     answer: 0,
-    arts: ['interfere', 'stopdead', 'passthrough'],
-    caps: ['add and cancel', 'stop dead', 'pass through'],
     why: [
       'Right - peak meeting peak makes a bigger wave; peak meeting valley cancels out. The crossing pattern carries news about where the stones fell. Hold on to that idea: light waves do the same.',
       'Waves do not just stop - where they meet they add or cancel, and the pattern is the interesting part.',
@@ -25,8 +23,6 @@ export const questions = {
       'Sound waves, like a giant drum.',
     ],
     answer: 0,
-    arts: ['spaceripple', 'flash', 'drumsound'],
-    caps: ['a ripple in space', 'a flash of fire', 'sound waves'],
     why: [
       'Exactly - the crash shakes space itself. The ripple races out at the speed of light, stretching one direction and squeezing the other as it passes. It took 1.3 billion years to reach us - and we felt it.',
       'Black holes trap even light - there is no fire to see. What escapes is a shake in space itself.',
@@ -41,8 +37,6 @@ export const questions = {
       'Moves every dot the same way, like wind.',
     ],
     answer: 0,
-    arts: ['breathe', 'growall', 'windall'],
-    caps: ['one grows, one shrinks', 'all grow equally', 'all drift sideways'],
     why: [
       'Yes - that is the signature. While one way grows, the other shrinks. That is why the detector is an L: when one arm is longer, the other is shorter, so comparing them doubles the news.',
       'Not equal - it pulls one way and squeezes the other. Equal stretching could never be felt; this difference can.',
@@ -57,8 +51,6 @@ export const questions = {
       'No ruler can ever work - the measurement is impossible.',
     ],
     answer: 0,
-    arts: ['lightruler', 'metalruler', 'noruler'],
-    caps: ['light', 'a metal ruler', 'no ruler works'],
     why: [
       'That is the whole secret. The metal ruler really does stretch with space - useless. But light\'s speed never changes, so on a stretched arm the light simply arrives LATER. Time is the ruler that does not stretch.',
       'Metal is not stiffer than space - the ruler stretches right along with everything else and notices nothing. Only light\'s steady pace betrays the change.',
@@ -73,8 +65,6 @@ export const questions = {
       'The mirrors shake like drums.',
     ],
     answer: 0,
-    arts: ['beams', 'brighter', 'mirrorshake'],
-    caps: ['late and early beams', 'a brighter laser', 'shaking mirrors'],
     why: [
       'Right - the laser splits, each beam walks its arm 300 times, and the ripple makes one trip longer and the other shorter. Where the beams meet, peaks and valleys slide - the wobble is the signal.',
       'The laser\'s brightness stays the same - it is the TIMING that changes. Late and early beams make the meeting pattern slide.',
@@ -89,8 +79,6 @@ export const questions = {
       'About a hair\'s width - you could just feel it.',
     ],
     answer: 0,
-    arts: ['proton', 'centimeter', 'hair'],
-    caps: ['1/1000 of a proton', 'a centimeter', 'a hair width'],
     why: [
       'Real number: the arm grows by less than a thousandth of a proton\'s width. That is why the arms are 4 km long and the light bounces 300 times - 1,200 km of light path to grow the tiny change just enough to catch it.',
       'A centimeter would be trillions of times too big. The real stretch is 1/1,000 of a proton - drawn much bigger on every screen here.',
@@ -107,8 +95,6 @@ export const transfer = {
     'Somebody texts you the news.',
   ],
   answer: 0,
-  arts: ['window', 'drumair', 'textmsg'],
-  caps: ['the window rattles', 'hear it straight', 'a text message'],
   why: [
     'Exactly - the boom is gone before you could look; the rattle is the evidence. LIGO never sees the black holes either. It catches the ripple by what it shakes: light beams in a giant L, coming home out of step.',
     'The drum is much too far - just as the black holes are 1.3 billion years away. What reaches you is the shaking it causes.',

@@ -208,7 +208,7 @@ function fitLines(str, s, maxW) {
   return lines;
 }
 function fitCaption(name, str, x, y, size) {
-  const s = Math.max(14, size); // Dec 5 gate: 14px floor
+  const s = Math.max(13, size);
   sctx.save();
   const lines = fitLines(str, s, SW - 8 - x);
   sctx.restore();
@@ -219,7 +219,7 @@ function fitCaption(name, str, x, y, size) {
   return lines.length;
 }
 function rightText(name, str, y0, size0, color) {
-  const y = y0, size = Math.max(14, size0); // Dec 5 gate: 14px floor
+  const y = y0, size = Math.max(13, size0);
   sctx.save();
   sctx.font = `600 ${size}px system-ui, sans-serif`;
   const w = sctx.measureText(str).width;
@@ -228,17 +228,16 @@ function rightText(name, str, y0, size0, color) {
   inkText(sctx, str, x, y, size, color);
   noteText(name, str, x, y, size);
 }
-function chipText(name, str, x, y, size, color, bottomUp) {
+function chipText(name, str, x, y, size, color) {
   /* 13px floor is on RENDERED css px: under a k<1 fit-scale the tuned frame
      shrinks, so the draw size is lifted by 1/k to land on 13 rendered (gate 4,
      Nov 26: pullLab/km labels rendered 12.3 at k=0.946). noteText multiplies
      size*k back down, so marks keep recording rendered geometry. */
   const k = artTf ? artTf.k : 1;
-  const s = Math.max(14, size) / k; // Dec 5 gate: 14px floor
+  const s = Math.max(13, size) / k;
   sctx.save();
   const lines = fitLines(str, s, SW - 8 - x - 6);
   sctx.restore();
-  if (bottomUp && lines.length > 1) y -= (lines.length - 1) * (s + 4); // wrap upward, away from the caption below
   lines.forEach((ln, i) => {
     sctx.save();
     sctx.font = `600 ${s}px system-ui, sans-serif`;
@@ -249,7 +248,6 @@ function chipText(name, str, x, y, size, color, bottomUp) {
     inkText(sctx, ln, x, y + i * (s + 4), s, color);
     noteText(name, ln, x, y + i * (s + 4), s);
   });
-  return lines.length * (s + 4); // height used, so stacked labels never overlap (Dec 5 gate)
 }
 function noteText(name, str, x, y, size, align = 'left') {
   const k = artTf ? artTf.k : 1;
@@ -628,7 +626,7 @@ function draw() {
       sctx.restore();
     }
     if (scene.passed) {
-      if (SH >= 120) chipText('pullLab', 'one way pulls - the other squeezes', 28, box.cy + rows * gy * 1.3 + 20, 14, palette.coralInk, true);
+      if (SH >= 120) chipText('pullLab', 'one way pulls - the other squeezes', 28, box.cy + rows * gy * 1.3 + 20, 13, palette.coralInk);
       msg = 'One way grows, the other shrinks.';
     } else {
       msg = 'A grid of dots sits in space. Pass a ripple.';
@@ -703,9 +701,9 @@ function draw() {
       sctx.restore();
     }
     if (scene.tested && box.availH >= 260) {
-      sctx.save(); const rl = fitLines('metal ruler: stretched too - sees nothing', 14, SW - 8 - 28 - 6).length; sctx.restore();
+      sctx.save(); const rl = fitLines('metal ruler: stretched too - sees nothing', 13, SW - 8 - 28 - 6).length; sctx.restore();
       chipText('rulerLab', 'metal ruler: stretched too - sees nothing', 28, ry - 26 - (rl - 1) * 17, 13, palette.ink); // wrapped lines grow UP, never onto the ruler
-      chipText('lightLab', 'light: arrives late - that is the signal', 28, ay + 30, 14, palette.coralInk, true);
+      chipText('lightLab', 'light: arrives late - that is the signal', 28, ay + 30, 13, palette.coralInk);
       msg = 'The ruler lies. The light tells.';
     } else {
       msg = 'One metal ruler, one beam of light. Test both.';
@@ -804,16 +802,15 @@ function draw() {
       sctx.restore();
       noteRect('pathArt', 24, ay - 22, SW - 24, ay - 5);
     }
-    let ly = ay + 26;
-    if (box.k === 1) ly += chipText('armLab', 'arms: 4 km', 28, ly, 13, palette.ink);
+    if (box.k === 1) chipText('armLab', 'arms: 4 km', 28, ay + 26, 13, palette.ink);
     if (scene.zoomed) {
-      if (box.k === 1) ly += chipText('pathLab', '300 bounces: 1,200 km of light', 28, ly, 13, palette.ink);
-      chipText('stretchLab', 'the stretch: 1/1,000 of a proton', 28, box.k === 1 ? ly : box.cy + 16, 13, palette.coralInk);
+      if (box.k === 1) chipText('pathLab', '300 bounces: 1,200 km of light', 28, ay + 48, 13, palette.ink);
+      chipText('stretchLab', 'the stretch: 1/1,000 of a proton', 28, box.k === 1 ? ay + 70 : box.cy + 16, 13, palette.coralInk);
       msg = 'So small - yet the L can count it.';
     } else {
       msg = 'Big arms, busy light. Zoom to real.';
     }
-    caption = 'drawn much bigger than real';
+    caption = 'drawn enormously bigger than real';
   } else if (st.scene === 'drum') {
     /* r14 wow lift (approach A): the beat is FELT. The membrane dips on a
        spring, the boom crosses the gap as a pressure pulse that stirs dust
@@ -933,7 +930,7 @@ function draw() {
       noteRect('windowArt', wx - ww - 10 * dScale - 4, wy2 - whp - 4, wx + ww + 10 * dScale + 4, wy2 + whp + 4);
     }
     if (scene.beaten) {
-      if (box.k === 1) chipText('winLab', 'the window keeps the news', box.cx - 80, portrait ? Math.min(box.capTop - 9, Math.max(dyy + 30 * dScale, wy2 + whp + 14 * dScale + 6) + 25) : box.cy + 52 * dScale, 13, palette.coralInk, portrait);
+      if (box.k === 1) chipText('winLab', 'the window keeps the news', box.cx - 80, portrait ? Math.min(box.capTop - 9, Math.max(dyy + 30 * dScale, wy2 + whp + 14 * dScale + 6) + 25) : box.cy + 52 * dScale, 13, palette.coralInk);
       msg = 'The boom is gone. The rattle remains.';
     } else {
       msg = 'A far drum you cannot see. Beat it.';
@@ -1114,8 +1111,23 @@ function finishDock(dock) {
   const locked = zone.active !== 'scene' && zone.active !== 'review';
   dock.classList.toggle('locked', locked);
   if (locked && zone.active === 'question') {
-    /* Dec 5 gates (HPO r8.2 3W/4C, applied fleet-wide): no instruction text -
-       the visible cards are the affordance; no 'Answer ... to go on' label. */
+    const lab = document.createElement('p');
+    lab.className = 'dock-label';
+    /* direction-aware (gate 4, Nov 26): point where the answers ACTUALLY are -
+       measured, not media-guessed. The band guess missed desktop 1024/1440,
+       where answers also sit right of the card. */
+    const aim = () => {
+      const ans = $('answers');
+      const ar = ans && ans.getBoundingClientRect();
+      const cr = sceneCanvas.getBoundingClientRect();
+      const right = ar && ar.width > 0 && ar.left >= cr.right - 12;
+      /* nbsp chain (gate 4 r11 HOLD): a plain-space wrap orphaned the arrow on
+         its own line at 844x390/740/568. "go on →" is one unbreakable unit. */
+      lab.textContent = right ? 'Answer on the right to go on →' : 'Answer below to go on ↓';
+    };
+    aim();
+    requestAnimationFrame(aim); // once more after the zone's layout settles
+    dock.appendChild(lab);
     // hide-not-disable (Nov 26 rollout): locked actions leave via visibility so the
     // dock keeps its height (the slot feeds scene geometry; display:none re-scales
     // art). No disabled controls anywhere (SCL r6 port).
@@ -1433,233 +1445,6 @@ function noSliceTop(port, skipKeep) {
     }
   }
 }
-
-/* ---------- visual choice cards (Dec 5: no text multiple-choice) ----------
-   Each option is a small ink drawing the learner taps; the full sentence stays
-   only as the aria-label. Deterministic seeded strokes, house palette. */
-function drawChoiceArt(canvas, key) {
-  const ctx = canvas.getContext('2d');
-  const W = 150, H = 100;
-  ctx.setTransform(2, 0, 0, 2, 0, 0);
-  ctx.clearRect(0, 0, W, H);
-  const C = palette;
-  const seed0 = 900 + key.length * 17;
-  const dots = (pts, r, color, alpha) => {
-    ctx.save(); ctx.fillStyle = color || C.coral; if (alpha !== undefined) ctx.globalAlpha = alpha;
-    pts.forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); });
-    ctx.restore();
-  };
-  const arcs = (x, y, r0, n, color, dash) => {
-    ctx.save(); ctx.strokeStyle = color || C.sky; ctx.lineWidth = 1.4;
-    if (dash) ctx.setLineDash([3, 4]);
-    for (let i = 0; i < n; i++) inkCircle(ctx, x, y, r0 + i * 8, seed0 + i, 0.8);
-    ctx.setLineDash([]); ctx.restore();
-  };
-  const wave = (x0, x1, y, amp, color) => {
-    ctx.save(); ctx.strokeStyle = color || C.sky; ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    for (let x = x0; x <= x1; x += 4) {
-      const yy = y + Math.sin((x - x0) / 9) * amp;
-      x === x0 ? ctx.moveTo(x, yy) : ctx.lineTo(x, yy);
-    }
-    ctx.stroke(); ctx.restore();
-  };
-  const grid = (sx, sy, nx, ny, dx, dy) => {
-    const pts = [];
-    for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) pts.push([sx + i * dx, sy + j * dy]);
-    dots(pts, 2.1, C.ink);
-  };
-  const ruler = (x, y, w, rot) => {
-    ctx.save(); ctx.translate(x, y); if (rot) ctx.rotate(rot);
-    ctx.strokeStyle = C.ink; ctx.lineWidth = 1.8;
-    ctx.strokeRect(-w / 2, -7, w, 14);
-    ctx.lineWidth = 1.2;
-    for (let i = 1; i < 8; i++) { const tx = -w / 2 + (i * w) / 8; inkLine(ctx, tx, -7, tx, i % 2 ? -2 : 1, seed0 + 30 + i, 0.2); }
-    ctx.restore();
-  };
-  const drum = (x, y) => {
-    ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.ellipse(x, y - 12, 16, 6, 0, 0, 7); ctx.stroke();
-    inkLine(ctx, x - 16, y - 12, x - 14, y + 12, seed0 + 31, 0.4);
-    inkLine(ctx, x + 16, y - 12, x + 14, y + 12, seed0 + 32, 0.4);
-    ctx.beginPath(); ctx.ellipse(x, y + 12, 14, 5, 0, 0, Math.PI); ctx.stroke();
-    ctx.restore();
-  };
-  const burst = (x, y, r0, r1, n, color) => {
-    ctx.save(); ctx.strokeStyle = color || C.coral; ctx.lineWidth = 1.8;
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * Math.PI * 2;
-      inkLine(ctx, x + Math.cos(a) * r0, y + Math.sin(a) * r0, x + Math.cos(a) * r1, y + Math.sin(a) * r1, seed0 + 40 + i, 0.4);
-    }
-    ctx.restore();
-  };
-  const arrow = (x0, y0, x1, y1, color) => {
-    ctx.save(); ctx.strokeStyle = color || C.coral; ctx.lineWidth = 1.5;
-    inkLine(ctx, x0, y0, x1, y1, seed0 + x0 + y0, 0.3);
-    const a = Math.atan2(y1 - y0, x1 - x0);
-    inkLine(ctx, x1 - 6 * Math.cos(a - 0.5), y1 - 6 * Math.sin(a - 0.5), x1, y1, seed0 + x0, 0.2);
-    inkLine(ctx, x1 - 6 * Math.cos(a + 0.5), y1 - 6 * Math.sin(a + 0.5), x1, y1, seed0 + y0, 0.2);
-    ctx.restore();
-  };
-  const label = (str, x, y, size, color) => {
-    ctx.save(); ctx.font = `700 ${size || 13}px system-ui, sans-serif`;
-    ctx.fillStyle = color || C.coralInk; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(str, x, y); ctx.restore();
-  };
-  switch (key) {
-    case 'interfere': {
-      arcs(52, 50, 10, 3, C.sky); arcs(98, 50, 10, 3, C.coral);
-      dots([[52, 50], [98, 50]], 3, C.ink);
-      dots([[75, 36], [75, 64]], 2.6, C.coralInk); // crossings: bigger where they meet
-      break;
-    }
-    case 'stopdead': {
-      wave(18, 92, 50, 10, C.sky);
-      ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = 3;
-      inkLine(ctx, 100, 24, 100, 76, seed0 + 50, 0.6); ctx.restore();
-      break;
-    }
-    case 'passthrough': {
-      arcs(52, 50, 10, 3, C.sky, true); arcs(98, 50, 10, 3, C.coral, true);
-      dots([[52, 50], [98, 50]], 3, C.ink);
-      break;
-    }
-    case 'spaceripple': {
-      dots([[66, 50], [84, 50]], 8, C.ink);
-      arcs(75, 50, 22, 3, C.coral, true);
-      break;
-    }
-    case 'flash': {
-      burst(75, 50, 8, 30, 10);
-      dots([[75, 50]], 6, C.coral);
-      break;
-    }
-    case 'drumsound': {
-      drum(60, 52);
-      arcs(100, 34, 8, 3, C.sky);
-      break;
-    }
-    case 'breathe': {
-      grid(42, 32, 5, 4, 16, 10);
-      arrow(30, 86, 66, 86); arrow(124, 86, 88, 86);
-      arrow(24, 26, 24, 44); arrow(24, 74, 24, 56);
-      break;
-    }
-    case 'growall': {
-      grid(50, 28, 4, 4, 14, 14);
-      arrow(75, 50, 40, 50, C.sky); arrow(75, 50, 110, 50, C.sky);
-      arrow(75, 50, 75, 18, C.sky); arrow(75, 50, 75, 84, C.sky);
-      break;
-    }
-    case 'windall': {
-      grid(34, 26, 4, 4, 13, 13);
-      [[86, 30], [86, 48], [86, 66], [86, 84]].forEach(([x, y], i) => arrow(x, y, x + 34, y, C.sky));
-      break;
-    }
-    case 'lightruler': {
-      ctx.save(); ctx.strokeStyle = C.coral; ctx.lineWidth = 2;
-      inkLine(ctx, 24, 46, 116, 46, seed0 + 51, 0.4); ctx.restore();
-      burst(24, 46, 4, 10, 6, C.coral);
-      dots([[70, 46], [94, 46]], 2.4, C.coralInk); // late arrivals along the way
-      ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.6;
-      inkCircle(ctx, 118, 70, 11, seed0 + 52, 0.5);
-      inkLine(ctx, 118, 70, 118, 62, seed0 + 53, 0.2); inkLine(ctx, 118, 70, 124, 72, seed0 + 54, 0.2);
-      ctx.restore();
-      break;
-    }
-    case 'metalruler': {
-      ruler(75, 50, 100, -0.08);
-      break;
-    }
-    case 'noruler': {
-      ruler(75, 50, 96, -0.08);
-      ctx.save(); ctx.strokeStyle = C.coralInk; ctx.lineWidth = 2.4;
-      inkLine(ctx, 38, 28, 112, 74, seed0 + 55, 0.7);
-      inkLine(ctx, 112, 28, 38, 74, seed0 + 56, 0.7);
-      ctx.restore();
-      break;
-    }
-    case 'beams': {
-      ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = 2.4;
-      inkLine(ctx, 40, 78, 40, 26, seed0 + 57, 0.5); // the L
-      inkLine(ctx, 40, 78, 116, 78, seed0 + 58, 0.5);
-      ctx.restore();
-      dots([[40, 78]], 4, C.ink);
-      wave(46, 112, 72, 4, C.coral); // early beam
-      wave(44, 36, 30, 4, C.sky);    // late beam
-      burst(40, 78, 7, 13, 5, C.coralInk); // the wobble where they meet
-      break;
-    }
-    case 'brighter': {
-      ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.8;
-      ctx.strokeRect(28, 42, 22, 16); ctx.restore();
-      ctx.save(); ctx.strokeStyle = C.coral; ctx.lineWidth = 2;
-      inkLine(ctx, 52, 50, 108, 50, seed0 + 59, 0.3); ctx.restore();
-      burst(112, 50, 6, 18, 8);
-      break;
-    }
-    case 'mirrorshake': {
-      ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = 2.6;
-      inkLine(ctx, 75, 26, 75, 74, seed0 + 60, 0.5); ctx.restore();
-      ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.1;
-      for (let i = 0; i < 5; i++) inkLine(ctx, 75, 30 + i * 10, 68, 36 + i * 10, seed0 + 61 + i, 0.2);
-      ctx.restore();
-      arcs(58, 50, 8, 2, C.sky); arcs(92, 50, 8, 2, C.sky);
-      break;
-    }
-    case 'proton': {
-      ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.8;
-      inkCircle(ctx, 66, 50, 20, seed0 + 70, 0.7); ctx.restore();
-      dots([[66, 50]], 1.6, C.coralInk); // the stretch: a thousandth of THIS
-      dots([[112, 50]], 5, C.coral, 0.85);
-      label('vs a proton', 66, 84, 11, C.ink);
-      break;
-    }
-    case 'centimeter': {
-      ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = 2;
-      inkLine(ctx, 30, 56, 120, 56, seed0 + 71, 0.5);
-      inkLine(ctx, 30, 48, 30, 64, seed0 + 72, 0.3); inkLine(ctx, 120, 48, 120, 64, seed0 + 73, 0.3);
-      ctx.restore();
-      label('1 cm', 75, 38, 14, C.ink);
-      break;
-    }
-    case 'hair': {
-      ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      for (let x = 24; x <= 126; x += 4) {
-        const y = 50 + Math.sin(x / 7) * 6 + Math.sin(x / 3) * 2;
-        x === 24 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-      }
-      ctx.stroke(); ctx.restore();
-      break;
-    }
-    case 'window': {
-      ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.8;
-      ctx.strokeRect(52, 24, 46, 52);
-      inkLine(ctx, 75, 24, 75, 76, seed0 + 74, 0.3); inkLine(ctx, 52, 50, 98, 50, seed0 + 75, 0.3);
-      ctx.restore();
-      wave(16, 44, 50, 6, C.coral); wave(106, 134, 50, 6, C.coral); // rattle
-      break;
-    }
-    case 'drumair': {
-      drum(48, 52);
-      arcs(92, 40, 8, 3, C.sky); // straight through the air
-      break;
-    }
-    case 'textmsg': {
-      ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.8;
-      ctx.strokeRect(58, 20, 34, 60);
-      inkLine(ctx, 66, 74, 84, 74, seed0 + 76, 0.2);
-      ctx.restore();
-      ctx.save(); ctx.fillStyle = C.sky; ctx.globalAlpha = 0.5;
-      ctx.beginPath(); ctx.roundRect(66, 30, 20, 12, 4); ctx.fill(); ctx.restore();
-      dots([[88, 46]], 2, C.coralInk);
-      break;
-    }
-    default: label('?', 75, 50, 20, C.ink);
-  }
-}
-
 function renderGuide() {
   const st = STEPS[journey.step];
   const zone = zoneState(st);
@@ -1700,57 +1485,30 @@ function renderGuide() {
     // presses Next to reveal the question.
     const answered = isTransfer ? !!journey.transferFeedback : journey.answers[st.question] !== undefined;
     const ord = (journey.order && journey.order[isTransfer ? 'transfer' : st.question]) || q.choices.map((_, i) => i);
-    if (zone.active !== 'scene' && zone.active !== 'review' && !answered) {
-      // visual choices (Dec 5, his call: no text multiple-choice - the learner
-      // taps a picture; the sentence stays only as the aria-label). The dealt
-      // order still shuffles, so the right picture never sits in one slot.
-      const grid = document.createElement('div');
-      grid.className = 'vchoices';
-      ord.forEach((oi) => {
-        const b = document.createElement('button');
-        b.className = 'answer-enter vchoice';
-        b.setAttribute('aria-label', q.choices[oi]);
-        const cv = document.createElement('canvas');
-        cv.className = 'vart'; cv.width = 300; cv.height = 200; cv.setAttribute('aria-hidden', 'true');
-        b.appendChild(cv);
-        if (q.caps && q.caps[oi]) {
-          const s = document.createElement('span');
-          s.className = 'vcap'; s.textContent = q.caps[oi]; s.setAttribute('aria-hidden', 'true');
-          b.appendChild(s);
-        }
-        drawChoiceArt(cv, q.arts && q.arts[oi]);
-        b.addEventListener('click', () => {
-          journey = reduceJourney(journey, isTransfer
-            ? { type: 'answerTransfer', choice: oi }
-            : { type: 'answer', question: st.question, choice: oi });
-          renderGuide();
-        });
-        grid.appendChild(b);
-        answerEls.push(b);
+    if (zone.active !== 'scene' && zone.active !== 'review' && !answered) ord.forEach((oi) => {
+      const b = document.createElement('button');
+      b.textContent = q.choices[oi];
+      b.className = 'answer-enter';
+      b.addEventListener('click', () => {
+        journey = reduceJourney(journey, isTransfer
+          ? { type: 'answerTransfer', choice: oi }
+          : { type: 'answer', question: st.question, choice: oi });
+        renderGuide();
       });
-      box.appendChild(grid);
-    }
+      box.appendChild(b);
+      answerEls.push(b);
+    });
     // rollout (Nov 26): once answered, the two unchosen chips are not rendered
     // (hide-not-disable) and the chosen one stays as a settled MARKER - a note,
     // not a disabled button (SCL r6 port).
     if (zone.active !== 'scene' && answered) {
       const picked = isTransfer ? journey.transferChoice : journey.answers[st.question];
       const right = picked === (q.answer ?? 0);
-      // the settled receipt is the chosen PICTURE card (hide-not-disable: the
-      // two unchosen cards leave), same marker role as before
-      const m = document.createElement('div');
-      m.className = 'choice-settled chosen vsettled ' + (right ? 'right' : 'wrong');
+      const m = document.createElement('p');
+      m.className = 'choice-settled chosen ' + (right ? 'right' : 'wrong');
       m.setAttribute('role', 'note');
       m.setAttribute('aria-label', `Your answer: ${q.choices[picked]} - ${right ? 'correct' : 'not quite'}`);
-      const cv = document.createElement('canvas');
-      cv.className = 'vart'; cv.width = 300; cv.height = 200; cv.setAttribute('aria-hidden', 'true');
-      m.appendChild(cv);
-      if (q.caps && q.caps[picked]) {
-        const s = document.createElement('span');
-        s.className = 'vcap'; s.textContent = q.caps[picked]; s.setAttribute('aria-hidden', 'true');
-        m.appendChild(s);
-      }
-      drawChoiceArt(cv, q.arts && q.arts[picked]);
+      m.textContent = q.choices[picked];
       box.appendChild(m);
       answerEls.push(m);
     }
