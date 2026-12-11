@@ -81,6 +81,82 @@ The floor on hanging-satellite computed correctly for as long as it shipped, fro
 
 A cue that never arrives and a cue that has not arrived yet are the same screenshot at 1.2 s; the error in the console is the only thing that tells them apart. Read the console on every walk, on the first walk of an app rather than after the third.
 
+## 13. A scan states the forms it looked for, and an instrument states the state it left
+
+Before a scan decides that something is absent, it names the forms it searched for. A word list can only find what it has words for: the cue scan that produced the C bucket searched for `cueRing|__cue|cue.hidden|cue.visible|CUE_DWELL|cueDelay|id="cue"|hintRing|cue-pulse|pulse-once|dial-pulse|glowRing`, and it had no term for a positioned hotspot button, which is how the first app examined cues. What such a scan answers is "not in these forms", never "not there". The same rule holds one layer down: absence of a ring is not absence of a cue, so a frame is read for any change on the target itself, brightness, outline, lift, scale, or one tile lit among its neighbours, and never for the thing the previous scan expected to find.
+ And an instrument states the state it left the app in. A `?step=N` deep link that lands on an already-settled step shows the answered state, where a cue is legitimately gone; seven of fourteen frames in the rescan were void for exactly that reason. Anything that can pre-answer the thing you are measuring cannot measure it.
+
+## Verification, per app, before it is called done
+
+At 390x844, on the served build, with frames:
+
+1. The console is clean from the first paint through the cue. The cue's timer body runs here or nowhere.
+2. The sentence paints at 1.2 s, in the app's own face, in the block the design asked for.
+3. No cue at 1.2 s.
+4. Glow at the floor, no ring.
+5. Ring at floor plus 5.5 s.
+6. A wrong tap at about 1 s puts the ring up before the floor.
+7. An answered step shows no cue at 7 s, on both cue shapes.
+8. With reduced motion forced, a still glow at the floor and a still ring at floor plus 5.5, and two frames 1.5 s apart identical.
+9. The same sentence check at 1440.
+
+## 1. The wait comes from the sentence
+
+`cueDelay = clamp(1000 + 38.5 * length, 2200, 4600)` ms, measured from the moment the sentence lands on screen. A timer is the one instrument that knows how long the sentence is. Fixed dwell values are the defect this replaces; the pair to hunt is `900 : 1500` and its compact form `?900:1500`.
+
+The floor belongs to the pattern, not to the app family, and each pattern has exactly one minimum:
+
+- **Dwell-only pattern** (the sentence, then one cue after the computed wait): floor 2200 ms. That is the lower bound of the clamp itself, so there is one number and not two; it exists so a very short sentence cannot produce a wait that reads as a flicker. Apps on this pattern today, from the sources I hold: hot-and-cold, levers, magnets-compass, rainbow-light, seasons-playground, gears-teeth, day-and-night, hot-mountain, little-pump, seeing-sound-five.
+- **Idle-escalation pattern** (glow at the floor, ring after a further 5.5 s of stillness, immediate ring on a wrong tap): floor 3500 ms, applied as `max(3500, computed)`. The glow is the first signal in this pattern, so it must not arrive before the sentence has had its time. Apps on this pattern today: hanging-satellite, where the glow lands at 6.0 s and the ring at 10.0 s, both far above the floor.
+
+Measured: hot-and-cold, 32-character step, computed 2231 ms, observed 2307 ms.
+
+## 2. Idle sits on top of the floor, never instead of it
+
+Glow at the floor. Ring after a further 5.5 s of stillness. A child reading is also not touching the screen, so idle alone reproduces the mid-read problem it was meant to solve. A timer alone guesses; the two together are the pattern.
+
+## 3. A wrong tap escalates immediately
+
+A tap that is not on the target goes straight to the ring, whatever the clock says. The tap is evidence the child is trying and stuck, and making them wait out another timer punishes exactly the behaviour you want.
+
+## 4. Reduced motion gets a still version, never nothing
+
+Hard rule. Still glow at the floor, still ring at floor plus 5.5, no breathing, no pulse, no travel. Verified by pixel, not by reading the branch: two frames 1.5 s apart are identical (0 changed pixels) while the same two frames with motion on differ by about 3,800 pixels at the target.
+
+## 5. No cue over an answer state
+
+When the step's gate is done, nothing points at anything. That covers the scene cue and the dial knob, and it must hold when the step is re-entered by Back, by replay, or by `?gates=1`. Arm the cue only when the gate is open, and clear it in the update path as well, because the two paths get out of step.
+
+## 6. The ring carries location, not gesture
+
+It sits on the thing to act on. It does not draw a path, an arrow, or a motion.
+
+## 7. Never hide the sentence
+
+The copy stays on screen. It recedes only where the cue shares its visual field: opacity .70, measured on rendered glyph cores (13.60:1 to 5.74:1, clears AA in both themes). Where the cue is spatial and off-text, the copy stays at full strength; hanging-satellite is that case and its sentence measures opacity 1 with the ring up.
+
+## 8. The anti-pattern grep is on the pair of numbers
+
+Search the source for the values, not the constant name. Six apps shared one pasted block and two more carried it by adaptation with renamed identifiers (`ue?900:1500`, `ring3`). A grep on `CUE_DWELL` finds neither of those.
+
+## 9. A gate reports what it could not determine
+
+Every automated check prints its coverage: how many apps were in scope, how many it read, and which ones it could not decide, by name. A count that silently drops the ones it failed on reads as complete when it is not.
+
+## 10. Three checks that are not the property check
+
+- A check has to be the change that ships, or it is evidence about a different thing. Deleting a rule and rewriting its selector are different changes; describing them as one let a sans-serif sentence through a review that was looking straight at it.
+- The check after a cascade fix is the rendered element against its design, not the one property you were chasing. The callout had the right opacity and the wrong face.
+- A deploy is not verified until a browser has painted it at the size a child holds. The right bytes with `content-type: text/plain` are a page of source code.
+
+## 11. A measurement can be right and still be silent about whether the thing should exist
+
+The floor on hanging-satellite computed correctly for as long as it shipped, from the text of a sentence no child could see, because the element kept its slot, announced itself to a screen reader, and painted nothing. The timing check passed on an app whose premise was absent. So the first check is not the cue; it is that the sentence paints, by pixel, at phone size.
+
+## 12. Read the console, not only the pixels
+
+A cue that never arrives and a cue that has not arrived yet are the same screenshot at 1.2 s; the error in the console is the only thing that tells them apart. Read the console on every walk, on the first walk of an app rather than after the third.
+
 ## Verification, per app, before it is called done
 
 At 390x844, on the served build, with frames:

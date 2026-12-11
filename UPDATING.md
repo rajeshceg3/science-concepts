@@ -2,7 +2,7 @@
 
 Fleet rule: edit the app folder in this category repo first. This repo's main always equals what is live. Never edit a live site directly.
 
-Cue rule (fleet-wide): **the cue's wait comes from the sentence, and the floor belongs to the pattern.** Dwell-only apps use `clamp(1000 + 38.5 * length, 2200, 4600)` ms from the moment the sentence lands; idle-escalation apps use `max(3500, computed)`, with the glow at the floor, the ring 5.5 s later and an immediate ring on a wrong tap. Reduced motion gets a still version, never nothing; no cue over an answered step; never hide the sentence. Read the console as well as the pixels, because a cue that never arrived and one that has not arrived yet are the same screenshot. Full text and the per-app verification list: `science-concepts/KIDS-APP-STANDARDS.md` § The cue standard.
+Cue rule (fleet-wide): **the cue's wait comes from the sentence, and the floor belongs to the pattern.** Dwell-only apps use `clamp(1000 + 38.5 * length, 2200, 4600)` ms from the moment the sentence lands; idle-escalation apps use `max(3500, computed)`, with the glow at the floor, the ring 5.5 s later and an immediate ring on a wrong tap. Reduced motion gets a still version, never nothing; no cue over an answered step; never hide the sentence. Read the console as well as the pixels, because a cue that never arrived and one that has not arrived yet are the same screenshot. Before a scan calls something absent it names the forms it searched for, and any instrument states the state it left the app in. Full text and the per-app verification list: `science-concepts/KIDS-APP-STANDARDS.md` § The cue standard.
 
 Update loop for any app:
 
