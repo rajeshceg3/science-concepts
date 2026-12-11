@@ -363,8 +363,8 @@ h1:focus { outline: none; }
   #workshop[data-zone="scene"] #guide-content { flex: none; }
   /* the watch moment is the picture alone; copy and locked chips sleep until it is done */
   #workshop[data-zone="scene"] #step-copy, #workshop[data-zone="scene"] #answers { display: none; }
-  /* the question is the work; the step title steps back to a kicker */
-  #workshop[data-zone="question"] #step-title { font-size: 15px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.72; }
+  /* the question is the work: it keeps the opening heading's size, weight and case, never a shouted kicker */
+  #workshop[data-zone="question"] #step-title { font-size: 26px; line-height: 1.15; letter-spacing: -0.035em; text-transform: none; opacity: 1; margin: 0 0 12px; }
   /* answered: unpicked choices fold away and the pick is the receipt */
   #workshop[data-zone="done"] #answers button:not(.picked):not(#teachback) { display: none; }
   #workshop[data-zone="done"] #answers button.picked { animation: chipPop 420ms var(--spring); }
@@ -404,7 +404,7 @@ h1:focus { outline: none; }
   #answers button { min-height: 44px !important; }
   .watch-slider input[type=range] { min-height: 44px; height: 44px; }
 }
-.q-stem { display: none; margin: 0 0 8px; font-size: 15px; font-weight: 700; opacity: 1; color: var(--ink); }
+.q-stem { display: none; margin: 0 0 8px; font-size: 20px; line-height: 1.18; font-weight: 780; letter-spacing: -0.02em; opacity: 1; color: var(--ink); }
 @media (max-width: 760px) and (max-height: 600px) {
   #workshop[data-zone="question"] #step-title { display: none; } /* the question rides as the first line in the port */
   #workshop[data-zone="question"] .q-stem { display: block; }
@@ -689,6 +689,15 @@ header #brand { text-decoration: none; color: inherit; }
   #feedback { font-size: 15px; line-height: 1.35; margin-top: 6px; }
   #credit { margin-top: 2px; }
   h1 { margin-bottom: 6px; }
+}
+
+/* the dots and the back control are two different jobs: one line each, with air, never stacked on top of each other */
+@media (max-width: 760px) {
+  #workshop:not(.covering) #lesson-controls,
+  #workshop:not(.covering) #journey-controls { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin-top: 12px; }
+  #workshop:not(.covering) #progress { margin: 0; }
+  #workshop:not(.covering) #lesson-controls .actions,
+  #workshop:not(.covering) #journey-controls .actions { margin: 0; gap: 12px; }
 }
 
 @media (max-width: 760px) {

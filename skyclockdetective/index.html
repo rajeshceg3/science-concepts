@@ -6,33 +6,36 @@
     <title>The Sky Clock Detective</title>
     <meta
       name="description"
-      content="A hand-inked journey about finding a lost pet with satellite beeps, for ages 7 to 10: signals take time, time times speed gives distance, distances draw rings, and a wrong clock needs one more clue."
+      content="A hand-inked lesson about finding a lost pet with satellite beeps, for ages 7 to 10: signals take time, time times speed gives distance, distances draw rings, and a wrong clock needs one more clue."
     />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='18' r='9' fill='none' stroke='%233d2f26' stroke-width='2'/%3E%3Ccircle cx='16' cy='18' r='4' fill='none' stroke='%23e8735a' stroke-width='1.6'/%3E%3Cpath d='M16 2 l2 4 -2 2 -2 -2 z' fill='%233d2f26'/%3E%3C/svg%3E" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='18' r='9' fill='none' stroke='%23192e4a' stroke-width='2'/%3E%3Ccircle cx='16' cy='18' r='4' fill='none' stroke='%23a93119' stroke-width='1.6'/%3E%3Cpath d='M16 2 l2 4 -2 2 -2 -2 z' fill='%23192e4a'/%3E%3C/svg%3E" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <header>
       <span id="brand">The Sky Clock Detective</span>
-      <button id="theme" class="icon-btn" aria-label="Use dark theme" aria-pressed="false" title="Change theme">☾</button>
+      <div class="header-tools">
+        <button id="about-open" class="icon-btn" type="button" aria-label="About this toy" title="About this toy">ℹ</button>
+        <button id="theme" class="icon-btn" aria-label="Use dark theme" aria-pressed="false" title="Change theme">☾</button>
+      </div>
     </header>
     <main id="workshop">
       <section id="model-stage" aria-label="Map scene">
         <canvas id="scene" aria-label=""></canvas>
         <div id="scene-dock" aria-label="Scene controls"></div>
       </section>
-      <section id="guide" aria-label="Guided journey">
+      <section id="guide" aria-label="Guided lesson">
         <div id="guide-content" aria-live="polite">
           <h1 id="step-title" tabindex="-1"></h1>
           <p id="step-copy"></p>
           <p id="stage-msg"></p>
           <div id="answers"></div>
           <div id="feedback"></div>
-          <p id="credit" hidden>Source: R. B. Langley, The Mathematics of GPS (GPS World, 1991); NASA Space Place</p>
+          <p id="credit" hidden>Sources: Langley, GPS World 1991; NASA Space Place</p>
         </div>
         <p id="zone-hint" role="status"></p>
-        <div id="journey-controls">
-          <div id="progress" aria-label="Journey progress"></div>
+        <div id="lesson-controls">
+          <div id="progress" aria-label="Lesson progress"></div>
           <div class="actions">
             <button id="back" class="icon" aria-label="Previous step" title="Previous step">←</button>
             <button id="next">Start learning <span aria-hidden="true">→</span></button>
@@ -45,6 +48,25 @@
       </svg>
     </main>
     
+    <dialog id="about">
+      <h2>About this toy</h2>
+      <p>
+        GPS satellites carry very exact clocks. Fast motion and weaker
+        gravity change how fast those clocks tick, so the satellite
+        clocks run a little different from clocks on the ground, and
+        the system corrects for it.
+      </p>
+      <p>
+        No accounts or personal details are used; nothing about you
+        leaves this page.
+      </p>
+      <nav class="sources" aria-label="Sources">
+        <p>Sources:</p>
+        <a href="https://www.spaceplace.nasa.gov/gps/en/" target="_blank" rel="noopener">How Does GPS Work? NASA Space Place</a>
+        <a href="http://gauss.gge.unb.ca/gpsworld/EarlyInnovationColumns/Innov.1991.07-08.pdf" target="_blank" rel="noopener">The Mathematics of GPS, GPS World 1991</a>
+      </nav>
+      <button id="about-close">Back</button>
+    </dialog>
     <script type="module" src="main.js"></script>
   </body>
 </html>

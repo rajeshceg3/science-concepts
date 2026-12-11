@@ -1114,6 +1114,10 @@ $('next').addEventListener('click', () => {
   else go(journey.step === 0 ? 'start' : 'next');
 });
 $('back').addEventListener('click', () => go('back'));
+/* The About panel shipped in the markup with nothing wired to it: the info
+   button was on screen and did nothing. */
+$('about-open').addEventListener('click', () => $('about').showModal());
+$('about-close').addEventListener('click', () => $('about').close());
 
 /* ---------- test evidence ---------- */
 function dockCanvasRect() {
