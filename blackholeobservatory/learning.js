@@ -3,6 +3,8 @@
 // available, and the honest unknowns stay visible.
 export const questions = {
   pull: {
+    arts: ['bigpull', 'smallpull', 'samepull'],
+    caps: ['bigger lump', 'smaller lump', 'the same'],
     title: 'Both balls started at the same height. Which lump pulled its ball down faster?',
     choices: ['The bigger lump.', 'The smaller lump.', 'They pulled the same.'],
     answer: 0,
@@ -13,6 +15,8 @@ export const questions = {
     ],
   },
   swap: {
+    arts: ['samepath', 'suckedin', 'flewaway'],
+    caps: ['same path', 'sucked in', 'flew away'],
     title: 'The star was swapped for a black hole with exactly the same mass. What happened to the planet\'s path?',
     choices: ['Nothing changed. Same pull, same path.', 'The planet got sucked in.', 'The planet flew away.'],
     answer: 0,
@@ -23,6 +27,8 @@ export const questions = {
     ],
   },
   squeeze: {
+    arts: ['closer', 'heavier', 'timefast'],
+    caps: ['get closer', 'heavier', 'time speeds up'],
     title: 'We squeezed the lump smaller and smaller. The mass never changed. What did change?',
     choices: ['How close a visitor can get to all of it.', 'How heavy it is.', 'How fast time moves.'],
     answer: 0,
@@ -33,6 +39,8 @@ export const questions = {
     ],
   },
   horizon: {
+    arts: ['noescape', 'wall', 'surface'],
+    caps: ['nothing gets out', 'a solid wall', 'a surface'],
     title: 'At that closeness, escape would need faster than light. What does that mean for anything inside?',
     choices: [
       'Nothing gets out, not even light.',
@@ -47,6 +55,8 @@ export const questions = {
     ],
   },
   orbit: {
+    arts: ['circling', 'spiral', 'grabbed'],
+    caps: ['keeps circling', 'spirals in', 'pulled in at once'],
     title: 'A planet loops this black hole from far away, year after year. What will it keep doing?',
     choices: ['Circling safely, as long as it stays far.', 'Slowly spiralling into the black hole.', 'Getting pulled in all at once.'],
     answer: 0,
@@ -57,6 +67,8 @@ export const questions = {
     ],
   },
   evidence: {
+    arts: ['loopweighs', 'glowing', 'guess'],
+    caps: ['the loop weighs it', 'seen glowing', 'just a guess'],
     title: 'The star is looping around a spot where nothing shines. How do we know something heavy is there?',
     choices: [
       'The loop weighs it: a heavy partner is there.',
@@ -73,6 +85,8 @@ export const questions = {
 };
 
 export const transfer = {
+  arts: ['keepcircling', 'suckedstraight', 'driftsaway'],
+  caps: ['keeps circling', 'sucked straight in', 'drifts away'],
   title: 'Far away, a planet circles a bright star. Tonight, astronomers announce the star has collapsed: same mass, squeezed into a black hole. What happens to the planet?',
   choices: [
     'It keeps circling as before.',
@@ -88,7 +102,7 @@ export const transfer = {
 };
 
 export const teachback = {
-  prompt: 'Tell a friend in your own words: if black holes are invisible, how do astronomers know one is there?',
+  ask: 'Tell a friend in your own words: if black holes are invisible, how do astronomers know one is there?',
   reveal: 'Astronomers watch what they can see. A star looping around an empty spot must be pulled by something heavy, and the size and speed of the loop show how heavy. Black holes hide, but their pull does not.',
 };
 

@@ -33,7 +33,7 @@ const STEPS = [
     more: 'Everything with mass pulls on everything else. At the same distance, more mass pulls harder. The pull is the mass divided by the distance times itself.',
     question: 'pull', scene: 'pull' },
   { id: 'swap', title: 'Does squeezing mass change its pull?',
-    copy: 'In place of the star: a black hole.', /* gate v12: neutral pre-pick */
+    copy: 'In place of the star: a black hole.', /* review v12: neutral pre-pick */
     more: 'From far away, the pull of a black hole is the pull of any object with the same mass. Black holes do not suck things in. The pull depends only on the mass and the distance.',
     question: 'swap', scene: 'swap' },
   { id: 'squeeze', title: 'What changes when you squeeze the same mass smaller?',
@@ -151,7 +151,7 @@ function inkCircle(ctx, cx, cy, r, seed, wobble = 1.2) {
   }
   ctx.stroke();
 }
-const px = (n) => Math.max(n, 14); // 14px floor at every width (gate r3: floors are effective rendered px, desktop too)
+const px = (n) => Math.max(n, 14); // 14px floor at every width (review r3: floors are effective rendered px, desktop too)
 const isPhone = () => matchMedia('(max-width: 760px)').matches;
 const landShort = () => matchMedia('(orientation: landscape) and (max-height: 450px)').matches;
 let textOn = false; // art carries no text: only the one message line is drawn, above the art
@@ -168,7 +168,7 @@ function inkText(ctx, str, x, y, size = 14, color) {
 /* test hook: ?narrow swaps the UI font for a condensed face, so the layout can be
    verified under a second, narrower font metric - positions must hold either way */
 const UI_FONT = new URLSearchParams(location.search).has('narrow') ? "'DejaVu Sans Condensed', 'Liberation Sans Narrow', sans-serif" : "system-ui, sans-serif";
-/* layout marks: bounding boxes of drawn text/art, for the no-overlap gate */
+/* layout marks: bounding boxes of drawn text/art, for the no-overlap review */
 const layoutMarks = {};
 function markReset() { for (const key in layoutMarks) delete layoutMarks[key]; }
 function noteRect(name, x0, y0, x1, y1) {
@@ -258,17 +258,76 @@ function syncPalette() {
   palette.sky = cs.getPropertyValue('--sky').trim() || palette.sky;
 }
 
+
+/* ---------- choice cards: pictures, not sentences (Dec 5 rule) ---------- */
+function drawChoiceArt(canvas, key) {
+  const ctx = canvas.getContext('2d');
+  const W = 150, H = 100;
+  ctx.setTransform(2, 0, 0, 2, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  const cs = getComputedStyle(document.documentElement);
+  const C = { ink: palette.ink, paper: palette.paper, coral: palette.coral, sky: palette.sky, clay: cs.getPropertyValue('--clay').trim() || '#ffdbac' };
+  const seed0 = 900 + (key || '').length * 31;
+  ctx.lineCap = 'round';
+  const lump = (x, y, r, color) => { ctx.save(); ctx.fillStyle = color || C.clay; ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5; inkCircle(ctx, x, y, r, seed0 + x + y, 0.6); ctx.fill(); inkCircle(ctx, x, y, r, seed0 + x + y, 0.6); ctx.restore(); };
+  const ball = (x, y) => { ctx.save(); ctx.fillStyle = C.coral; ctx.strokeStyle = C.ink; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.arc(x, y, 4, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore(); };
+  const bh = (x, y, r) => { ctx.save(); ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.strokeStyle = C.coral; ctx.lineWidth = 1.4; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.arc(x, y, r + 5, 0, 7); ctx.stroke(); ctx.setLineDash([]); ctx.restore(); };
+  const star = (x, y, r) => { ctx.save(); ctx.fillStyle = C.sky; ctx.strokeStyle = C.ink; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore(); };
+  const arrow = (x0, y0, x1, y1, color) => {
+    ctx.save(); ctx.strokeStyle = color || C.coral; ctx.lineWidth = 1.8;
+    inkLine(ctx, x0, y0, x1, y1, seed0 + x0 + y0, 0.3);
+    const a = Math.atan2(y1 - y0, x1 - x0);
+    inkLine(ctx, x1 - 6 * Math.cos(a - 0.5), y1 - 6 * Math.sin(a - 0.5), x1, y1, seed0 + x0, 0.2);
+    inkLine(ctx, x1 - 6 * Math.cos(a + 0.5), y1 - 6 * Math.sin(a + 0.5), x1, y1, seed0 + y0, 0.2);
+    ctx.restore();
+  };
+  const orbit = (x, y, rx, ry, dash) => { ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.2; if (dash) ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]); ctx.restore(); };
+  const ground = (y) => { ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.4; inkLine(ctx, 18, y, 132, y, seed0 + 11, 0.5); ctx.restore(); };
+  const light = (x, y, dx) => { ctx.save(); ctx.strokeStyle = C.sky; ctx.lineWidth = 1.6; for (let i = 0; i < 3; i++) inkLine(ctx, x, y - 8 + i * 8, x + dx, y - 8 + i * 8, seed0 + i, 0.2); ctx.restore(); };
+  switch (key) {
+    case 'bigpull': lump(40, 30, 16); lump(110, 30, 7); ground(88); ball(40, 60); ball(110, 60); arrow(40, 66, 40, 84); arrow(110, 66, 110, 84, C.ink); break;
+    case 'smallpull': lump(40, 30, 7); lump(110, 30, 16); ground(88); ball(40, 60); ball(110, 60); arrow(40, 66, 40, 84, C.ink); arrow(110, 66, 110, 84); break;
+    case 'samepull': lump(40, 30, 11); lump(110, 30, 11); ground(88); ball(40, 60); ball(110, 60); arrow(40, 66, 40, 84); arrow(110, 66, 110, 84); break;
+    case 'samepath': star(30, 50, 9); orbit(75, 50, 40, 26); ball(75, 24); bh(120, 50, 6); break;
+    case 'suckedin': bh(75, 50, 8); orbit(75, 50, 44, 28, true); ball(100, 44); arrow(100, 44, 82, 50); break;
+    case 'flewaway': bh(40, 50, 7); orbit(40, 50, 22, 16, true); ball(70, 40); arrow(76, 38, 128, 18); break;
+    case 'closer': lump(40, 50, 26); ball(90, 50); arrow(84, 50, 70, 50, C.ink); lump(125, 50, 5, C.ink); break;
+    case 'heavier': ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.6; inkLine(ctx, 30, 70, 120, 56, seed0 + 4, 0.3); inkLine(ctx, 75, 63, 75, 84, seed0 + 5, 0.3); ctx.restore(); lump(40, 56, 9); lump(108, 44, 9); break;
+    case 'timefast': ctx.save(); ctx.fillStyle = C.paper; ctx.strokeStyle = C.ink; ctx.lineWidth = 1.6; inkCircle(ctx, 75, 50, 24, seed0 + 6, 0.5); ctx.fill(); inkCircle(ctx, 75, 50, 24, seed0 + 6, 0.5); inkLine(ctx, 75, 50, 75, 32, seed0 + 7, 0.2); inkLine(ctx, 75, 50, 88, 56, seed0 + 8, 0.2); ctx.restore(); break;
+    case 'noescape': bh(75, 50, 14); light(70, 50, 0); arrow(92, 50, 108, 50, C.sky); arrow(58, 38, 44, 30, C.sky); break;
+    case 'wall': bh(60, 50, 11); ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = 4; inkLine(ctx, 100, 18, 100, 82, seed0 + 9, 0.4); ctx.restore(); ball(85, 50); break;
+    case 'surface': ctx.save(); ctx.fillStyle = C.clay; ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(75, 100, 40, Math.PI, 0); ctx.fill(); ctx.stroke(); ctx.restore(); ball(75, 54); arrow(75, 40, 75, 54, C.ink); break;
+    case 'circling': bh(75, 50, 8); orbit(75, 50, 50, 32); ball(125, 50); ball(25, 50); break;
+    case 'spiral': bh(75, 50, 7); ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.3; ctx.beginPath(); for (let t = 0; t < 12; t += 0.2) { const r = 46 - t * 3.2; const x = 75 + Math.cos(t) * r, y = 50 + Math.sin(t) * r * 0.65; t ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke(); ctx.restore(); ball(121, 50); break;
+    case 'grabbed': bh(60, 50, 9); ball(120, 36); arrow(116, 38, 74, 49); break;
+    case 'loopweighs': star(95, 28, 6); orbit(75, 50, 32, 20, true); ctx.save(); ctx.strokeStyle = C.coral; ctx.lineWidth = 1.6; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.arc(75, 50, 6, 0, 7); ctx.stroke(); ctx.restore(); break;
+    case 'glowing': bh(75, 50, 9); ctx.save(); ctx.strokeStyle = C.sky; ctx.lineWidth = 1.5; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; inkLine(ctx, 75 + Math.cos(a) * 20, 50 + Math.sin(a) * 20, 75 + Math.cos(a) * 32, 50 + Math.sin(a) * 32, seed0 + i, 0.2); } ctx.restore(); break;
+    case 'guess': ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.4; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.arc(75, 50, 22, 0, 7); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = C.ink; ctx.font = '700 28px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('?', 75, 52); ctx.restore(); break;
+    case 'keepcircling': star(75, 50, 8); orbit(75, 50, 48, 30); ball(123, 50); break;
+    case 'suckedstraight': bh(75, 50, 8); ball(125, 30); arrow(120, 33, 86, 48); break;
+    case 'driftsaway': bh(40, 50, 8); ball(70, 50); arrow(76, 50, 130, 50); break;
+    default: bh(75, 50, 10);
+  }
+}
+
 /* ---------- canvas sizing ---------- */
-let SW = 1, SH = 1;
+let SW = 1, SH = 1, CW = 1;
+/* landscape-first: hero subjects grow with the free area (the band terms still stop any overlap) */
+const GROW = () => (matchMedia('(min-aspect-ratio: 1/1) and (min-width: 561px)').matches ? 1.45 : 1);
+/* landscape-first: the guide floats over the right of a full-bleed scene; the scene lays itself out in the free part */
+const landInset = () => { if (!matchMedia('(min-aspect-ratio: 1/1) and (min-width: 561px)').matches) return 0; const g = document.getElementById('guide'); return g ? Math.max(0, innerWidth - g.getBoundingClientRect().left + 8) + (innerHeight <= 450 ? 54 : 0) : 0; };
 function fit() {
   const r = sceneCanvas.parentElement.getBoundingClientRect();
   const dpr = Math.min(devicePixelRatio || 1, 2);
-  SW = r.width; SH = r.height;
-  sceneCanvas.width = Math.round(SW * dpr); sceneCanvas.height = Math.round(SH * dpr);
+  SW = r.width - landInset(); SH = r.height; CW = r.width;
+  sceneCanvas.width = Math.round(CW * dpr); sceneCanvas.height = Math.round(SH * dpr);
   sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   draw();
 }
 addEventListener('resize', fit);
+/* the stage can change height when the zone swaps (cards, feedback): refit so the scene is never stretched */
+{ let lastW = 0, lastH = 0, raf = 0;
+  new ResizeObserver(() => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; const r = sceneCanvas.parentElement.getBoundingClientRect(); if (Math.abs(r.width - lastW) > 0.5 || Math.abs(r.height - lastH) > 0.5) { lastW = r.width; lastH = r.height; fit(); } }); }).observe(sceneCanvas.parentElement); }
 // the dock can settle to a different height after a draw (hint rows, button reflow);
 // redraw so art and layout marks always match the dock that is actually on screen
 new ResizeObserver(() => { if (typeof scene !== 'undefined' && scene) draw(); }).observe($('scene-dock'));
@@ -372,7 +431,7 @@ function draw() {
   // phone question zone: the stage is a short strip, so show only the scene's one-line message
   // (the full-size drawing is laid out off-screen to keep the scene state and measurements)
   const shortQ = false && isPhone() && !!document.getElementById('workshop') && document.getElementById('workshop').dataset.zone === 'question';
-  sctx.clearRect(0, 0, SW, SH);
+  sctx.clearRect(0, 0, CW, SH);
   markReset();
   if (!scene) return;
   if (shortQ) {
@@ -405,7 +464,7 @@ function draw() {
     // by construction: message band measured first, then lumps fill the remaining band
     const cramped = box.availH < 150;
     const bandT = bandTop(msg);
-    const rBig = Math.max(11, Math.min(SW * 0.2, box.availH * 0.25, (box.availH - (cramped ? 26 : 34) - bandT) / 2)), rSmall = Math.max(8, rBig * 0.53);
+    const rBig = Math.max(11, Math.min(SW * 0.2 * GROW(), box.availH * 0.25 * GROW(), (box.availH - (cramped ? 26 : 34) - bandT) / 2)), rSmall = Math.max(8, rBig * 0.53);
     const groundY = box.availH - rBig - (cramped ? 26 : 34), topY = cramped ? bandT : STAGE_TOP + 26;
     drawLump(smallX, groundY, rSmall, 11);
     drawLump(bigX, groundY, rBig, 12);
@@ -450,14 +509,14 @@ function draw() {
       const esc = SYS.hole.escape(SYS.orbitR).toFixed(1);
       caption = scene.looped ? `escape speed needed out here: ${esc}, nowhere near ${LIGHT_SPEED}` : '';
     } else {
-      msg = scene.looked ? 'The star is a tiny dark spot now.' : 'A faraway planet circles a bright star.'; /* gate v12: neutral pre-pick */
+      msg = scene.looked ? 'The star is a tiny dark spot now.' : 'A faraway planet circles a bright star.'; /* review v12: neutral pre-pick */
       caption = 'a fresh sky, a fresh question';
     }
     // band-fit: measure the message, then size and center the orbital system in what remains
     const bandT = bandTop(msg);
     let bandB = box.availH - 4;
     if (bandB - bandT < 96) { caption = ''; bandB = box.availH - 4; } // caption line yields to the subject at short stages; the message already carries the takeaway
-    const rOrbit = Math.max(14, Math.min(SW * 0.44, (bandB - bandT - 20) / 2, box.availH < 150 ? 1e9 : Math.min(SW, box.availH) * 0.4));
+    const rOrbit = Math.max(14, Math.min(SW * 0.44, (bandB - bandT - 20) / 2, box.availH < 150 ? 1e9 : Math.min(SW, box.availH) * 0.4 * GROW()));
     const cyO = Math.max(bandT + rOrbit + 10, Math.min(cy, bandB - rOrbit - 10));
     const collapsed = id === 'orbit' || scene.swapped || (id === 'transferScene' && scene.looked);
     const angle = scene.angle + (scene.loopT !== null ? scene.loopT * (Math.PI * 2 / LOOP_SECONDS) : 0);
@@ -471,13 +530,13 @@ function draw() {
   } else if (id === 'squeeze') {
     const atBoundary0 = scene.level >= SQUEEZE_LEVELS.length - 1;
     msg = atBoundary0
-      ? (answered ? 'Escape now needs light speed, 100. Only the closeness changed.' : `Speed to escape at the closest spot: ${escapeSpeed(M_SQ, 8 * SQUEEZE_LEVELS[scene.level]).toFixed(0)} steps per tick.`) /* gate v12: no conclusion pre-pick */
+      ? (answered ? 'Escape now needs light speed, 100. Only the closeness changed.' : `Speed to escape at the closest spot: ${escapeSpeed(M_SQ, 8 * SQUEEZE_LEVELS[scene.level]).toFixed(0)} steps per tick.`) /* review v12: no conclusion pre-pick */
       : `Speed to escape at the closest spot: ${escapeSpeed(M_SQ, 8 * SQUEEZE_LEVELS[scene.level]).toFixed(0)} steps per tick.`; // plain words here; the step copy coins 'escape speed'
     caption = answered ? 'closeness changed; the mass never moved' : ''; // premise only after the answer
     const bandT = bandTop(msg);
     let bandB = box.availH - 4;
     if (bandB - bandT < 96) { caption = ''; bandB = box.availH - 4; } // caption line yields to the subject at short stages
-    const starR = Math.max(11, Math.min(SW * 0.42, box.availH * 0.24, (bandB - bandT) / 2 - 14));
+    const starR = Math.max(11, Math.min(SW * 0.42, box.availH * 0.24 * GROW(), (bandB - bandT) / 2 - 14));
     const frac = SQUEEZE_LEVELS[scene.level];
     const rNow = Math.max(14, starR * frac);
     const cyS = Math.max(bandT + starR + 22, Math.min(cy, bandB - starR - 22));
@@ -507,7 +566,7 @@ function draw() {
       inkCircle(sctx, cx, cyS, rNow + 2, 88, 0.4); sctx.setLineDash([]); sctx.restore();
     }
   } else if (id === 'horizon') {
-    const rB = Math.min(SW, box.availH) * (isPhone() && !scene.shown ? 0.125 : 0.17);
+    const rB = Math.min(SW, box.availH) * (isPhone() && !scene.shown ? 0.125 : 0.17) * GROW();
     if (!scene.shown) {
       drawLump(cx, cy, 16, 41);
       let side = 1;
@@ -543,10 +602,10 @@ function draw() {
       }
       // third level: when even the subtitle-free band cannot hold the 28px hole,
       // the escape line folds into the label line, freeing a 19px row for the art
-      const mergedLab = cramped; // always one merged bottom row when cramped - separate rows stacked with the done-state caption (gate r3)
+      const mergedLab = cramped; // always one merged bottom row when cramped - separate rows stacked with the done-state caption (review r3)
       const labYY = mergedLab ? capY : labY;
       const holeB = mergedLab ? capY - 16 - (isPhone() ? 22 : 0) : holeBottom;
-      const rS = Math.max(30, Math.min(SW * 0.36, box.availH * 0.42, (holeB - rayBottom - 4) / 2.05));
+      const rS = Math.max(30, Math.min(SW * 0.36 * GROW(), box.availH * 0.42 * GROW(), (holeB - rayBottom - 4) / 2.05));
       const cyH = holeB - rS;
       drawHole(cx, cyH, rS, 31);
       noteRect('holeArt', cx - rS, cyH - rS, cx + rS, cyH + rS);
@@ -578,7 +637,7 @@ function draw() {
         fitCaption('hEscape', `escape = ${LIGHT_SPEED} = light speed (schematic)`, ctr(`escape = ${LIGHT_SPEED} = light speed (schematic)`), escY, 12, box.availH + 30);
       }
       // the old third row ('a schematic - nothing inside is computed') stacked 0.8px from the
-      // escape row (gate r3): folded into the escape line above as '(schematic)'
+      // escape row (review r3): folded into the escape line above as '(schematic)'
       caption = '';
       // light bolt thrown out from inside, curving back - illustration only
       sctx.save(); sctx.strokeStyle = palette.coral; sctx.lineWidth = 1.6;
@@ -595,7 +654,7 @@ function draw() {
     if (!scene.shown) caption = 'a schematic: nothing inside is computed';
   } else if (id === 'evidence') {
     const msgE = scene.weighed
-      ? (answered ? `A ${EVID.companionPeriod.toFixed(0)}-tick loop, ${Math.round(EVID.companionOrbitR)} steps wide: hidden mass about ${Math.round(EVID.implied)} lumps.` : `A ${EVID.companionPeriod.toFixed(0)}-tick loop, ${Math.round(EVID.companionOrbitR)} steps wide.`) /* gate v12: no conclusion pre-pick */
+      ? (answered ? `A ${EVID.companionPeriod.toFixed(0)}-tick loop, ${Math.round(EVID.companionOrbitR)} steps wide: hidden mass about ${Math.round(EVID.implied)} lumps.` : `A ${EVID.companionPeriod.toFixed(0)}-tick loop, ${Math.round(EVID.companionOrbitR)} steps wide.`) /* review v12: no conclusion pre-pick */
       : 'An empty spot holds the star: a hidden mass, heavy and dark.';
     const bandT = Math.max(46, measureBottom(msgE, 16, 26, 14) + 5);
     let bandB = box.availH - 4;
@@ -609,7 +668,7 @@ function draw() {
       stackW = 8 + Math.max(sctx.measureText('nothing').width, sctx.measureText('shines here').width) + 6;
       sctx.restore();
     }
-    const rOrbit = Math.max(14, Math.min(SW * 0.44, (bandB - bandT) / 2 - 6, box.availH < 150 ? 1e9 : Math.min(SW, box.availH) * 0.38, cx - stackW));
+    const rOrbit = Math.max(14, Math.min(SW * 0.44, (bandB - bandT) / 2 - 6, box.availH < 150 ? 1e9 : Math.min(SW, box.availH) * 0.38 * GROW(), cx - stackW));
     const cyE = Math.max(bandT + rOrbit + 8, Math.min(cy, bandB - rOrbit - 8));
     drawPlanetOnRing(cx, cyE, rOrbit, 2.4);
     noteRect('subject', cx - rOrbit, cyE - rOrbit, cx + rOrbit, cyE + rOrbit);
@@ -945,7 +1004,7 @@ function updateScrollCues() {
   gc.classList.toggle('has-above', gc.scrollTop > 2);
   // fade only when REAL copy is hidden below the port: scrollHeight includes
   // bottom padding, so it exceeds clientHeight even when every line is visible
-  // and the fade lay over the last copy line at all sizes (gate Nov 21)
+  // and the fade lay over the last copy line at all sizes (review Nov 21)
   const gr = gc.getBoundingClientRect();
   const cs = getComputedStyle(gc);
   const insetB = (parseFloat(cs.paddingBottom) || 0) + (parseFloat(cs.borderBottomWidth) || 0);
@@ -965,7 +1024,7 @@ function renderGuide() {
   ws.dataset.zone = zone.active;
   ws.classList.toggle('covering', st.id === 'cover');
   ws.dataset.last = String(journey.step === STEP_COUNT - 1);
-  ws.dataset.taught = String(!!journey.taughtBack); /* gate v12: teachback layout hook */
+  ws.dataset.taught = String(!!journey.taughtBack); /* review v12: teachback layout hook */
   const cr = $('credit'); if (cr) cr.hidden = journey.step !== STEP_COUNT - 1;
   const hint = $('zone-hint');
   if (hint) hint.textContent = zone.nextEnabled ? '' : (zone.why || '');
@@ -998,20 +1057,33 @@ function renderGuide() {
       lab.textContent = 'First: use the scene';
       box.appendChild(lab);
     }
+    const grid = document.createElement('div');
+    grid.className = 'vchoices';
     q.choices.forEach((c, i) => {
       const b = document.createElement('button');
-      b.textContent = c;
+      b.className = 'vchoice';
+      b.setAttribute('aria-label', c);
       if (zone.active === 'scene') { b.classList.add('away'); b.inert = true; b.tabIndex = -1; }
       const chosen = isTransfer ? journey.transferChoice : journey.answers[st.question];
       if (chosen === i) { b.setAttribute('aria-pressed', 'true'); b.classList.add('picked'); }
       if ((isTransfer ? journey.transferFeedback : journey.feedbackFor === st.question) && i === q.answer) b.classList.add('correct');
+      const cv = document.createElement('canvas');
+      cv.className = 'vart'; cv.width = 300; cv.height = 200; cv.setAttribute('aria-hidden', 'true');
+      b.appendChild(cv);
+      if (q.caps && q.caps[i]) {
+        const s = document.createElement('span');
+        s.className = 'vcap'; s.textContent = q.caps[i]; s.setAttribute('aria-hidden', 'true');
+        b.appendChild(s);
+      }
+      drawChoiceArt(cv, q.arts && q.arts[i]);
       b.addEventListener('click', () => {
         journey = reduceJourney(journey, isTransfer ? { type: 'answerTransfer', choice: i } : { type: 'answer', question: st.question, choice: i });
         renderGuide();
       });
-      box.appendChild(b);
+      grid.appendChild(b);
       answerEls.push(b);
     });
+    box.appendChild(grid);
   }
   let fb = '';
   if (isTransfer && journey.transferFeedback) fb = transfer.why[journey.transferChoice];
@@ -1025,7 +1097,7 @@ function renderGuide() {
     tb.addEventListener('click', () => { journey = reduceJourney(journey, { type: 'teachback' }); renderGuide(); });
     box.appendChild(tb);
   }
-  if (isTransfer && journey.taughtBack) fb += `\n\n${teachback.prompt} ${teachback.reveal}`;
+  if (isTransfer && journey.taughtBack) fb += `\n\n${teachback.ask} ${teachback.reveal}`;
   {
     const fbEl = $('feedback');
     fbEl.innerHTML = '';
@@ -1150,7 +1222,7 @@ $('theme').addEventListener('click', () => {
   root.dataset.theme = dark ? '' : 'dark';
   $('theme').setAttribute('aria-pressed', String(!dark));
   $('theme').textContent = dark ? '☾' : '☀';
-  syncPalette(); draw();
+  syncPalette(); draw(); renderGuide();
   themeWrite(dark ? '' : 'dark'); // after the palette: a denied write never blocks the flip
 });
 $('about-open').addEventListener('click', () => {
