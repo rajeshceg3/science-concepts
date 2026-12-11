@@ -20,15 +20,80 @@ Not linked from any README, index page, or atlas.
 - **Measured example (2026-12-11, 390x844).** `#workshop[data-zone="question"] #step-title { font-size: 15px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.72 }` shouted "What can one beep tell us?" in Sky Clock Detective. Fixed to `26px / weight 780 / text-transform: none / opacity 1`. A step title is a sentence, so it carries itself at title size; a kicker style belongs only on a label.
 - **Applies to every learning app in all four category repos** (science-concepts, math-workshop, tech-concepts, playground-lab), not only the kids apps in this repo.
 
-## Cue timing and the question sentence
+## The cue standard
 
-- **The wait scales with the sentence; never a flat dwell.** The cue ring marks the thing to touch, and the sentence that asks the question is the premise. A fixed dwell puts a pulsing ring next to a sentence nobody has finished reading: two invitations at once, and the eye takes the moving one, so the learner acts before reading why. The wait is `clamp(1000 + chars * 1000 / 26, 2200, 4600)` ms, and 1800 ms under reduced motion. Measured (2026-12-11): a 55-character question gets 3.12 s; a 150-character one gets 4.6 s.
-- **The copy recedes while the ring is up, to .70 and no further.** .70 is where body text still clears AA in both themes. Measured on the rendered pixel, not the declared style, on gears-teeth (2026-12-11): the glyph core is 13.60:1 at opacity 1 and 5.74:1 at .70, both above the 4.5 body-text bar. The number is the reason, not "it looked fine", so the answer does not depend on anyone's judgement about a font size. Never hide the sentence. The fade is the second safeguard; the wait is the first.
-- **Both clear on the first pointerdown.** Nothing stays dimmed once the learner is acting.
-- **Two kinds of cue, two different fixes.** A cue that marks an answer belongs on the question phase, where it cannot arrive while the premise is unread; six apps in this fleet already work that way. A cue that marks a tap target has to exist during the premise, so its fix is the wait plus the fade, never relocation. Do not move a tap-target cue to the question phase.
-- **The fade has to win on specificity or it never renders.** `#callout.show { opacity: 1 }` and `#callout.muted { opacity: .70 }` carry the same specificity, so `.muted` must sit after `.show` in the sheet. A rule that silently loses on specificity is a rule that never rendered. The transition may come from the app's own existing `#callout` rule rather than a fixed .45 s; gears-teeth already carries `transition: opacity .22s`, and the fade is correct at that speed. Check the rendered pixel, not the declared style: a computed opacity of .7 with unchanged glyph colour is the failure this line is about.
-- **The old pattern, as searchable strings.** `CUE_DWELL`, `+ CUE_DWELL`, `performance.now() + (RM2 ? 900 : 1500)`. Five apps shipped it, all five from one pasted eight-line block (batteries, gears-teeth, magnets-compass, hot-and-cold-lab, levers-and-pulleys-lab). The pre-gate lint should fail a package carrying any of those strings, or one that dims `#callout` below .70.
-- **Applies to every learning app in all four category repos** (science-concepts, math-workshop, tech-concepts, playground-lab), not only the kids apps in this repo.
+For every learning app that gates a step on the child doing something, where a cue points at the thing to act on. Written against hanging-satellite as the reference, verified on its served build at 390x844 and at 1440.
+
+## 1. The wait comes from the sentence
+
+`cueDelay = clamp(1000 + 38.5 * length, 2200, 4600)` ms, measured from the moment the sentence lands on screen. A timer is the one instrument that knows how long the sentence is. Fixed dwell values are the defect this replaces; the pair to hunt is `900 : 1500` and its compact form `?900:1500`.
+
+The floor belongs to the pattern, not to the app family, and each pattern has exactly one minimum:
+
+- **Dwell-only pattern** (the sentence, then one cue after the computed wait): floor 2200 ms. That is the lower bound of the clamp itself, so there is one number and not two; it exists so a very short sentence cannot produce a wait that reads as a flicker. Apps on this pattern today, from the sources I hold: hot-and-cold, levers, magnets-compass, rainbow-light, seasons-playground, gears-teeth, day-and-night, hot-mountain, little-pump, seeing-sound-five.
+- **Idle-escalation pattern** (glow at the floor, ring after a further 5.5 s of stillness, immediate ring on a wrong tap): floor 3500 ms, applied as `max(3500, computed)`. The glow is the first signal in this pattern, so it must not arrive before the sentence has had its time. Apps on this pattern today: hanging-satellite, where the glow lands at 6.0 s and the ring at 10.0 s, both far above the floor.
+
+Measured: hot-and-cold, 32-character step, computed 2231 ms, observed 2307 ms.
+
+## 2. Idle sits on top of the floor, never instead of it
+
+Glow at the floor. Ring after a further 5.5 s of stillness. A child reading is also not touching the screen, so idle alone reproduces the mid-read problem it was meant to solve. A timer alone guesses; the two together are the pattern.
+
+## 3. A wrong tap escalates immediately
+
+A tap that is not on the target goes straight to the ring, whatever the clock says. The tap is evidence the child is trying and stuck, and making them wait out another timer punishes exactly the behaviour you want.
+
+## 4. Reduced motion gets a still version, never nothing
+
+Hard rule. Still glow at the floor, still ring at floor plus 5.5, no breathing, no pulse, no travel. Verified by pixel, not by reading the branch: two frames 1.5 s apart are identical (0 changed pixels) while the same two frames with motion on differ by about 3,800 pixels at the target.
+
+## 5. No cue over an answer state
+
+When the step's gate is done, nothing points at anything. That covers the scene cue and the dial knob, and it must hold when the step is re-entered by Back, by replay, or by `?gates=1`. Arm the cue only when the gate is open, and clear it in the update path as well, because the two paths get out of step.
+
+## 6. The ring carries location, not gesture
+
+It sits on the thing to act on. It does not draw a path, an arrow, or a motion.
+
+## 7. Never hide the sentence
+
+The copy stays on screen. It recedes only where the cue shares its visual field: opacity .70, measured on rendered glyph cores (13.60:1 to 5.74:1, clears AA in both themes). Where the cue is spatial and off-text, the copy stays at full strength; hanging-satellite is that case and its sentence measures opacity 1 with the ring up.
+
+## 8. The anti-pattern grep is on the pair of numbers
+
+Search the source for the values, not the constant name. Six apps shared one pasted block and two more carried it by adaptation with renamed identifiers (`ue?900:1500`, `ring3`). A grep on `CUE_DWELL` finds neither of those.
+
+## 9. A gate reports what it could not determine
+
+Every automated check prints its coverage: how many apps were in scope, how many it read, and which ones it could not decide, by name. A count that silently drops the ones it failed on reads as complete when it is not.
+
+## 10. Three checks that are not the property check
+
+- A check has to be the change that ships, or it is evidence about a different thing. Deleting a rule and rewriting its selector are different changes; describing them as one let a sans-serif sentence through a review that was looking straight at it.
+- The check after a cascade fix is the rendered element against its design, not the one property you were chasing. The callout had the right opacity and the wrong face.
+- A deploy is not verified until a browser has painted it at the size a child holds. The right bytes with `content-type: text/plain` are a page of source code.
+
+## 11. A measurement can be right and still be silent about whether the thing should exist
+
+The floor on hanging-satellite computed correctly for as long as it shipped, from the text of a sentence no child could see, because the element kept its slot, announced itself to a screen reader, and painted nothing. The timing check passed on an app whose premise was absent. So the first check is not the cue; it is that the sentence paints, by pixel, at phone size.
+
+## 12. Read the console, not only the pixels
+
+A cue that never arrives and a cue that has not arrived yet are the same screenshot at 1.2 s; the error in the console is the only thing that tells them apart. Read the console on every walk, on the first walk of an app rather than after the third.
+
+## Verification, per app, before it is called done
+
+At 390x844, on the served build, with frames:
+
+1. The console is clean from the first paint through the cue. The cue's timer body runs here or nowhere.
+2. The sentence paints at 1.2 s, in the app's own face, in the block the design asked for.
+3. No cue at 1.2 s.
+4. Glow at the floor, no ring.
+5. Ring at floor plus 5.5 s.
+6. A wrong tap at about 1 s puts the ring up before the floor.
+7. An answered step shows no cue at 7 s, on both cue shapes.
+8. With reduced motion forced, a still glow at the floor and a still ring at floor plus 5.5, and two frames 1.5 s apart identical.
+9. The same sentence check at 1440.
 
 ## Interaction rules that have burned us (now impossible)
 
