@@ -13,6 +13,13 @@ Not linked from any README, index page, or atlas.
 - Sound off by default.
 - Light first paint (night-art apps exempt).
 
+## Typography
+
+- **Uppercase is for labels, never for a sentence.** Caps read as a stamp, not a voice. Keep all-caps for a word or two that reads as a mark: a badge, a brand lockup, a silkscreen part name, an axis or diagram label, a one- or two-word control. Never for a question, an instruction, a caption, a step title or a lesson title, whichever way the caps arrive: a `text-transform` rule, a literal all-caps string, or `.toUpperCase()` on authored text.
+- **Fix the mechanism, not the wording.** Delete the `text-transform` or the `.toUpperCase()` so the sentence renders as authored. Do not retype the sentence in Title Case; that quietly turns prose into a label.
+- **Measured example (2026-12-11, 390x844).** `#workshop[data-zone="question"] #step-title { font-size: 15px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.72 }` shouted "What can one beep tell us?" in Sky Clock Detective. Fixed to `26px / weight 780 / text-transform: none / opacity 1`. A step title is a sentence, so it carries itself at title size; a kicker style belongs only on a label.
+- **Applies to every learning app in all four category repos** (science-concepts, math-workshop, tech-concepts, playground-lab), not only the kids apps in this repo.
+
 ## Interaction rules that have burned us (now impossible)
 
 1. **State-based walker assertions only.** Never assert via button label text or visibility of text: a hidden button's textContent still reads "Play again". Assert completion via state (Next enabled flips, step id, model flags). A walker leg that cannot fail is a defect.
