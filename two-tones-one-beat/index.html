@@ -170,7 +170,7 @@ main{position:fixed; inset:0}
 const Sound=(()=>{
   const KEY='playground.sound.v1';
   let ctx=null,master=null,muted=false;
-  try{muted=localStorage.getItem(KEY)!=='on'}catch(e){}
+  try{muted=localStorage.getItem(KEY)==='off'}catch(e){}
   const RM=matchMedia('(prefers-reduced-motion: reduce)');
   function ac(){if(!ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
     ctx=new AC();master=ctx.createGain();master.gain.value=muted?0:1;master.connect(ctx.destination);}
@@ -540,3 +540,4 @@ window.__waves={get step(){return beat},get mode(){return mode},get playing(){re
 </script>
 </body>
 </html>
+
