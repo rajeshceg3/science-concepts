@@ -146,3 +146,17 @@ Card drawings are authored for the card's real box:
 7. Card art is crisp at DPR 2 and 3 (`canvas.width === cssWidth * dpr`).
 8. Reduced motion: every state complete, nothing animated.
 9. Desktop at 1280 is unchanged by the phone block.
+
+## 8. Known at 320x568 (measured 2026-12-12, not yet fixed)
+
+- The plate in the question beat is 126px: three cards at 78px of art plus a
+  three-line stem take 296px of the 568. The scene figure inside that plate reads
+  small (the pond's arcs come out about 60px wide). The fix is a short-plate
+  composition per scene, drawn from the plate's own height rather than the tuned
+  139px frame. It is not a CSS change, so do not try to close it by shrinking
+  type or the tap targets.
+- The cover plate is 298px at 320 and still carries air around the two lanes,
+  though the ripple wavefronts hold it together.
+- The last step (the far drum and its teach-back) was not walked at 320 in this
+  pass. Treat that state as unverified at that size.
+- Landscape and the TV band are untouched by this pass.
