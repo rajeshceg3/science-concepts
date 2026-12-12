@@ -52,3 +52,5 @@ Direct-upload Pages projects (main account): `npx wrangler pages deploy <folder>
 Direct-upload Pages projects (Overflow account): `npx -y wrangler@4 pages deploy <folder> --project-name=<project> --branch=main --commit-dirty=true` with env CLOUDFLARE_API_TOKEN (vault: "Cloudflare API token (pages-overflow)") and CLOUDFLARE_ACCOUNT_ID=14649c9afd436f61380d473180dc6461. Proven 2026-11-30 on how-motors-turn, bicycle-stays-up and capacitor-lab. When packaging, crawl ES-module imports (not just index.html assets): capacitor-lab's main.js imports ./learning.js and ./model.js, and a deploy that misses them leaves the app dead.
 
 Netlify projects: upload-only sites, not linked to any repo. Zip the folder's contents and drop it on the site's Deploys page, then verify-live.
+
+> Fleet-level: **what actually deploys a Pages app, and why a 200 is not evidence** is in [DEPLOY-PATHS.md](DEPLOY-PATHS.md). Read it before adding a file to any Pages project.
