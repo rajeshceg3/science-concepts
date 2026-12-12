@@ -1,0 +1,81 @@
+{
+ "source_url": "https://led-lab-4x2.pages.dev/",
+ "final_url": "https://led-lab-4x2.pages.dev/",
+ "origin": "https://led-lab-4x2.pages.dev",
+ "captured_at": "2026-12-12T10:39:45.023Z",
+ "nav_error": null,
+ "dom_title": "The LED Lab",
+ "dom_html_sha256": "352227eefa97aa451fe8b6ca06c739dc77dafdc9768813fce8c20338791840fc",
+ "dom_html_bytes": 3417,
+ "text_len": 72,
+ "canvas": 1,
+ "doc_status": 200,
+ "page_errors": [],
+ "console_errors": [],
+ "files": [
+  {
+   "path": "index.html",
+   "url": "https://led-lab-4x2.pages.dev/",
+   "status": 200,
+   "mime": "text/html",
+   "type": "Document",
+   "size": 3094,
+   "sha256": "571248d7da1a8112510e38f191a7ed8d58c7df85c134b901750c98f90086dd94",
+   "error": null
+  },
+  {
+   "path": "learning.js",
+   "url": "https://led-lab-4x2.pages.dev/learning.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script",
+   "size": 2398,
+   "sha256": "ef67ac40fed6e6fa92cdde159f4e1bad231626a092bb901a9ff16905ea64c0f1",
+   "error": null
+  },
+  {
+   "path": "main.js",
+   "url": "https://led-lab-4x2.pages.dev/main.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script",
+   "size": 22487,
+   "sha256": "3d14ce8c69c611c704806cd00bf41d8858aad336bbe6cc4641e5de2206d3be77",
+   "error": null
+  },
+  {
+   "path": "model.js",
+   "url": "https://led-lab-4x2.pages.dev/model.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script",
+   "size": 501,
+   "sha256": "1fd9ca03617f7b3bdec00c79ab329a6eca8db617975a2e45d05c3ea26e390cda",
+   "error": null
+  },
+  {
+   "path": "styles.css",
+   "url": "https://led-lab-4x2.pages.dev/styles.css",
+   "status": 200,
+   "mime": "text/css",
+   "type": "Stylesheet",
+   "size": 16758,
+   "sha256": "16a14598e235b383dbd85a0c72a4c1dc57fa4047abd342fb7a2e3bc953eaaa3a",
+   "error": null
+  },
+  {
+   "path": "vendor/three.module.js",
+   "url": "https://led-lab-4x2.pages.dev/vendor/three.module.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script",
+   "size": 1272972,
+   "sha256": "76dea8151bc9352aef3528b4262e249b2604f62543828328db978d060d61a495",
+   "error": null
+  }
+ ],
+ "external": [],
+ "failures": [],
+ "filed_at": "2026-12-12",
+ "filed_into": "science-concepts/led-lab-4x2"
+}

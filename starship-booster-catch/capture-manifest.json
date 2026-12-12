@@ -1,0 +1,52 @@
+{
+ "source_url": "https://starship-booster-catch.pages.dev/",
+ "final_url": "https://starship-booster-catch.pages.dev/",
+ "origin": "https://starship-booster-catch.pages.dev",
+ "captured_at": "2026-12-12T10:41:54.668Z",
+ "nav_error": null,
+ "dom_title": "Starship Booster Catch",
+ "dom_html_sha256": "e196ed5cd1782efe412c35909aa1bf45718a6410450d64bb4a93fdd073293cab",
+ "dom_html_bytes": 10231,
+ "text_len": 115,
+ "canvas": 0,
+ "doc_status": 200,
+ "page_errors": [],
+ "console_errors": [],
+ "files": [
+  {
+   "path": "index.html",
+   "url": "https://starship-booster-catch.pages.dev/",
+   "status": 200,
+   "mime": "text/html",
+   "type": "Document",
+   "size": 3074,
+   "sha256": "51267bc0d60a021f371ec50182724e90c7ed1f6cf1c9f4551cd5738ebbad6267",
+   "error": null
+  },
+  {
+   "path": "main.js",
+   "url": "https://starship-booster-catch.pages.dev/main.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script",
+   "size": 18600,
+   "sha256": "7bdfe1faa3fb8679875e96b0c413976a12da991c41dca6a6965d2eb66b331171",
+   "error": null
+  },
+  {
+   "path": "styles.css",
+   "url": "https://starship-booster-catch.pages.dev/styles.css",
+   "status": 200,
+   "mime": "text/css",
+   "type": "Stylesheet",
+   "size": 11400,
+   "sha256": "dbdd5f1181133e156031dfa27adb014acc7f842c587aec036d4f6432f21258b7",
+   "error": null
+  }
+ ],
+ "external": [],
+ "failures": [],
+ "filed_at": "2026-12-12",
+ "filed_into": "science-concepts/starship-booster-catch",
+ "related_folder": "science-concepts/how-booster-catch covers the same subject but is a different app: that folder is one self-contained 92,759-byte index.html titled \"How a Starship booster lands back\"; this one is three files titled \"Starship Booster Catch\", with no byte in common."
+}

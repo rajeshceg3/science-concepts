@@ -7,19 +7,21 @@
     <meta name="description" content="why a small LED glows only one way round, for ages 7 to 8, with kids and a one way door beside it." />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='9' y='5' width='4' height='22' fill='%23d6402f'/%3E%3Crect x='19' y='5' width='4' height='22' fill='%232b7fd4'/%3E%3C/svg%3E" />
     <link rel="stylesheet" href="styles.css" />
-  </head>
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem('led-theme')==='dark'?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
+</head>
   <body>
     <header>
       <span class="brand">LED Lab</span>
       <div id="progress" role="img" aria-label="Journey progress"></div>
       <span class="tools">
+        <button id="info" class="icon" type="button" aria-label="About this lab" title="About">i</button>
         <button id="mute" class="icon" type="button" aria-pressed="false" aria-label="Sound is on, tap to mute" title="Sound">&#9835;</button>
         <button id="theme" class="icon" type="button" aria-pressed="false" aria-label="Switch to dark" title="Switch to dark">&#9790;</button>
       </span>
     </header>
     <main id="lab" data-screen="intro">
       <section id="stage" aria-label="Lab bench">
-        <canvas id="scene" role="img" aria-label="A one way door beside a battery and LED"></canvas>
+        <canvas id="scene" role="img" aria-label="A tiny circuit board with a battery, a resistor, an LED and bits moving round the wire"></canvas>
         <div id="side">
           <p id="caption" aria-live="polite"></p>
           <div id="dock"><button id="act" type="button"></button></div>
@@ -39,5 +41,16 @@
       </section>
     </main>
     <script type="module" src="main.js"></script>
+  <div id="sheetAbout" hidden>
+    <div id="aboutCard" role="dialog" aria-modal="true" aria-label="About">
+      <h2>About this lab</h2>
+      <p id="aboutText">A battery pushes tiny bits round a loop of wire. An LED is a light that only lets bits pass one way, and it glows as they pass. A resistor lets fewer bits through, so the light is softer. The bits are drawn big so you can see them.</p>
+      <p class="refs">
+        <a href="https://kids.britannica.com/scholars/article/LED/2311" target="_blank" rel="noopener">Britannica Kids: LED</a>
+        <a href="https://www.britannica.com/science/electric-circuit" target="_blank" rel="noopener">Britannica: Electric circuit</a>
+      </p>
+      <button id="aboutClose" type="button">Close</button>
+    </div>
+  </div>
   </body>
 </html>
