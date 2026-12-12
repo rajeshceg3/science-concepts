@@ -222,6 +222,13 @@ html, body {
   #sheetCard h2 { column-span: all; font-size: 16px; margin: 0 0 4px; }
   #sheetCard h3 { margin: 4px 0 0; }
   #sheetCard p { font-size: 14px; line-height: 1.3; margin: 0 0 6px; }
+
+  /* Settings live in the About sheet; the step screen carries one instruction and one control. */
+  #settings { display: grid; gap: 2px; margin: 4px 0 0; }
+  #settings .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; }
+  #settings .rowlab { font-size: 15px; font-weight: 600; color: var(--ink, #2b241c); }
+  #settings #btnSound { min-width: 68px; min-height: 40px; border-radius: 999px; border: 1px solid var(--edge, #cbbfae); background: transparent; color: var(--ink, #2b241c); font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+  #settings #btnSound:active { box-shadow: inset 0 0 0 2px var(--edge, #cbbfae); }
   #btnCloseSheet { column-span: all; min-height: 44px; }
 }
 #sheetCard p { font-size: 14.5px; line-height: 1.45; margin: 0; color: var(--theme-ink); }
@@ -255,8 +262,6 @@ body.nofx .cueRing3 { animation: none; }
   <nav id="corner" aria-label="Quiet controls">
     <button id="btnBack" class="pill away" aria-label="Back one step">&larr;</button>
     <button id="btnInfo" class="pill" aria-label="About this playground">i</button>
-    <button id="btnTheme" type="button">Light</button>
-    <button id="btnSound" class="pill" aria-label="Turn sound off" aria-pressed="true">&#128266;</button>
   </nav>
 </header>
 
@@ -288,6 +293,11 @@ body.nofx .cueRing3 { animation: none; }
       <a href="https://en.wikipedia.org/wiki/Magnetic_field" target="_blank" rel="noopener">Magnetic field</a>
       <a href="https://en.wikipedia.org/wiki/Earth%27s_magnetic_field" target="_blank" rel="noopener">Earth's magnetic field</a>
     </p>
+    <h3>Settings</h3>
+    <div id="settings">
+      <div class="row"><span class="rowlab">Colour mode</span><button id="btnTheme" type="button">Light</button></div>
+      <div class="row"><span class="rowlab">Sound</span><button id="btnSound" class="rowbtn" aria-label="Turn sound off" aria-pressed="true">On</button></div>
+    </div>
     <button id="btnCloseSheet">Close</button>
   </div>
 </div>
@@ -54595,7 +54605,7 @@ let finOn = false, finAt = 0;
 const btnSound = document.getElementById('btnSound');
 if (btnSound) btnSound.addEventListener('click', () => { Sfx.arm(); const m = Sfx.toggleMute();
   btnSound.setAttribute('aria-pressed', String(!m)); btnSound.setAttribute('aria-label', m ? 'Turn sound on' : 'Turn sound off');
-  btnSound.innerHTML = m ? '&#128263;' : '&#128266;'; if (!m) Sfx.chime(); });
+  btnSound.textContent = m ? 'Off' : 'On'; if (!m) Sfx.chime(); });
 function startFinale() {
   if (finOn) return; finOn = true; finAt = performance.now();
   Sfx.chime(); setTimeout(() => Sfx.chime(), 650);
