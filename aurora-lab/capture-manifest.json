@@ -1,0 +1,31 @@
+{
+ "source_url": "https://aurora-lab-7kq.pages.dev/",
+ "final_url": "https://aurora-lab-7kq.pages.dev/#s=0",
+ "origin": "https://aurora-lab-7kq.pages.dev",
+ "captured_at": "2026-12-12T10:30:55.663Z",
+ "nav_error": null,
+ "dom_title": "Aurora Lab, why the sky lights up",
+ "dom_html_sha256": "e64967d707e4cf42b6967413aa15bf412c69ed8440bbd4d934032adbe37a3cf1",
+ "dom_html_bytes": 838935,
+ "text_len": 94,
+ "canvas": 0,
+ "doc_status": 200,
+ "page_errors": [],
+ "console_errors": [],
+ "files": [
+  {
+   "path": "index.html",
+   "url": "https://aurora-lab-7kq.pages.dev/",
+   "status": 200,
+   "mime": "text/html",
+   "type": "Document",
+   "size": 765483,
+   "sha256": "4d2e4a5cd2d299756cb7708c32bf2a0166c18cc2ec09b4ee6e77ef71e6baecf6",
+   "error": null
+  }
+ ],
+ "external": [],
+ "failures": [],
+ "filed_at": "2026-12-12",
+ "filed_into": "science-concepts/aurora-lab"
+}

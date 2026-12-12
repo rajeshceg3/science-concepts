@@ -1,0 +1,81 @@
+{
+ "source_url": "https://field-maker.pages.dev/",
+ "final_url": "https://field-maker.pages.dev/",
+ "origin": "https://field-maker.pages.dev",
+ "captured_at": "2026-12-12T10:35:31.239Z",
+ "nav_error": null,
+ "dom_title": "Field Maker: see the invisible pull of a magnet",
+ "dom_html_sha256": "b3c00cc3219a3e87825dc2892748d0a9bd73f1f3f4fee860430629e0463e793a",
+ "dom_html_bytes": 6424,
+ "text_len": 193,
+ "canvas": 1,
+ "doc_status": 200,
+ "page_errors": [],
+ "console_errors": [],
+ "files": [
+  {
+   "path": "app.js",
+   "url": "https://field-maker.pages.dev/app.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script",
+   "size": 25141,
+   "sha256": "d66f4102a7d96e4feb6f23d006bec05d6c92f1be535957e8f6dcad03375994eb",
+   "error": null
+  },
+  {
+   "path": "index.html",
+   "url": "https://field-maker.pages.dev/",
+   "status": 200,
+   "mime": "text/html",
+   "type": "Document",
+   "size": 6097,
+   "sha256": "7ec27257f858967a27af6aae6758e10cc920a0c6f2cbfaece508cde31d705499",
+   "error": null
+  },
+  {
+   "path": "vendor/RoomEnvironment.js",
+   "url": "https://field-maker.pages.dev/vendor/RoomEnvironment.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script",
+   "size": 4960,
+   "sha256": "55f466192cc84298755a424c5e040345006b2ee1455589b3b54126c2ea4123f4",
+   "error": null
+  },
+  {
+   "path": "vendor/RoundedBoxGeometry.js",
+   "url": "https://field-maker.pages.dev/vendor/RoundedBoxGeometry.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script",
+   "size": 6470,
+   "sha256": "c5feab96123858ed8823c889b238dc8734adab7e760e3cfd21e7f3f2f3e348e3",
+   "error": null
+  },
+  {
+   "path": "vendor/three.core.js",
+   "url": "https://field-maker.pages.dev/vendor/three.core.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script",
+   "size": 1474799,
+   "sha256": "613e370f76638fdef83926642bf256dc9615684922de1ce1f63a8583e5d78578",
+   "error": null
+  },
+  {
+   "path": "vendor/three.module.js",
+   "url": "https://field-maker.pages.dev/vendor/three.module.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script",
+   "size": 658900,
+   "sha256": "104f56145899722094556490d787aae0617cc2fc3382f31df02d724ea1aee341",
+   "error": null
+  }
+ ],
+ "external": [],
+ "failures": [],
+ "filed_at": "2026-12-12",
+ "filed_into": "science-concepts/field-maker"
+}

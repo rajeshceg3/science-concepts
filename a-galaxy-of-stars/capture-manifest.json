@@ -1,0 +1,61 @@
+{
+ "source_url": "https://a-galaxy-of-stars.pages.dev/",
+ "final_url": "https://a-galaxy-of-stars.pages.dev/",
+ "origin": "https://a-galaxy-of-stars.pages.dev",
+ "captured_at": "2026-12-12T10:30:52.517Z",
+ "nav_error": null,
+ "dom_title": "A Galaxy of Stars",
+ "dom_html_sha256": "630fb2413e9dc984a73b859637fd964fb0ac60f7a850c3b09f89b2a2efd23ec4",
+ "dom_html_bytes": 21004,
+ "text_len": 69,
+ "canvas": 0,
+ "doc_status": 200,
+ "page_errors": [],
+ "console_errors": [],
+ "files": [
+  {
+   "path": "app.js",
+   "url": "https://a-galaxy-of-stars.pages.dev/app.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script",
+   "size": 11777,
+   "sha256": "15578ce8e72dc749acdd6a743f47f6f4fb25012042e1b80f75459b029d3774bf",
+   "error": null
+  },
+  {
+   "path": "index.html",
+   "url": "https://a-galaxy-of-stars.pages.dev/",
+   "status": 200,
+   "mime": "text/html",
+   "type": "Document",
+   "size": 2804,
+   "sha256": "a3ba07e366cb5fa4826ba63946ff3a1276e467955e39d7a8e8b9f5d1fc038706",
+   "error": null
+  },
+  {
+   "path": "kit.js",
+   "url": "https://a-galaxy-of-stars.pages.dev/kit.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script",
+   "size": 5250,
+   "sha256": "b936fee0cd0e1e13cb54bde996f3191a0e16fbbfa1d772d3996831994cf70798",
+   "error": null
+  },
+  {
+   "path": "styles.css",
+   "url": "https://a-galaxy-of-stars.pages.dev/styles.css",
+   "status": 200,
+   "mime": "text/css",
+   "type": "Stylesheet",
+   "size": 10136,
+   "sha256": "73ec65b5f11f97af992030a5be3b8dff4a53214ff1f107b6f6dc75136fca1257",
+   "error": null
+  }
+ ],
+ "external": [],
+ "failures": [],
+ "filed_at": "2026-12-12",
+ "filed_into": "science-concepts/a-galaxy-of-stars"
+}

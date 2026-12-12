@@ -1,0 +1,61 @@
+{
+ "source_url": "https://star-engine.pages.dev/",
+ "final_url": "https://star-engine.pages.dev/",
+ "origin": "https://star-engine.pages.dev",
+ "captured_at": "2026-12-12T10:41:06.580Z",
+ "nav_error": null,
+ "dom_title": "The Star Engine",
+ "dom_html_sha256": "eded90250ee882df557698d60790c7a413fbc3165aba60ced42fe75bb955ee47",
+ "dom_html_bytes": 8700,
+ "text_len": 99,
+ "canvas": 0,
+ "doc_status": 200,
+ "page_errors": [],
+ "console_errors": [],
+ "files": [
+  {
+   "path": "app.js",
+   "url": "https://star-engine.pages.dev/app.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script",
+   "size": 14113,
+   "sha256": "c6f075662716c0dc6fc02ae093e88ef0557eee2be38f1ce9b3d97397ef0546d8",
+   "error": null
+  },
+  {
+   "path": "index.html",
+   "url": "https://star-engine.pages.dev/",
+   "status": 200,
+   "mime": "text/html",
+   "type": "Document",
+   "size": 2902,
+   "sha256": "7e08bd0c35fabc83a6efe585fd0f035ac46734782382bbd037d334f094123c7c",
+   "error": null
+  },
+  {
+   "path": "kit.js",
+   "url": "https://star-engine.pages.dev/kit.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script",
+   "size": 5250,
+   "sha256": "cd1c000a0b0f5c4c4c8d1629f7ceffc099b0ca3bd937009bf6d6bae25f61b215",
+   "error": null
+  },
+  {
+   "path": "styles.css",
+   "url": "https://star-engine.pages.dev/styles.css",
+   "status": 200,
+   "mime": "text/css",
+   "type": "Stylesheet",
+   "size": 10136,
+   "sha256": "73ec65b5f11f97af992030a5be3b8dff4a53214ff1f107b6f6dc75136fca1257",
+   "error": null
+  }
+ ],
+ "external": [],
+ "failures": [],
+ "filed_at": "2026-12-12",
+ "filed_into": "science-concepts/star-engine"
+}

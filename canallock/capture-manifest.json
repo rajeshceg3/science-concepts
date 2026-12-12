@@ -1,0 +1,51 @@
+{
+ "source_url": "https://canallock.pages.dev/",
+ "final_url": "https://canallock.pages.dev/",
+ "origin": "https://canallock.pages.dev",
+ "captured_at": "2026-12-12T10:31:07.511Z",
+ "nav_error": null,
+ "dom_title": "How a Canal Lock Lifts a Ship",
+ "dom_html_sha256": "147e2c88fdeb787d38af7eedf134d1f93cf407a47b8a1c9850f53a652ce5fd1f",
+ "dom_html_bytes": 12853,
+ "text_len": 101,
+ "canvas": 0,
+ "doc_status": 200,
+ "page_errors": [],
+ "console_errors": [],
+ "files": [
+  {
+   "path": "index.html",
+   "url": "https://canallock.pages.dev/",
+   "status": 200,
+   "mime": "text/html",
+   "type": "Document",
+   "size": 3077,
+   "sha256": "dd4b43bf3dc860d5358bb551d4d85ab2462839fba073f922bcd92d5df1f600d5",
+   "error": null
+  },
+  {
+   "path": "main.js",
+   "url": "https://canallock.pages.dev/main.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script",
+   "size": 14677,
+   "sha256": "355965eadea0342c9c7652af16e286acdacb6e390cb81a2cff76895d8ee3d952",
+   "error": null
+  },
+  {
+   "path": "styles.css",
+   "url": "https://canallock.pages.dev/styles.css",
+   "status": 200,
+   "mime": "text/css",
+   "type": "Stylesheet",
+   "size": 11799,
+   "sha256": "bd87f6354e73997123a3bba36509dc520b462d7317ed879def8a1a6b97101a4b",
+   "error": null
+  }
+ ],
+ "external": [],
+ "failures": [],
+ "filed_at": "2026-12-12",
+ "filed_into": "science-concepts/canallock"
+}

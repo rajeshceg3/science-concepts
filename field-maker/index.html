@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Field Maker: see the invisible pull of a magnet</title>
+<meta name="description" content="Drag a magnet and watch thousands of iron filings reveal its invisible field. Then use a compass, light a lamp and spin a motor.">
+<style>
+:root{
+  --paper:#e9e6f4; --panel:#f6f4fc; --ink:#1b1747; --soft:#5b5790; --accent:#ff5a4e; --blue:#2f5bff; --amber:#ffb400;
+  --btn:#1b1747; --btn-ink:#fff; --chip:#dcd8ee;
+}
+:root[data-theme=dark]{
+  --paper:#0e0c22; --panel:#16133a; --ink:#f0eeff; --soft:#a9a4e0; --btn:#f0eeff; --btn-ink:#16133a; --chip:#2a2660;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--panel);color:var(--ink);
+  font-family:ui-rounded,"SF Pro Rounded","Nunito","Segoe UI",system-ui,sans-serif;overscroll-behavior:none}
+#app{position:fixed;inset:0;display:grid;height:100dvh;
+  grid-template-rows:clamp(168px,29dvh,250px) minmax(0,1fr) 76px;grid-template-areas:"head" "stage" "ctl"}
+#head{grid-area:head;padding:calc(10px + env(safe-area-inset-top)) 18px 6px;display:flex;flex-direction:column;gap:6px;min-height:0;overflow:hidden}
+.top{display:flex;align-items:center;justify-content:space-between;flex:none}
+#dots{display:flex;gap:6px}
+#dots i{width:22px;height:6px;border-radius:3px;background:var(--chip);transition:background .4s,width .4s}
+#dots i.on{background:var(--accent);width:34px}
+#dots i.past{background:var(--soft)}
+#theme{width:44px;height:44px;border-radius:50%;border:0;background:var(--chip);color:var(--ink);font-size:16px;line-height:1;cursor:pointer;display:grid;place-items:center}
+#text{flex:1;min-height:0;position:relative}
+h1{margin:0;font-size:clamp(20px,5.6vw,28px);line-height:1.12;font-weight:800;letter-spacing:-.015em;
+  transition:font-size .5s cubic-bezier(.2,.9,.2,1),opacity .5s,color .5s}
+h1.small{font-size:14px;color:var(--soft);font-weight:700;letter-spacing:.01em}
+#a{margin:6px 0 0;font-size:clamp(14px,4vw,17px);line-height:1.34;font-weight:600;opacity:0;transform:translateY(8px);
+  transition:opacity .6s cubic-bezier(.2,.9,.2,1),transform .6s cubic-bezier(.2,.9,.2,1)}
+#a.show{opacity:1;transform:none}
+#a b{color:var(--accent)} #a em{font-style:normal;color:var(--soft);font-weight:600}
+#stage{grid-area:stage;position:relative;min-height:0;min-width:0;background:var(--paper);overflow:hidden;touch-action:none}
+#stage::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(20,10,60,.16) 100%)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+canvas.drag{cursor:grabbing}
+#ctl{grid-area:ctl;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 18px calc(8px + env(safe-area-inset-bottom))}
+#back{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:var(--chip);color:var(--ink);font-size:22px;font-weight:800;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .4s}
+#back.on{opacity:1;pointer-events:auto}
+#next{flex:1;max-width:320px;white-space:nowrap;min-width:0;height:52px;border-radius:26px;border:0;background:var(--btn);color:var(--btn-ink);font-size:18px;font-weight:800;line-height:1;font-family:inherit;cursor:pointer;
+  opacity:0;transform:translateY(10px) scale(.96);pointer-events:none;
+  transition:opacity .5s,transform .6s cubic-bezier(.34,1.56,.64,1);box-shadow:0 6px 0 rgba(27,23,71,.25)}
+#next.on{opacity:1;transform:none;pointer-events:auto;animation:nudge 2.2s ease-in-out .8s infinite}
+#next:active{transform:translateY(4px) scale(.98);box-shadow:0 2px 0 rgba(27,23,71,.25);animation:none}
+@keyframes nudge{0%,100%{transform:none}50%{transform:translateY(-3px) scale(1.02)}}
+#again{display:none;margin:2px 0 0;text-align:left;border:0;background:none;color:var(--soft);font-size:14px;font-weight:700;line-height:1;font-family:inherit;padding:10px 0;min-height:44px;min-width:88px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .5s}
+#again.on{display:block;opacity:1;pointer-events:auto}
+#ctl.fin #back{display:none}
+button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+@media (min-aspect-ratio:115/100){
+  #app{grid-template-columns:minmax(220px,38%) minmax(0,1fr);grid-template-rows:minmax(0,1fr) 76px;grid-template-areas:"head stage" "ctl stage"}
+  h1{font-size:clamp(14px,2.6vw,30px)} h1.small{font-size:14px}
+  #a{font-size:clamp(14px,1.9vw,18px)}
+  #head{padding:calc(10px + env(safe-area-inset-top)) 16px 4px}
+  #ctl{padding:6px 14px}
+}
+@media (max-aspect-ratio:115/100) and (max-height:640px){
+  #app{grid-template-rows:222px minmax(0,1fr) 68px}
+  #a{font-size:14px;line-height:1.26;margin-top:4px} h1{font-size:19px}
+}
+@media (max-height:340px){
+  #app{grid-template-rows:minmax(0,1fr) 58px}
+  #next{height:44px;border-radius:22px;font-size:16px} #back{width:44px;height:44px}
+  #head{gap:3px} #a{margin-top:3px;line-height:1.28}
+}
+@media (prefers-reduced-motion:reduce){ #next.on{animation:none} h1,#a,#next,#dots i{transition-duration:.01s} }
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="head">
+    <div class="top"><div id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <button id="theme" aria-label="Switch dark and light colours">☾</button></div>
+    <div id="text" aria-live="polite"><h1 id="q"></h1><p id="a"></p><button id="again">Play again</button></div>
+  </div>
+  <div id="stage"><canvas id="c" aria-label="A magnet on a table with thousands of tiny iron needles lining up around it" role="img"></canvas></div>
+  <div id="ctl"><button id="back" aria-label="Previous step">‹</button><button id="next">Next</button></div>
+</div>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

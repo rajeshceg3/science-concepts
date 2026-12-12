@@ -1,0 +1,61 @@
+{
+ "source_url": "https://bones-and-levers.pages.dev/",
+ "final_url": "https://bones-and-levers.pages.dev/",
+ "origin": "https://bones-and-levers.pages.dev",
+ "captured_at": "2026-12-12T10:30:55.684Z",
+ "nav_error": null,
+ "dom_title": "Bones and Levers",
+ "dom_html_sha256": "2b189d873d35a2e3785b45674c71bb3ed61b86fa516e9cfb1855d8d9376404a4",
+ "dom_html_bytes": 5477,
+ "text_len": 101,
+ "canvas": 0,
+ "doc_status": 200,
+ "page_errors": [],
+ "console_errors": [],
+ "files": [
+  {
+   "path": "app.js",
+   "url": "https://bones-and-levers.pages.dev/app.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script",
+   "size": 13118,
+   "sha256": "9b4e351e4f8650a2180d109d5384e2812f5b0a484bba7db9659984734b16dd06",
+   "error": null
+  },
+  {
+   "path": "index.html",
+   "url": "https://bones-and-levers.pages.dev/",
+   "status": 200,
+   "mime": "text/html",
+   "type": "Document",
+   "size": 3270,
+   "sha256": "207b08e18310b92fa36faa6f8b8f3f80551739fd6bad37ba407369d05a56f3a3",
+   "error": null
+  },
+  {
+   "path": "kit.js",
+   "url": "https://bones-and-levers.pages.dev/kit.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script",
+   "size": 5250,
+   "sha256": "01c1979e95a6db2d983ae12a362b8df94cd630cc6e5c9bdf6010a8368a32bb5c",
+   "error": null
+  },
+  {
+   "path": "styles.css",
+   "url": "https://bones-and-levers.pages.dev/styles.css",
+   "status": 200,
+   "mime": "text/css",
+   "type": "Stylesheet",
+   "size": 10691,
+   "sha256": "af457dfa83aa7f1ded9920b27e2b74b459f3c5cb2b1ca5382d78e8745e98083a",
+   "error": null
+  }
+ ],
+ "external": [],
+ "failures": [],
+ "filed_at": "2026-12-12",
+ "filed_into": "science-concepts/bones-and-levers"
+}

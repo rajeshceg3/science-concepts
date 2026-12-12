@@ -1,0 +1,31 @@
+{
+ "source_url": "https://how-bridges-stand.pages.dev/",
+ "final_url": "https://how-bridges-stand.pages.dev/",
+ "origin": "https://how-bridges-stand.pages.dev",
+ "captured_at": "2026-12-12T10:38:07.173Z",
+ "nav_error": null,
+ "dom_title": "How a bridge holds a load",
+ "dom_html_sha256": "c812b0306b23c95ed8e3cdd1fcd178d3c399f23d1d3bbbcade641124b40fd2d0",
+ "dom_html_bytes": 323965,
+ "text_len": 385,
+ "canvas": 0,
+ "doc_status": 200,
+ "page_errors": [],
+ "console_errors": [],
+ "files": [
+  {
+   "path": "index.html",
+   "url": "https://how-bridges-stand.pages.dev/",
+   "status": 200,
+   "mime": "text/html",
+   "type": "Document",
+   "size": 319680,
+   "sha256": "8b361bda94bdb617a2f6e5cd48616ea3011e41ea5e319930fa58de03ea61aa14",
+   "error": null
+  }
+ ],
+ "external": [],
+ "failures": [],
+ "filed_at": "2026-12-12",
+ "filed_into": "science-concepts/how-bridges-stand"
+}

@@ -1,0 +1,61 @@
+{
+ "source_url": "https://solid-liquid-gas.pages.dev/",
+ "final_url": "https://solid-liquid-gas.pages.dev/",
+ "origin": "https://solid-liquid-gas.pages.dev",
+ "captured_at": "2026-12-12T10:41:03.867Z",
+ "nav_error": null,
+ "dom_title": "Solid, Liquid, Gas",
+ "dom_html_sha256": "f49443c7db469581bacdfcdbf0f2496979d515683cef4a657b5750aaf6601159",
+ "dom_html_bytes": 9308,
+ "text_len": 57,
+ "canvas": 0,
+ "doc_status": 200,
+ "page_errors": [],
+ "console_errors": [],
+ "files": [
+  {
+   "path": "app.js",
+   "url": "https://solid-liquid-gas.pages.dev/app.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script",
+   "size": 19668,
+   "sha256": "928b5e8ce4eaa3a6e1ac09f62bb58c91dc8cdcf993eca1a99d7cdeb395522e35",
+   "error": null
+  },
+  {
+   "path": "index.html",
+   "url": "https://solid-liquid-gas.pages.dev/",
+   "status": 200,
+   "mime": "text/html",
+   "type": "Document",
+   "size": 2865,
+   "sha256": "6ae4badce85c18e86769613d7983289ca84b20a675a2bab10cda7415ac501fe8",
+   "error": null
+  },
+  {
+   "path": "kit.js",
+   "url": "https://solid-liquid-gas.pages.dev/kit.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script",
+   "size": 5250,
+   "sha256": "058d114b0ba1c6e80bbe7c8b2ada538623ed2ad05ef18d26af0293d60a0b0756",
+   "error": null
+  },
+  {
+   "path": "styles.css",
+   "url": "https://solid-liquid-gas.pages.dev/styles.css",
+   "status": 200,
+   "mime": "text/css",
+   "type": "Stylesheet",
+   "size": 10184,
+   "sha256": "431e7431e2435ebfc3ad34bb487b0f511367dbc429f06e8e8c42e9df77ede2b2",
+   "error": null
+  }
+ ],
+ "external": [],
+ "failures": [],
+ "filed_at": "2026-12-12",
+ "filed_into": "science-concepts/solid-liquid-gas"
+}

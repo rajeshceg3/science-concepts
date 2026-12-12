@@ -1,0 +1,51 @@
+{
+ "source_url": "https://lighthouse-light.pages.dev/",
+ "final_url": "https://lighthouse-light.pages.dev/",
+ "origin": "https://lighthouse-light.pages.dev",
+ "captured_at": "2026-12-12T10:39:26.323Z",
+ "nav_error": null,
+ "dom_title": "How a Lighthouse Throws Its Light",
+ "dom_html_sha256": "175c48ae81bd918da75fbbdfd8e30b4adfff325a3796d436d224f82d33c5bcac",
+ "dom_html_bytes": 12850,
+ "text_len": 94,
+ "canvas": 0,
+ "doc_status": 200,
+ "page_errors": [],
+ "console_errors": [],
+ "files": [
+  {
+   "path": "index.html",
+   "url": "https://lighthouse-light.pages.dev/",
+   "status": 200,
+   "mime": "text/html",
+   "type": "Document",
+   "size": 4431,
+   "sha256": "47d7d8aa05732b8d839a2621ab9f1b9fa5a28fdc61550e11cc7e92f4f4bfbd19",
+   "error": null
+  },
+  {
+   "path": "main.js",
+   "url": "https://lighthouse-light.pages.dev/main.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script",
+   "size": 20272,
+   "sha256": "f2cab5bb50032719ffb571d410e49ad016784746149a09a3e9ccf3d527ef7203",
+   "error": null
+  },
+  {
+   "path": "styles.css",
+   "url": "https://lighthouse-light.pages.dev/styles.css",
+   "status": 200,
+   "mime": "text/css",
+   "type": "Stylesheet",
+   "size": 15371,
+   "sha256": "0ebcee05b5195b9bdeda7fa3d7920a716dd314b4c7d9dcbe3017392b2af1a1d1",
+   "error": null
+  }
+ ],
+ "external": [],
+ "failures": [],
+ "filed_at": "2026-12-12",
+ "filed_into": "science-concepts/lighthouse-light"
+}

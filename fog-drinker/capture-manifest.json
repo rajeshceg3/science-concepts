@@ -1,0 +1,41 @@
+{
+ "source_url": "https://fog-drinker.pages.dev/",
+ "final_url": "https://fog-drinker.pages.dev/",
+ "origin": "https://fog-drinker.pages.dev",
+ "captured_at": "2026-12-12T10:33:01.822Z",
+ "nav_error": null,
+ "dom_title": "The desert that drinks fog",
+ "dom_html_sha256": "8783f4bb1e308c1e0d3f7109b87cd19e09a563a6db98c0318eea47dbc9029d71",
+ "dom_html_bytes": 31668,
+ "text_len": 166,
+ "canvas": 1,
+ "doc_status": 200,
+ "page_errors": [],
+ "console_errors": [],
+ "files": [
+  {
+   "path": "favicon.ico",
+   "url": "https://fog-drinker.pages.dev/favicon.ico",
+   "status": 200,
+   "mime": "text/html",
+   "type": "Other",
+   "size": 31425,
+   "sha256": "c6a722384b1f51bb711c92ef9176f887fe83ba37bce5529182711afcbff94e62",
+   "error": null
+  },
+  {
+   "path": "index.html",
+   "url": "https://fog-drinker.pages.dev/",
+   "status": 200,
+   "mime": "text/html",
+   "type": "Document",
+   "size": 31425,
+   "sha256": "c6a722384b1f51bb711c92ef9176f887fe83ba37bce5529182711afcbff94e62",
+   "error": null
+  }
+ ],
+ "external": [],
+ "failures": [],
+ "filed_at": "2026-12-12",
+ "filed_into": "science-concepts/fog-drinker"
+}

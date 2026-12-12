@@ -1,0 +1,61 @@
+{
+ "source_url": "https://how-tall-how-heavy.pages.dev/",
+ "final_url": "https://how-tall-how-heavy.pages.dev/",
+ "origin": "https://how-tall-how-heavy.pages.dev",
+ "captured_at": "2026-12-12T10:38:14.827Z",
+ "nav_error": null,
+ "dom_title": "How Tall, How Heavy",
+ "dom_html_sha256": "9baccafa01f6954399322acc91c3dc949bce3294d2878bf528cf4008dba8a0ba",
+ "dom_html_bytes": 2896,
+ "text_len": 134,
+ "canvas": 1,
+ "doc_status": 200,
+ "page_errors": [],
+ "console_errors": [],
+ "files": [
+  {
+   "path": "index.html",
+   "url": "https://how-tall-how-heavy.pages.dev/",
+   "status": 200,
+   "mime": "text/html",
+   "type": "Document",
+   "size": 2616,
+   "sha256": "74d1924a37746e9d681c870d8a32bbec200282d97b23bb9aaaeaddf606a6d2d9",
+   "error": null
+  },
+  {
+   "path": "learning.js",
+   "url": "https://how-tall-how-heavy.pages.dev/learning.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script",
+   "size": 3627,
+   "sha256": "9befbb0f60511b566358e836c09d3909f99554c7150b5fb58350adfe28a4cb5f",
+   "error": null
+  },
+  {
+   "path": "main.js",
+   "url": "https://how-tall-how-heavy.pages.dev/main.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script",
+   "size": 17170,
+   "sha256": "29780205f2a7208ceaaffa9ce020fb80a76f6ab60252e858bf3b6edf968c2ad7",
+   "error": null
+  },
+  {
+   "path": "styles.css",
+   "url": "https://how-tall-how-heavy.pages.dev/styles.css",
+   "status": 200,
+   "mime": "text/css",
+   "type": "Stylesheet",
+   "size": 6284,
+   "sha256": "18fe31b5aad2360ae85e6ebdcf4a224ac2a7595cd4a9f13de4726414d01a1eb6",
+   "error": null
+  }
+ ],
+ "external": [],
+ "failures": [],
+ "filed_at": "2026-12-12",
+ "filed_into": "science-concepts/how-tall-how-heavy"
+}

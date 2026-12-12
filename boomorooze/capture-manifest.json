@@ -1,0 +1,51 @@
+{
+ "source_url": "https://boomorooze.pages.dev/",
+ "final_url": "https://boomorooze.pages.dev/",
+ "origin": "https://boomorooze.pages.dev",
+ "captured_at": "2026-12-12T10:31:03.181Z",
+ "nav_error": null,
+ "dom_title": "Boom or Ooze",
+ "dom_html_sha256": "4948ba7a1f797b255c5f20481f73f004354c0cd6c7e0950f9866d48b58a1e363",
+ "dom_html_bytes": 8985,
+ "text_len": 70,
+ "canvas": 0,
+ "doc_status": 200,
+ "page_errors": [],
+ "console_errors": [],
+ "files": [
+  {
+   "path": "index.html",
+   "url": "https://boomorooze.pages.dev/",
+   "status": 200,
+   "mime": "text/html",
+   "type": "Document",
+   "size": 5358,
+   "sha256": "564040c65ee7a8d34d91f97bdeb1580efb5e011ea6ba9e971a218bffd1e69674",
+   "error": null
+  },
+  {
+   "path": "main.js",
+   "url": "https://boomorooze.pages.dev/main.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script",
+   "size": 24465,
+   "sha256": "8edf2a4417aa3bccca30fc2b48b39d446cc5541d051d0363dc69623ff75d56be",
+   "error": null
+  },
+  {
+   "path": "styles.css",
+   "url": "https://boomorooze.pages.dev/styles.css",
+   "status": 200,
+   "mime": "text/css",
+   "type": "Stylesheet",
+   "size": 15343,
+   "sha256": "4e5781c2f100e0089e5c7fc79837204824abf3c97c202fc59521cac5850477af",
+   "error": null
+  }
+ ],
+ "external": [],
+ "failures": [],
+ "filed_at": "2026-12-12",
+ "filed_into": "science-concepts/boomorooze"
+}

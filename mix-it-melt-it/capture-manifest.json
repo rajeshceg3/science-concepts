@@ -1,0 +1,51 @@
+{
+ "source_url": "https://mix-it-melt-it.pages.dev/",
+ "final_url": "https://mix-it-melt-it.pages.dev/",
+ "origin": "https://mix-it-melt-it.pages.dev",
+ "captured_at": "2026-12-12T10:39:35.027Z",
+ "nav_error": null,
+ "dom_title": "Mix It, Melt It",
+ "dom_html_sha256": "1c287bad5d92c73863c4c3b63d2989805518bac2672ff449bcfb2066e9569c41",
+ "dom_html_bytes": 8349,
+ "text_len": 35,
+ "canvas": 0,
+ "doc_status": 200,
+ "page_errors": [],
+ "console_errors": [],
+ "files": [
+  {
+   "path": "index.html",
+   "url": "https://mix-it-melt-it.pages.dev/",
+   "status": 200,
+   "mime": "text/html",
+   "type": "Document",
+   "size": 5124,
+   "sha256": "b8ae97bd870e3d668ebc04e8ee011900a4052f448941d36664fb22e754380460",
+   "error": null
+  },
+  {
+   "path": "main.js",
+   "url": "https://mix-it-melt-it.pages.dev/main.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script",
+   "size": 22532,
+   "sha256": "c4eef85ddb023388d38c14e9751b1e16b0c5bee7773b232b126d290a959660a9",
+   "error": null
+  },
+  {
+   "path": "styles.css",
+   "url": "https://mix-it-melt-it.pages.dev/styles.css",
+   "status": 200,
+   "mime": "text/css",
+   "type": "Stylesheet",
+   "size": 16181,
+   "sha256": "dd05950a818fe72b8380e47a626a93c6ba9750dd12ef29dead3b4306e7e9d940",
+   "error": null
+  }
+ ],
+ "external": [],
+ "failures": [],
+ "filed_at": "2026-12-12",
+ "filed_into": "science-concepts/mix-it-melt-it"
+}

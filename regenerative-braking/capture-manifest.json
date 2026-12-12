@@ -1,0 +1,111 @@
+{
+ "source_url": "https://regenerative-braking.pages.dev/",
+ "final_url": "https://regenerative-braking.pages.dev/",
+ "origin": "https://regenerative-braking.pages.dev",
+ "captured_at": "2026-12-12T10:40:50.632Z",
+ "nav_error": null,
+ "dom_title": "Braking that pays you back",
+ "dom_html_sha256": "23acb47701364e0510c3601a9fe2a1d5127d88ca0121c1aba364255f181410df",
+ "dom_html_bytes": 64486,
+ "text_len": 412,
+ "canvas": 0,
+ "doc_status": 200,
+ "page_errors": [],
+ "console_errors": [],
+ "files": [
+  {
+   "path": "app.js",
+   "url": "https://regenerative-braking.pages.dev/app.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script",
+   "size": 36222,
+   "sha256": "900a9ffa34cfbfa9d8cac77fa3d1a6bccceee4de5ef34a757006c6c493807522",
+   "error": null
+  },
+  {
+   "path": "favicon.ico",
+   "url": "https://regenerative-braking.pages.dev/favicon.ico",
+   "status": 200,
+   "mime": "text/html",
+   "type": "Other",
+   "size": 4694,
+   "sha256": "f4f0f36b23196c564a2c89f7d7ade482c95bd4979c7804845d5a639cdef2eaa1",
+   "error": null
+  },
+  {
+   "path": "fonts/display.otf",
+   "url": "https://regenerative-braking.pages.dev/fonts/display.otf",
+   "status": 200,
+   "mime": "font/otf",
+   "type": "Font",
+   "size": 364584,
+   "sha256": "2014a8536589ab58726b75dcd106bf3bd03127646c1ffc61e3b01ec231663ee0",
+   "error": null
+  },
+  {
+   "path": "fonts/text-bold.otf",
+   "url": "https://regenerative-braking.pages.dev/fonts/text-bold.otf",
+   "status": 200,
+   "mime": "font/otf",
+   "type": "Font",
+   "size": 484868,
+   "sha256": "97679df5eabc6e870ac9c52660d39d6024e48b4aeda37bf0b5080bd85228f50b",
+   "error": null
+  },
+  {
+   "path": "fonts/text.otf",
+   "url": "https://regenerative-braking.pages.dev/fonts/text.otf",
+   "status": 200,
+   "mime": "font/otf",
+   "type": "Font",
+   "size": 386920,
+   "sha256": "f3cf97ba8cc3a511729bb3ff701d9ff038d94c4c72d2998ee9b40aece8d33f52",
+   "error": null
+  },
+  {
+   "path": "index.html",
+   "url": "https://regenerative-braking.pages.dev/",
+   "status": 200,
+   "mime": "text/html",
+   "type": "Document",
+   "size": 4694,
+   "sha256": "f4f0f36b23196c564a2c89f7d7ade482c95bd4979c7804845d5a639cdef2eaa1",
+   "error": null
+  },
+  {
+   "path": "scene.js",
+   "url": "https://regenerative-braking.pages.dev/scene.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script",
+   "size": 15837,
+   "sha256": "e1986eda7a1bb0c212bff1b9a93c64bd7f092195f08b94628571e900cc0cae15",
+   "error": null
+  },
+  {
+   "path": "stops.js",
+   "url": "https://regenerative-braking.pages.dev/stops.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script",
+   "size": 9827,
+   "sha256": "b6533cadc7285e17cf75f99267cad948b4b2094ae9054dca908a8fcf8758f907",
+   "error": null
+  },
+  {
+   "path": "styles.css",
+   "url": "https://regenerative-braking.pages.dev/styles.css",
+   "status": 200,
+   "mime": "text/css",
+   "type": "Stylesheet",
+   "size": 22088,
+   "sha256": "7461afbd10b10a83ed3e0cf6455a5cf4900e93f1950d121491f6c8ada4753191",
+   "error": null
+  }
+ ],
+ "external": [],
+ "failures": [],
+ "filed_at": "2026-12-12",
+ "filed_into": "science-concepts/regenerative-braking"
+}

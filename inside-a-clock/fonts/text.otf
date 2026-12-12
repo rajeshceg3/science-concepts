@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Inside a clock</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="description" content="Look inside a mechanical clock movement.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <svg id="stage" role="img" aria-label="A skeleton clock movement: spring drum, gear train and dial" xmlns="http://www.w3.org/2000/svg"></svg>
+  <div id="veil" aria-hidden="true"></div>
+  <svg id="lead" aria-hidden="true"></svg>
+  <div id="labels" aria-hidden="true"></div>
+  <p id="alt" class="sr"></p>
+
+  <div id="topbar">
+    <button id="reset" class="tiny" type="button" aria-label="Start again from the first question">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.4-5.3M5 4.5v4.2h4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button id="theme" class="tiny" type="button" role="switch" aria-checked="false" aria-label="Dark theme">
+      <svg viewBox="0 0 48 24" width="48" height="24" aria-hidden="true">
+        <rect x="1" y="1" width="46" height="22" rx="11" class="th-track"/>
+        <g id="th-knob"><circle cx="12" cy="12" r="8.5" class="th-knob"/><circle cx="12" cy="12" r="3" class="th-jewel"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3" class="th-rays"/></g>
+      </svg>
+    </button>
+  </div>
+
+  <section id="sheet" aria-label="Questions">
+    <div id="copy" aria-live="polite" aria-atomic="true">
+      <h1 id="q"></h1>
+      <p id="a"></p>
+    </div>
+    <label id="slidewrap" hidden><span class="sr">Pull the clock apart</span><input id="slide" type="range" min="0" max="1000" value="0"></label>
+    <div id="touchrow">
+      <div id="prompt"><p id="hint"></p><p id="nextq"></p></div>
+    </div>
+    <div id="controls">
+      <button id="back" type="button" aria-label="Back one step"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button id="next" type="button" aria-disabled="true">
+        <svg id="ratchet" viewBox="-30 -30 60 60" width="46" height="46" aria-hidden="true">
+          <g id="rwheel"></g>
+          <g id="pawl"><path d="M20 -27 L5 -20.5 L2.5 -23.5 L16 -29.5Z" class="pawl"/><path d="M3 -21 L9 -19.8 L4 -16.5Z" class="pawl"/><circle cx="18.5" cy="-28" r="3" class="pawlpin"/></g>
+        </svg>
+        <span id="nextlabel">Next</span>
+      </button>
+      <button id="leave" type="button" hidden>Back to the questions</button>
+    </div>
+  </section>
+  <div id="peek" aria-hidden="true"></div>
+  <p id="kbd" aria-hidden="true">arrow keys or space to step</p>
+</div>
+<script src="stops.js"></script>
+<script src="scene.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

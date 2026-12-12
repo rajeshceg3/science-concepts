@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The desert that drinks fog</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="description" content="A coast with almost no rain, and still beetles drink every night. Follow the fog and see how.">
+<style>
+:root{--bg:#eaeff0;--ink:#1d2a24;--mut:#4d5b53;--card:#fbfcf8;--line:#cfd8cb;--acc:#b4540a;--accbg:#fff;--ok:#1f6f4a;--okbg:#e2f1e8;--bad:#8a3a14;--badbg:#f7e9df;--btn:#1d2a24;--btnink:#fff;--sky:#d6e4ea;--land:#e3d8b8;--hi:#a9bf8c;--water:#1f87b0;--wet:#4fb3b8;--fanwet:#2b9aa6;--dry:#d9c79a;--cloud:#fff}
+[data-theme=dark]{--bg:#0f1714;--ink:#e8efe9;--mut:#a8b7ae;--card:#16211d;--line:#2d3d36;--acc:#f0a050;--accbg:#16211d;--ok:#7fd6a4;--okbg:#17302a;--bad:#f2b48a;--badbg:#33241c;--btn:#f0a050;--btnink:#1a1208;--sky:#14232c;--land:#2c2a1f;--hi:#34452d;--water:#4cb8e4;--wet:#2f9aa0;--fanwet:#3bb0bb;--dry:#3c3624;--cloud:#8ea0ad}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#app{position:fixed;inset:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#tabs{position:absolute;left:0;top:0;right:56px;display:flex;align-items:center;justify-content:flex-start;gap:0;padding:2px 6px;z-index:3;height:48px}
+#tabs .seg{width:14px;height:3px;background:var(--line);flex:0 0 auto}#tabs .seg.on{background:var(--acc)}
+#tabs button{flex:0 0 auto;width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--mut);cursor:pointer;display:grid;place-items:center;padding:0}
+#tabs button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#tabs button.done{border-color:var(--acc);color:var(--acc)}
+#tabs button[aria-current=step]{background:var(--acc);border-color:var(--acc);color:var(--card)}
+#tabs button:disabled{display:none}@media (max-width:370px){#tabs .seg{width:6px}}
+#theme{position:absolute;right:6px;top:4px;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);z-index:3;cursor:pointer;display:grid;place-items:center}
+#title{position:absolute;left:0;right:0;bottom:0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);z-index:2}
+#title h1{font-size:24px;line-height:1.2;margin-bottom:8px}
+#title p{color:var(--mut);margin-bottom:14px;max-width:34em}
+button.go{height:48px;padding:0 22px;border:0;border-radius:12px;background:var(--btn);color:var(--btnink);font:700 16px system-ui,sans-serif;cursor:pointer}
+#sheet{position:absolute;background:var(--card);border-top:1px solid var(--line);z-index:2;display:flex;flex-direction:column;padding:10px 16px calc(8px + env(safe-area-inset-bottom))}
+#sheet[hidden],#title[hidden]{display:none}
+#sbody{flex:1 1 auto;overflow:auto;min-height:0}
+#q{font-size:18px;line-height:1.25;margin-bottom:4px}
+#coach{font-size:14px;color:var(--acc);font-style:italic;margin-bottom:6px}
+#body[hidden],#coach[hidden]{display:none}
+#body{font-size:16px;line-height:1.35;margin-bottom:6px}
+#res{font-size:16px;line-height:1.35;padding:8px 10px;border-left:4px solid var(--acc);background:var(--badbg);margin:6px 0}
+#res.ok{border-color:var(--ok);background:var(--okbg)}
+#res[hidden]{display:none}
+#dial{display:block}
+#dial[hidden],#choices[hidden]{display:none}
+#mon{font-weight:700;font-size:16px;display:flex;justify-content:space-between;align-items:baseline}
+#mon span{font:400 14px system-ui;color:var(--mut)}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc);background:transparent}
+#choices{display:flex;gap:6px}
+#choices button{flex:1;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--accbg);color:var(--ink);font:600 14px system-ui,sans-serif;cursor:pointer;padding:4px}
+#choices button[aria-pressed=true]{border-color:var(--acc);outline:2px solid var(--acc)}
+#simple{font-size:14px;line-height:1.3;color:var(--mut);font-style:italic;padding-top:4px}
+#ctl{display:flex;gap:8px;padding-top:6px}
+#ctl button{height:44px;border-radius:10px;font:700 15px system-ui,sans-serif;cursor:pointer}
+#back{width:48px;border:1px solid var(--line);background:var(--accbg);color:var(--ink)}
+#again{padding:0 14px;border:1px solid var(--line);background:var(--accbg);color:var(--ink)}
+#next,#check{flex:1;border:0;background:var(--btn);color:var(--btnink)}
+#ctl button[hidden]{display:none}
+@media (orientation:landscape) and (max-height:600px){#sheet{top:0;right:0;bottom:0;width:52%;border-top:0;border-left:1px solid var(--line);padding-top:10px}#title{left:auto;width:52%;top:0;border-top:0;border-left:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}#tabs{right:calc(52% + 56px);left:0}#theme{right:calc(52% + 6px)}}
+@media (orientation:landscape) and (min-width:900px) and (min-height:601px){#sheet{top:auto;right:32px;bottom:32px;width:min(440px,38vw);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.28);padding:14px 18px 12px}#title{top:auto;bottom:32px;right:32px;left:auto;width:min(440px,38vw);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.28);display:block}#tabs{right:auto}#theme{right:32px;top:12px}}
+@media (orientation:landscape) and (min-width:900px) and (min-height:601px) and (max-width:0px){#sheet{top:0;right:0;bottom:0;width:42%;border-top:0;border-left:1px solid var(--line);padding-top:12px}#title{left:auto;width:42%;top:0;border-top:0;border-left:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}#tabs{right:calc(42% + 56px)}#theme{right:calc(42% + 6px)}}
+@media (orientation:landscape) and (max-height:400px){#tabs .seg{width:4px}#sheet{width:56%;padding-left:12px;padding-right:12px}#title{width:56%}#tabs{right:calc(56% + 4px);padding-left:2px;padding-right:0}#theme{top:auto;bottom:6px;right:calc(56% + 6px)}#body{display:none}#q{font-size:17px;margin-bottom:2px}#body{margin-bottom:2px;line-height:1.3}#res{font-size:15px;line-height:1.3;padding:4px 8px;margin:2px 0}input[type=range]{height:44px}#simple{padding-top:2px;line-height:1.25}#ctl{padding-top:4px}#choices button{min-height:44px;padding:2px;line-height:1.15}}
+@media (orientation:portrait){#sheet{left:0;right:0;bottom:0}}
+</style>
+</head>
+<body>
+<div id="app">
+<canvas id="cv" role="img" aria-label="A side view of the Namib coast: the cold sea on the left, fog drifting onto the sand and thinning inland."></canvas>
+<p id="alt" class="sr" aria-live="polite"></p>
+<nav id="tabs" aria-label="Steps"></nav>
+<button id="theme" type="button" role="switch" aria-checked="false" aria-label="Dark theme"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/></svg></button>
+<section id="title" aria-label="Title">
+<h1>The desert that drinks fog</h1>
+<p>The Namib is one of the driest places on Earth. Yet a beetle there gets a drink most mornings, from the air. Find out how.</p>
+<button id="begin" class="go" type="button">Follow the fog</button>
+</section>
+<section id="sheet" aria-label="Question" hidden>
+<div id="sbody">
+<h2 id="q"></h2>
+<p id="coach"></p>
+<p id="body"></p>
+<div id="dial"><label id="mon" for="rng"><b id="mname">January</b><span id="mhint"></span></label><input id="rng" type="range" min="0" max="11" step="1" value="0"></div>
+<div id="choices" role="group" aria-label="Choices"></div>
+<p id="res" hidden role="status"></p>
+</div>
+<p id="simple"></p>
+<div id="ctl"><button id="back" type="button" aria-label="Back">&#8249;</button><button id="again" type="button" hidden>Try again</button><button id="check" type="button">Check</button><button id="next" type="button" hidden>Next</button></div>
+</section>
+</div>
+<script>
+(function(){
+var ST_KM=[2,22,33,51,56,60,100,112],ST_D=[65,76,87,38,37,77,16,3],ST_MM=[34,80,184,36,31,183,15,3];
+var ICON=['<path d="M3 15c3-3 4 3 7 0s4 3 7 0 3 2 4 1M3 9c3-3 4 3 7 0s4 3 7 0 3 2 4 1"/>','<path d="M4 12h16M4 8v8M20 8v8M12 9v6"/>','<ellipse cx="12" cy="12" rx="5" ry="7" transform="rotate(25 12 12)"/><path d="M5 7l3 2M5 17l3-2M19 7l-3 2M19 17l-3-2"/>','<path d="M5 4v16M19 4v16M5 8h14M5 12h14M5 16h14M9 4v16M14 4v16"/>','<path d="M9 9a3 3 0 1 1 4 3c-1 1-1 1-1 2M12 18v.5"/>'];
+var STEPS=[
+{tab:"Sea",type:"choice",q:"Why does a coast with almost no rain get so much fog?",coach:"First look at the blue strip by the coast, then predict.",body:"Look at the blue strip, the wind arrows and the fog bank. Then pick.",simple:"Where it breaks: a glass stays put. Here the wind carries the fog ashore.",opts:["A cold current","A warm sea","A big river"],ans:0,km:0,cap:"Cold water meets warm air",good:"Yes! Like a cold glass sweating: cold sea is the glass, warm damp air is the air. The cold Benguela current makes fog that drifts up to about 100 km inland.",bads:[null,"A warm sea would warm the air and make little fog. The blue strip by the coast is cold, and cold water is what makes the fog here.","A river would bring fresh water and rain. This is a salt sea strip, and the coast stays dry. The cold of the sea, not a river, makes the fog."]},
+{tab:"Reach",type:"dial",q:"How far inland does fog still come more than 10 days a year?",coach:"Slide inland and watch the fog days.",body:"Fog thins like a baking smell down a hallway: strong at the door, faint at the far end.",simple:"Where it breaks: fog is patchy, not smooth. Hills may catch extra at 33 and 60 km.",ok:[6],start:0,cap:"Fog thins as it drifts inland",good:"Spot on. About 100 km (16 days). By 112 km only about 3."},
+{tab:"Drink",type:"choice",q:"A fog-basking beetle sits on a dune ridge. What does it do when fog rolls in?",coach:"Zoom in. Pick first, then drag the scene up or down to test your idea.",body:"Watch the wind arrows and the beetle's back. Then pick.",simple:"Where it breaks: glass needs no effort. The study pose was 23 degrees.",opts:["Digs into a burrow and waits","Runs inland to look for fog","Head down, back to the wind"],ans:2,km:56,cap:"Pick, then drag to test it",good:"Yes! Like a windscreen, drops join up and trickle to its mouth (lab study).",bads:["Hiding skips the drink. Fog is blowing in, so it climbs the ridge.","Fog arrives from the sea and meets the beetle on the ridge. It drinks by holding still there.",null]},
+{tab:"Net",type:"choice",q:"How much water can 1 square metre of fog screen catch in a day?",coach:"Fog screens are big sheets of fine mesh. Guess big or small?",body:"Watch the cup under the trough fill. Then pick.",simple:"Where it breaks: a screen needs fog. Copying the beetle's bumps is not what makes it work.",opts:["A spoonful","A litre or so","A bathtub"],ans:1,km:56,cap:"Drag sideways: more fog",good:"Up to a litre, on a fog screen in the Namib. A fine mesh gives tiny drops something to cling to, so they join up and drip. A lot, for so little rain.",bads:["A spoonful is too low. Watch drops join up and keep dripping into the trough: a screen catches far more than one beetle back.",null,"A bathtub is too much. Fog is thin water: a screen gives up to a litre per square metre in a day, not a tub."]},
+{tab:"Why",type:"choice",q:"If the cold current warmed up, what would happen to the beetle?",coach:"Last one. Follow the beetle back to the sea.",body:"Think about where the beetle's water comes from. Then pick.",simple:"Where it breaks: real change is slow, and other animals use fog differently.",opts:["Fog stays put","More rain","Fog fades"],ans:2,km:30,cap:"No cold sea, no fog",good:"Less fog, less water. The chain is cold sea, fog, beetle water. Sources: Mitchell 2020, Frontiers in Zoology 2010, Louw.",bads:["If the fog stayed put the sea would not matter. But the cold sea makes the fog, so warming it weakens the whole chain.","Nothing in the chain brings rain here. Warm the sea and the fog fades, so the beetle loses its drink.",null]}
+];
+var cv=document.getElementById("cv"),c=cv.getContext("2d"),$=function(i){return document.getElementById(i)};
+var st={step:-1,reached:0,passed:[],cur:0,tgt:0,sel:-1,solved:false,dpr:1,W:0,H:0,fogK:1,fogT:1,warmK:0,warmT:0,surge:0,tilt:0.15,net:0.4,zoom:1,zT:1},reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function lerp(a,b,t){return a+(b-a)*t}
+function fogAt(k){if(k<=ST_KM[0])return ST_D[0];for(var i=1;i<ST_KM.length;i++)if(k<=ST_KM[i]){var t=(k-ST_KM[i-1])/(ST_KM[i]-ST_KM[i-1]);return lerp(ST_D[i-1],ST_D[i],t)}return ST_D[ST_D.length-1]}
+function mix(a,b,t){var A=parseInt(a.slice(1),16),B=parseInt(b.slice(1),16),r=[16,8,0].map(function(sh){return Math.round(((A>>sh)&255)*(1-t)+((B>>sh)&255)*t)});return "rgb("+r.join(",")+")"}
+function theme(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
+function dark_(){return document.documentElement.getAttribute("data-theme")==="dark"}
+function rect(){var s=$("sheet"),t=$("title"),W=innerWidth,H=innerHeight,top=50,r={x:0,y:top,w:W,h:H-top};var el=!$("sheet").hidden?s:(!t.hidden?t:null);if(el){var b=el.getBoundingClientRect();if(b.left>W*0.3){r.w=b.left-(b.bottom<H-8?0:0)-(W>=900?24:0)}else{r.h=Math.max(60,b.top-top)}}return r}
+function resize(){st.dpr=Math.min(2,devicePixelRatio||1);st.W=innerWidth;st.H=innerHeight;cv.width=st.W*st.dpr;cv.height=st.H*st.dpr}
+var T=0;
+function draw(){
+ var R=rect(),W=st.W,H=st.H,dark=dark_(),stp=st.step;
+ c.setTransform(st.dpr,0,0,st.dpr,0,0);c.clearRect(0,0,W,H);
+ var x0=R.x,y0=R.y,w=R.w,h=R.h,coast=x0+w*0.3,gy=y0+h*0.80,z=st.zoom;
+ function gh(x){var t=(x-coast)/(x0+w-coast);return gy-h*0.03-t*h*0.16-Math.sin(t*6.5)*h*0.018*Math.min(1,t*4)-Math.sin(t*2.3+0.4)*h*0.025*Math.min(1,t*3)}
+ function kx(k){return coast+(k/112)*(x0+w-coast-10)}
+ var rx=kx(56),ry=gh(rx);
+ var tz=(z-1)/1.8;tz=Math.max(0,Math.min(1,tz));
+ var fx=lerp(x0+w/2,rx,tz),fy=lerp(y0+h/2,ry-h*0.06,tz);
+ c.save();c.translate(x0+w/2,y0+h/2);c.scale(z,z);c.translate(-fx,-fy);
+ // full-bleed backdrop (extends far beyond the map area)
+ var L=-W*2,Rr=W*3,B=H*3;
+ var g=c.createLinearGradient(0,y0-h,0,gy);var wk=st.warmK;g.addColorStop(0,mix(dark?"#0b1722":"#9cc3da",dark?"#33261f":"#e3c9a0",wk));g.addColorStop(1,mix(dark?"#1b2f3a":"#e7eef0",dark?"#4a3a2a":"#f4e2c0",wk));c.fillStyle=g;c.fillRect(L,y0-h*2,Rr-L,gy-(y0-h*2)+2);
+ var sg=c.createLinearGradient(0,gy-h*0.08,0,y0+h);sg.addColorStop(0,mix(dark?"#1d5f86":"#4aa3cf",dark?"#2a8a80":"#6cc7b0",wk));sg.addColorStop(1,mix(dark?"#0e2e48":"#1e6f9f",dark?"#17555a":"#2f9488",wk));
+ c.fillStyle=sg;c.fillRect(L,gy-h*0.05,coast-L+8,B);
+ // sea shimmer lines
+ c.strokeStyle=dark?"rgba(200,230,250,.18)":"rgba(255,255,255,.35)";c.lineWidth=1.5;
+ for(var q=0;q<6;q++){var wy=gy-h*0.03+q*h*0.045;c.beginPath();for(var xx=x0;xx<=coast;xx+=8){var yy=wy+Math.sin(xx*0.05+T*0.0012+q)*1.8;if(xx===x0)c.moveTo(xx,yy);else c.lineTo(xx,yy)}c.stroke()}
+ c.strokeStyle=dark?"#9fd6f2":"#e6f6ff";c.lineWidth=2;c.lineCap="round";c.globalAlpha=0.8;
+ for(var i=0;i<3;i++){var ax=x0+(coast-x0)*(0.25+0.25*i),ay=gy+h*0.07-((T*0.02+i*30)%40)*0.1;c.beginPath();c.moveTo(ax,ay+10);c.lineTo(ax,ay-6);c.lineTo(ax-4,ay);c.moveTo(ax,ay-6);c.lineTo(ax+4,ay);c.stroke()}
+ c.globalAlpha=1;
+ // distant dunes
+ for(var dl=0;dl<2;dl++){c.beginPath();c.moveTo(coast,B);for(var xd=coast;xd<=Rr;xd+=8){var td=(xd-coast)/w;c.lineTo(xd,gy-Math.min(1,td*7)*(h*(0.14+dl*0.09)+Math.sin(td*(3.1+dl*1.7)+dl*2)*h*0.045+td*h*0.05))}c.lineTo(Rr,B);c.closePath();c.fillStyle=mix(dark?"#2a2a30":"#cdb89a",dark?"#0b1722":"#9cc3da",0.55-dl*0.2);c.fill()}
+ // dunes
+ c.beginPath();c.moveTo(coast,B);c.lineTo(coast,gy-h*0.03);for(var x=coast;x<=Rr;x+=4)c.lineTo(x,x<=x0+w?gh(x):gh(x0+w)-(x-(x0+w))*0.03);c.lineTo(Rr,B);c.closePath();
+ var lg=c.createLinearGradient(0,gy-h*0.3,0,y0+h);lg.addColorStop(0,dark?"#6a5530":"#e0b676");lg.addColorStop(1,dark?"#3a2c18":"#b98a4a");c.fillStyle=lg;c.fill();
+ c.strokeStyle=dark?'rgba(0,0,0,.28)':'rgba(120,70,20,.22)';c.lineWidth=1.5;
+ for(q=1;q<4;q++){c.beginPath();for(var x2=coast;x2<=x0+w;x2+=6){var y2=gh(x2)+q*h*0.05+Math.sin((x2-coast)/w*7+q)*h*0.012;if(x2===coast)c.moveTo(x2,y2);else c.lineTo(x2,y2)}c.stroke()}
+ // sand ripples near ridge when zoomed
+ if(z>1.5){c.strokeStyle=dark?'rgba(255,255,255,.07)':'rgba(120,70,20,.18)';c.lineWidth=1;for(q=0;q<9;q++){c.beginPath();var yq=ry+6+q*5;c.moveTo(rx-120,yq);c.bezierCurveTo(rx-60,yq-3,rx+40,yq+3,rx+130,yq);c.stroke()}}
+ // flowing fog belt
+ var fk=st.fogK;
+ function blob(px,py,pw,ph,col,a){var gr=c.createRadialGradient(px,py-ph*0.25,0,px,py,pw);gr.addColorStop(0,"rgba("+col+","+a+")");gr.addColorStop(0.6,"rgba("+col+","+a*0.55+")");gr.addColorStop(1,"rgba("+col+",0)");c.save();c.translate(0,py);c.scale(1,ph/pw);c.translate(0,-py);c.fillStyle=gr;c.beginPath();c.arc(px,py,pw,0,6.283);c.fill();c.restore()}
+ function puff(px,py,pw,ph,a,sd){var lo=dark?"120,150,170":"186,206,220",hi=dark?"215,232,242":"255,255,255";blob(px,py+ph*0.35,pw*0.95,ph*0.7,lo,a*0.5);blob(px-pw*0.35,py,pw*0.6,ph*0.9,hi,a);blob(px+pw*0.3,py-ph*0.15,pw*0.7,ph*1.1,hi,a);blob(px,py-ph*0.45,pw*0.5,ph*0.8,hi,a*0.9)}
+ var N=36;
+ for(var j=0;j<N;j++){var p=((T*0.000045+j/N)%1),kk=p*112,den=fogAt(kk)/76*fk,fxp=kx(kk),fyp=gh(fxp)-h*(0.05+((j*37)%9)*0.012)-Math.sin(T*0.0006+j*1.7)*3;puff(fxp,fyp,w*0.1*(1+0.4*st.surge),h*0.09*(1+0.5*st.surge),Math.min(0.97,0.12+0.75*den+0.2*st.surge)*Math.min(1,p*8),j)}
+ for(j=0;j<14;j++){var pp=((T*0.00007+j*0.071)%1),sx3=kx(pp*112),sy3=gh(sx3)-h*(0.07+(j%5)*0.035),sl=w*(0.05+(j%3)*0.03);c.strokeStyle=dark?"rgba(215,232,242,":"rgba(255,255,255,";c.strokeStyle=(dark?"rgba(215,232,242,":"rgba(255,255,255,")+(0.35*fk*Math.min(1,pp*6)*(fogAt(pp*112)/76+0.15))+")";c.lineWidth=2.5;c.lineCap="round";c.beginPath();c.moveTo(sx3-sl,sy3);c.bezierCurveTo(sx3-sl*0.4,sy3-4,sx3+sl*0.4,sy3+4,sx3+sl,sy3);c.stroke()}
+ for(j=0;j<8;j++){var sx=x0+(coast-x0)*(0.0+0.14*j)+Math.sin(T*0.0005+j)*6;puff(sx,gy-h*0.08-(j%3)*h*0.02,w*0.09,h*0.08,0.85*fk)}
+ // birds and drifting sand (life)
+ if(stp<=3){c.strokeStyle=dark?"rgba(230,240,245,.75)":"rgba(40,60,70,.7)";c.lineWidth=1.6;c.lineCap="round";for(var bd=0;bd<3;bd++){var bp=((T*0.00003*(1+bd*0.3)+bd*0.37)%1),bx=x0+bp*(w+60)-30,by=y0+h*(0.16+bd*0.07)+Math.sin(T*0.002+bd*2)*4,fl=Math.sin(T*0.012+bd)*3;c.beginPath();c.moveTo(bx-7,by-fl);c.quadraticCurveTo(bx-3,by-3-fl*0.5,bx,by);c.quadraticCurveTo(bx+3,by-3-fl*0.5,bx+7,by-fl);c.stroke()}
+ c.strokeStyle=dark?"rgba(255,230,180,.25)":"rgba(160,110,50,.3)";c.lineWidth=1.5;for(var sd2=0;sd2<10;sd2++){var sp=((T*0.00012*(1+sd2%3*0.3)+sd2*0.1)%1),sxx=coast+sp*(x0+w-coast),syy=gh(sxx)-2-(sd2%3)*3;c.beginPath();c.moveTo(sxx,syy);c.lineTo(sxx+10+(sd2%4)*3,syy-1);c.stroke()}}
+ // wind arrows
+ c.strokeStyle=dark?"#cfe3ee":"#2c5f7a";c.lineWidth=2;c.globalAlpha=0.55*fk;
+ for(i=0;i<2;i++){var wx=coast-w*0.14+i*w*0.08+((T*0.02)%20),wy2=y0+h*0.3+i*h*0.07;c.beginPath();c.moveTo(wx,wy2);c.lineTo(wx+22,wy2);c.lineTo(wx+17,wy2-4);c.moveTo(wx+22,wy2);c.lineTo(wx+17,wy2+4);c.stroke()}
+ c.globalAlpha=1;
+ c.font="600 14px system-ui,sans-serif";c.textBaseline="middle";
+ var k=Math.max(0,Math.min(112,st.cur));
+ var sel=(stp===1)?k:-1;
+ if(sel>=0){var px2=kx(sel),py2=gh(px2);c.strokeStyle=theme("--acc");c.lineWidth=2;c.beginPath();c.moveTo(px2,py2);c.lineTo(px2,py2-h*0.2);c.stroke();c.fillStyle=theme("--acc");c.beginPath();c.arc(px2,py2-h*0.2,5,0,6.283);c.fill()}
+ var us=Math.max(1.1,Math.min(w,h*1.4)/230);
+ if(stp===2)drawBeetle(rx,ry+2,us);
+ if(stp===3){var maxht=(ry-fy)+(h/2-42)/z,us3=Math.min(us,Math.max(0.5,maxht/52.8));drawNet(rx,ry+2,us3)}
+ if(stp===4){var sunA=st.warmK;if(sunA>0.02){c.globalAlpha=sunA*0.9;var sgr=c.createRadialGradient(x0+w*0.82,y0+h*0.2,0,x0+w*0.82,y0+h*0.2,h*0.3);sgr.addColorStop(0,"rgba(255,236,170,1)");sgr.addColorStop(1,"rgba(255,220,140,0)");c.fillStyle=sgr;c.fillRect(x0,y0,w,h);c.globalAlpha=1}drawBeetle(rx,ry+2,Math.max(1.3,us*0.7))}
+ if(stp!==2&&stp!==3){for(i=0;i<ST_KM.length;i++){var sx2=kx(ST_KM[i]);c.fillStyle=theme("--ink");c.beginPath();c.arc(sx2,gh(sx2)+7,3,0,6.283);c.fill()}}
+ c.restore();
+ // labels (screen space)
+ function lab(t,x,y,al){c.font="600 14px system-ui,sans-serif";c.textAlign=al;var tw=c.measureText(t).width;c.fillStyle=theme("--bg");c.globalAlpha=.78;c.fillRect(al==="left"?x-3:(al==="center"?x-tw/2-3:x-tw-3),y-9,tw+6,18);c.globalAlpha=1;c.strokeStyle=theme("--line");c.lineWidth=1;c.strokeRect(al==="left"?x-3:(al==="center"?x-tw/2-3:x-tw-3),y-9,tw+6,18);c.fillStyle=theme("--ink");c.fillText(t,x,y)}
+ if(z<1.3){lab(st.warmK>0.5?"Warmer sea":"Cold sea",x0+4,gy+h*0.13,"left");if(w>330)lab("Namib",kx(60),Math.min(y0+h-14,gh(kx(60))+h*0.1),"center")}
+ // caption + readout
+ var cap=stp>=0?STEPS[stp].cap:"A desert beside a cold sea";if(stp===4&&st.warmK<0.5)cap="The cold sea makes the fog";
+ c.font="600 14px system-ui,sans-serif";c.textAlign="left";c.fillStyle=theme("--ink");
+ var narrow=w<340,maxW=w-24,words=cap.split(" "),lines=[],cur="";
+ words.forEach(function(wd){var t=cur?cur+" "+wd:wd;if(c.measureText(t).width>maxW&&cur){lines.push(cur);cur=wd}else cur=t});lines.push(cur);
+ var capW=0;lines.forEach(function(L){capW=Math.max(capW,c.measureText(L).width+8)});
+ c.fillStyle=theme("--bg");c.globalAlpha=.7;c.fillRect(x0+8,y0+4,capW,lines.length*18+6);c.globalAlpha=1;c.fillStyle=theme("--ink");
+ lines.forEach(function(L,i){c.fillText(L,x0+12,y0+15+i*18)});
+ if(capW>w*0.5)narrow=true;var ty=narrow?y0+lines.length*18+22:y0+18,rxp=x0+w-14;c.textAlign="right";
+ var title="",l1="",l2="";
+ if(stp===1){var near=0,bd=999;for(i=0;i<ST_KM.length;i++){if(Math.abs(ST_KM[i]-k)<bd){bd=Math.abs(ST_KM[i]-k);near=i}}title=ST_KM[near]+" km inland";l1=ST_D[near]+" fog days a year";l2=ST_MM[near]+" mm from fog a year"}
+ 
+ 
+ if(title){c.font="400 14px system-ui,sans-serif";var tw2=Math.max(c.measureText(title).width*1.2,c.measureText(l1).width,c.measureText(l2).width)+12;c.fillStyle=theme("--bg");c.globalAlpha=.72;c.fillRect(rxp-tw2+6,ty-15,tw2,l2?58:(l1?42:24));c.globalAlpha=1;
+  c.font="700 17px system-ui,sans-serif";c.fillStyle=theme("--ink");c.fillText(title,rxp,ty+(narrow?0:0)+(narrow?0:0));c.font="400 14px system-ui,sans-serif";c.fillStyle=theme("--mut");if(l1)c.fillText(l1,rxp,ty+20);if(l2)c.fillText(l2,rxp,ty+38)}
+}
+function drawBeetle(bx,by,u){
+ var ink="#16221c",sh=dark_()?"#5d7468":"#3a4a42",bl=dark_()?"#9fd6f2":"#3f9fd1";
+ c.save();if(dark_()){c.shadowColor="rgba(255,236,200,.75)";c.shadowBlur=5}c.translate(bx,by);c.lineCap="round";c.lineJoin="round";
+ // dune ridge crest the beetle stands on
+ // legs: rear legs long (body raised), front legs short, 2 segments each
+ c.strokeStyle=ink;c.lineWidth=Math.max(1.4,1.1*u);
+ var tl=(st.step===2)?st.tilt:0.55,rr=-0.12+0.8*tl,cr=Math.cos(rr),sr=Math.sin(rr);
+ [[-9,6,-18],[-1,7,-5],[9,6,13]].forEach(function(L){var hx=L[0]*u,hy=L[1]*u;var wx=hx*cr-hy*sr,wy=-19*u+hx*sr+hy*cr;var fx2=L[2]*u+(tl>0.5?(L[0]>0?4*u:0):0),fy2=0;var mx=(wx+fx2)/2-0.2*(fy2-wy)*(-1),my=(wy+fy2)/2-0.2*(fx2-wx);var kx2=(wx+fx2)/2-(fy2-wy)*0.22,ky2=(wy+fy2)/2+(fx2-wx)*0.22;c.beginPath();c.moveTo(wx,wy);c.lineTo(kx2,Math.min(ky2,-1*u));c.lineTo(fx2,fy2);c.stroke()});
+ c.translate(0,-19*u);c.rotate(rr);var flow=tl>=0.5;
+ // wing cover (elytra) with gloss and seam
+ var gr=c.createLinearGradient(0,-9*u,0,9*u);gr.addColorStop(0,sh);gr.addColorStop(0.35,ink);gr.addColorStop(1,ink);
+ c.fillStyle=gr;c.beginPath();c.ellipse(-2*u,0,15*u,9*u,0,0,6.283);c.fill();
+ c.strokeStyle=dark_()?"rgba(255,255,255,.28)":"rgba(255,255,255,.3)";c.lineWidth=Math.max(1,0.7*u);c.beginPath();c.moveTo(-16*u,0);c.quadraticCurveTo(-2*u,-1*u,12*u,0);c.stroke();
+ c.beginPath();c.ellipse(-4*u,-4.5*u,8*u,2.2*u,-0.05,0,6.283);c.fillStyle="rgba(255,255,255,.18)";c.fill();
+ // thorax and head
+ c.fillStyle=ink;c.beginPath();c.ellipse(15*u,0.5*u,5*u,6*u,0,0,6.283);c.fill();
+ c.beginPath();c.ellipse(21*u,2.5*u,3.6*u,3.2*u,0.3,0,6.283);c.fill();
+ c.strokeStyle=ink;c.lineWidth=Math.max(1,0.7*u);c.beginPath();c.moveTo(23*u,1*u);c.quadraticCurveTo(28*u,-1*u,31*u,2*u);c.moveTo(22*u,0.5*u);c.quadraticCurveTo(26*u,-4*u,30*u,-3*u);c.stroke();
+ // drops running along the back to the mouth
+ c.fillStyle=bl;
+ for(var i=0;i<7;i++){var ph=flow?((T*0.0004*(1+i%3*0.2)+i*0.31)%1):(0.05+i*0.055),xl=-14*u+ph*34*u,yl=-8.2*u+Math.sin(ph*3.1)*0.5*u+ph*2*u,r=(0.9+1.9*ph)*Math.max(1,u*0.55);c.globalAlpha=Math.min(1,st.fogK*1.4);c.beginPath();c.arc(xl,yl,r,0,6.283);c.fill();c.fillStyle="rgba(255,255,255,.7)";c.beginPath();c.arc(xl-r*0.3,yl-r*0.3,r*0.3,0,6.283);c.fill();c.fillStyle=bl}
+ // droplet falling at the mouth
+ var md=((T*0.0006)%1);c.globalAlpha=flow?Math.min(1,st.fogK*1.4)*(1-md):0;c.beginPath();c.arc(24*u,(7+md*8)*u,1.6*u,0,6.283);c.fill();c.globalAlpha=1;
+ c.restore();
+}
+function drawNet(nx,ny,u){
+ var ink=dark_()?"#e8efe9":"#14201a",w=34*u*1.2,ht=44*u*1.2;
+ c.save();c.translate(nx-w/2,ny);
+ c.strokeStyle=ink;c.lineWidth=Math.max(2,u*0.9);c.beginPath();c.moveTo(0,0);c.lineTo(0,-ht);c.moveTo(w,0);c.lineTo(w,-ht);c.stroke();
+ c.lineWidth=1;c.strokeStyle=dark_()?"rgba(220,235,245,.7)":"rgba(40,70,90,.7)";
+ for(var i=1;i<11;i++){c.beginPath();c.moveTo(0,-ht*i/11);c.lineTo(w,-ht*i/11);c.stroke();c.beginPath();c.moveTo(w*i/11,0);c.lineTo(w*i/11,-ht);c.stroke()}
+ c.fillStyle=dark_()?"#9fd6f2":"#47a6d6";
+ var nn=3+Math.round(st.net*7);for(i=0;i<nn;i++){var ph=((T*0.0005*(0.5+st.net*1.5)*(1+i%3*0.25)+i*0.23)%1),x=w*(0.06+0.9*i/Math.max(1,nn-1)*0.98),y=-ht*0.9+ph*ht*0.9;c.globalAlpha=0.9*st.fogK+0.05;c.beginPath();c.arc(x,y,1.6+ph*1.8,0,6.283);c.fill()}
+ c.globalAlpha=1;
+ c.strokeStyle=ink;c.lineWidth=2;c.beginPath();c.moveTo(-4*u,2);c.lineTo(w+4*u,2);c.lineTo(w+2*u,8*u);c.lineTo(-2*u,8*u);c.closePath();c.stroke();
+ var lvl=0.12+0.85*st.net;c.fillStyle=dark_()?"#4cb8e4":"#2b87b6";c.fillRect(-2*u+2,8*u-lvl*5*u,w+4*u-4,lvl*5*u);
+ var rate=0.4+3.2*st.net,sx=w*0.5,wc=dark_()?"#9fd6f2":"#47a6d6";
+ c.strokeStyle=ink;c.lineWidth=Math.max(1.5,u*0.6);c.beginPath();c.moveTo(sx-6*u,15*u);c.lineTo(sx-5*u,24*u);c.lineTo(sx+5*u,24*u);c.lineTo(sx+6*u,15*u);c.stroke();
+ var cl=((T*0.00004*rate)%1);c.fillStyle=wc;c.globalAlpha=0.9;c.fillRect(sx-5*u+1,24*u-(2+cl*7)*u,10*u-2,(2+cl*7)*u);
+ for(var kd=0;kd<4;kd++){var pd=((T*0.0006*rate*(1+kd*0.15)+kd*0.27)%1);if(kd>=Math.round(1+st.net*3))continue;c.beginPath();c.arc(sx,8*u+pd*(10*u),Math.max(1.4,u*0.55),0,6.283);c.fill()}
+ c.globalAlpha=1;
+ c.restore();
+}
+function tick(t){T=t;st.fogK+=(st.fogT-st.fogK)*(reduce?1:0.03);st.zoom+=(st.zT-st.zoom)*(reduce?1:0.07);st.warmK+=(st.warmT-st.warmK)*(reduce?1:0.05);st.surge*=0.985;var d=st.tgt-st.cur;if(Math.abs(d)>0.05)st.cur+=d*(reduce?1:0.12);else st.cur=st.tgt;draw();requestAnimationFrame(tick)}
+function setAlt(){$("alt").textContent=st.step===1?"Fog days per year at the stations: "+ST_KM.map(function(k,i){return k+" km "+ST_D[i]}).join(", ")+". Selected "+$("mname").textContent+".":(st.step>=0?STEPS[st.step].cap+".":"Side view of the Namib coast with fog drifting inland from a cold sea.")}
+function tabs(){var h="";STEPS.forEach(function(s,i){if(i>st.reached)return;if(i)h+='<span class="seg on"></span>';h+='<button type="button" data-i="'+i+'" aria-label="'+s.tab+'"'+(i===st.step?' aria-current="step"':'')+(i>st.reached?' disabled':'')+(st.passed[i]&&i!==st.step?' class="done"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[i]+'</svg></button>'});$("tabs").innerHTML=h}
+function show(i){st.step=i;st.solved=st.passed[i]===true;st.sel=-1;var s=STEPS[i];$("title").hidden=true;$("sheet").hidden=false;$("coach").hidden=false;$("body").hidden=false;
+ $("q").textContent=s.q;$("coach").textContent=s.coach;$("body").textContent=s.body;$("simple").textContent=s.simple;
+ $("dial").hidden=s.type!=="dial";$("choices").hidden=s.type!=="choice";$("res").hidden=true;$("res").className="";
+ st.surge=0;st.fogT=(i===3)?0.25+0.75*st.net:1;st.warmT=0;st.zT=(i===2||i===3)?2.8:1;
+ if(s.type==="dial"){$("rng").max=ST_KM.length-1;$("rng").value=s.start;mon(true)}
+ else{var h="";s.opts.forEach(function(o,k){h+='<button type="button" data-k="'+k+'" aria-pressed="false">'+o+'</button>'});$("choices").innerHTML=h;st.tgt=s.km;st.cur=s.km}
+ $("again").hidden=true;$("next").hidden=true;$("check").hidden=(s.type==="choice");
+ if(st.solved)result(true);
+tabs();setAlt();if(st.nofocus!==1){var q=$("q");q.setAttribute("tabindex","-1");q.focus({preventScroll:true})}}
+function mon(snap){var v=+$("rng").value;$("mname").textContent=ST_KM[v]+" km inland";$("rng").setAttribute("aria-valuetext",ST_KM[v]+" kilometres inland");st.tgt=ST_KM[v];if(snap)st.cur=ST_KM[v]}
+function result(ok,msg){var s=STEPS[st.step];if(st.step===4){st.warmT=1;st.fogT=0.1}if(st.step===0){if(ok)st.surge=1;else if(st.sel===1){st.warmT=1;st.fogT=0.15}}$("res").hidden=false;$("coach").hidden=true;$("body").hidden=true;$("res").className=ok?"ok":"";$("res").textContent=ok?s.good:(msg||s.bads[st.sel]||"Not quite. Look again.");$("check").hidden=ok;$("again").hidden=ok;$("next").hidden=!ok;$("next").textContent=st.step===4?"Start again":"Next";if(ok){$("next").focus({preventScroll:true})}else{var rs=$("res");rs.setAttribute("tabindex","-1");rs.focus({preventScroll:true})}if(ok){st.solved=true;st.passed[st.step]=true;if(st.step<4)st.reached=Math.max(st.reached,st.step+1);tabs();if(st.step===4){st.fogT=0.08;st.warmT=1}}}
+$("begin").onclick=function(){show(0)};
+$("rng").oninput=function(){mon(false);setAlt()};
+$("check").onclick=function(){var s=STEPS[st.step];if(s.type==="dial"){var v=+$("rng").value,o=s.ok.indexOf(v)>=0;result(o,o?"":(v<6?"At "+ST_KM[v]+" km: "+ST_D[v]+" days, well above 10. Slide further inland.":"At "+ST_KM[v]+" km: "+ST_D[v]+" days, below 10. Slide back to the last stop above 10."))}else{if(st.sel<0)return;result(st.sel===s.ans)}};
+$("choices").onclick=function(e){var b=e.target.closest("button");if(!b)return;st.sel=+b.dataset.k;$("check").hidden=false;[].forEach.call($("choices").children,function(x){x.setAttribute("aria-pressed",x===b?"true":"false")})};
+$("again").onclick=function(){show(st.step)};
+$("next").onclick=function(){if(st.step===4){st.passed=[];st.reached=0;show(0)}else show(st.step+1)};
+$("back").onclick=function(){if(st.step>0)show(st.step-1);else{$("sheet").hidden=true;$("title").hidden=false;st.step=-1;st.zT=1;tabs()}};
+$("tabs").onclick=function(e){var b=e.target.closest("button");if(b&&!b.disabled)show(+b.dataset.i)};
+$("theme").onclick=function(){var d=dark_();document.documentElement.setAttribute("data-theme",d?"light":"dark");this.setAttribute("aria-checked",String(!d))};
+addEventListener("resize",resize);resize();tabs();
+var drag=null;cv.style.touchAction="none";cv.addEventListener("pointerdown",function(e){drag={x:e.clientX,y:e.clientY};try{cv.setPointerCapture(e.pointerId)}catch(_){}});cv.addEventListener("pointermove",function(e){if(!drag)return;var dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag={x:e.clientX,y:e.clientY};if(st.step===2){if(st.sel<0&&!st.solved)return;st.tilt=Math.max(0,Math.min(1,st.tilt+dy/140))}else if(st.step===3){st.net=Math.max(0,Math.min(1,st.net+dx/200));st.fogT=0.25+0.75*st.net}});cv.addEventListener("pointerup",function(){drag=null});cv.addEventListener("pointercancel",function(){drag=null});
+window.__st=st;window.__show=show;window.__steps=STEPS;
+requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

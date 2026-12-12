@@ -1,0 +1,71 @@
+{
+ "source_url": "https://led-lab-app.pages.dev/",
+ "final_url": "https://led-lab-app.pages.dev/",
+ "origin": "https://led-lab-app.pages.dev",
+ "captured_at": "2026-12-12T10:39:23.887Z",
+ "nav_error": null,
+ "dom_title": "The LED Lab",
+ "dom_html_sha256": "fa2083c218c4e86f7a2edeac15567e396747622b6eb24a4c176e474f25352701",
+ "dom_html_bytes": 3267,
+ "text_len": 72,
+ "canvas": 1,
+ "doc_status": 200,
+ "page_errors": [],
+ "console_errors": [],
+ "files": [
+  {
+   "path": "index.html",
+   "url": "https://led-lab-app.pages.dev/",
+   "status": 200,
+   "mime": "text/html",
+   "type": "Document",
+   "size": 2986,
+   "sha256": "1b61b39dbd0d493ed194fcfe90d6b6f1522de502b099ff92bb0049b31a2bb716",
+   "error": null
+  },
+  {
+   "path": "learning.js",
+   "url": "https://led-lab-app.pages.dev/learning.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script",
+   "size": 2246,
+   "sha256": "359febea9f51d3e96357b3bc1c758ae387a4a8d563adcc35bc4b87db4c1813ec",
+   "error": null
+  },
+  {
+   "path": "main.js",
+   "url": "https://led-lab-app.pages.dev/main.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script",
+   "size": 18493,
+   "sha256": "fb94f972904a5f30e1ed3146ed005e47d9400ee4d934b0ada189f7d20789a36c",
+   "error": null
+  },
+  {
+   "path": "model.js",
+   "url": "https://led-lab-app.pages.dev/model.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script",
+   "size": 501,
+   "sha256": "1fd9ca03617f7b3bdec00c79ab329a6eca8db617975a2e45d05c3ea26e390cda",
+   "error": null
+  },
+  {
+   "path": "styles.css",
+   "url": "https://led-lab-app.pages.dev/styles.css",
+   "status": 200,
+   "mime": "text/css",
+   "type": "Stylesheet",
+   "size": 15521,
+   "sha256": "89355f0231af229c5043c3f19980438d790136ac5eb2ce97c14247483560b8a7",
+   "error": null
+  }
+ ],
+ "external": [],
+ "failures": [],
+ "filed_at": "2026-12-12",
+ "filed_into": "science-concepts/led-lab-app"
+}

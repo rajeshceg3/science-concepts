@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Braking that pays you back</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="description" content="How an electric car turns braking back into charge.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <svg id="stage" role="img" aria-label="A cutaway electric car: battery pack, inverter, drive motor and brake disc" xmlns="http://www.w3.org/2000/svg"></svg>
+  <div id="veil" aria-hidden="true"></div>
+  <svg id="lead" aria-hidden="true"></svg>
+  <div id="labels" aria-hidden="true"></div>
+  <p id="alt" class="sr"></p>
+
+  <div id="topbar">
+    <div id="tl"><button id="reset" class="tiny" type="button" aria-label="Start again from the first question">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.4-5.3M5 4.5v4.2h4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button><button id="back" class="tiny" type="button" aria-label="Back one step"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+    <button id="theme" class="tiny" type="button" role="switch" aria-checked="false" aria-label="Dark theme">
+      <svg viewBox="0 0 48 24" width="48" height="24" aria-hidden="true">
+        <rect x="1" y="1" width="46" height="22" rx="11" class="th-track"/>
+        <g id="th-knob"><circle cx="12" cy="12" r="8.5" class="th-knob"/><path d="M12 5.5 L14.5 12 L12 18.5 L9.5 12 Z" class="th-bolt"/></g>
+      </svg>
+    </button>
+  </div>
+
+  <div id="holdpad" aria-hidden="true"><svg viewBox="-30 -40 60 80" width="30" height="40"><path d="M0 -38 L0 6" class="np-arm"/><rect x="-19" y="6" width="38" height="26" rx="7" class="np-pad"/><path d="M-11 13 H11 M-11 20 H11 M-11 27 H11" class="np-ribs"/></svg><span>Hold to brake</span></div>
+  <div id="mkey" aria-hidden="true"><b>stops</b> <i class="g"></i>done <i class="o"></i>ahead</div>
+  <div id="dyn" aria-hidden="true"><svg viewBox="0 0 120 60" width="84" height="42"><circle cx="30" cy="34" r="22" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="30" cy="34" r="3" fill="currentColor"/><rect x="50" y="26" width="16" height="12" rx="3" fill="#8a8f96"/><path d="M66 32 H84" stroke="currentColor" stroke-width="3" fill="none"/><circle class="lamp" cx="98" cy="30" r="13" stroke="currentColor" stroke-width="3"/><path class="rays" d="M86 16 l-7 -7 M98 12 v-10 M110 16 l7 -7 M84 30 h-8 M112 30 h8" stroke="#e0a800" stroke-width="3" fill="none"/></svg><span>Bike dynamo: spin the wheel, the lamp lights</span></div>
+  <div id="gauge" aria-hidden="true"><div class="gr"><span>Speed</span><b id="g-spv">0 km/h</b></div><div class="gb"><i id="g-sp"></i></div><div class="gr"><span>Battery</span><b id="g-btv">0%</b></div><div class="gb e"><i id="g-bt"></i></div></div>
+  <div id="doe" aria-hidden="true"><div class="dr"><span>Petrol car</span><b>about 30%</b></div><div class="db"><i style="width:30%"></i></div><div class="dr"><span>Electric car</span><b>87 to 91%</b></div><div class="db e"><i style="width:89%"></i></div><small>Source: US Department of Energy</small></div>
+  <section id="sheet" aria-label="Questions">
+    <div id="copy" aria-live="polite" aria-atomic="true">
+      <p id="setup" hidden></p>
+      <p id="dynline">Bike dynamo: spin the wheel, the lamp lights.</p>
+      <h1 id="q"></h1>
+      <p id="a" hidden></p>
+      <div id="chips"></div>
+    </div>
+    <label id="slidewrap" hidden><span class="sr">How hard the motor draws current</span><input id="slide" type="range" min="0" max="1000" value="550"></label>
+    <div id="touchrow">
+      <div id="prompt"><p id="hint"></p></div>
+    </div>
+    <div id="controls">
+      <button id="next" type="button" aria-disabled="true">
+        <svg id="npedal" viewBox="-30 -40 60 80" width="34" height="46" aria-hidden="true">
+          <g id="npedal-arm"><path d="M0 -38 L0 6" class="np-arm"/><rect x="-19" y="6" width="38" height="26" rx="7" class="np-pad"/><path d="M-11 13 H11 M-11 20 H11 M-11 27 H11" class="np-ribs"/></g>
+        </svg>
+        <span id="nextlabel">Next</span>
+      </button>
+    </div>
+  </section>
+  <div id="peek" aria-hidden="true"></div>
+  <p id="kbd" aria-hidden="true">arrow keys or space to step</p>
+</div>
+<script src="stops.js"></script>
+<script src="scene.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

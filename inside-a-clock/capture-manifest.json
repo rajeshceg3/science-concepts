@@ -1,0 +1,121 @@
+{
+ "source_url": "https://inside-a-clock.pages.dev/",
+ "final_url": "https://inside-a-clock.pages.dev/",
+ "origin": "https://inside-a-clock.pages.dev",
+ "captured_at": "2026-12-12T10:38:17.138Z",
+ "nav_error": null,
+ "dom_title": "Inside a clock",
+ "dom_html_sha256": "0b02639215880264bd8ab2b773e9f3258155e5abda3123115e67df03cc63cb0f",
+ "dom_html_bytes": 136275,
+ "text_len": 615,
+ "canvas": 0,
+ "doc_status": 200,
+ "page_errors": [],
+ "console_errors": [],
+ "files": [
+  {
+   "path": "app.js",
+   "url": "https://inside-a-clock.pages.dev/app.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script",
+   "size": 33082,
+   "sha256": "a1b595f28eb4eaae4eb36e7defb87737b009244617e0577add95c065e3848e3a",
+   "error": null
+  },
+  {
+   "path": "favicon.ico",
+   "url": "https://inside-a-clock.pages.dev/favicon.ico",
+   "status": 200,
+   "mime": "text/html",
+   "type": "Other",
+   "size": 3046,
+   "sha256": "080dd2d49c9408864d2fedba38562f901d4f3aeda3532075d6b729b79057face",
+   "error": null
+  },
+  {
+   "path": "fonts/display-italic.otf",
+   "url": "https://inside-a-clock.pages.dev/fonts/display-italic.otf",
+   "status": 200,
+   "mime": "text/html",
+   "type": "Font",
+   "size": 3046,
+   "sha256": "080dd2d49c9408864d2fedba38562f901d4f3aeda3532075d6b729b79057face",
+   "error": null
+  },
+  {
+   "path": "fonts/display.otf",
+   "url": "https://inside-a-clock.pages.dev/fonts/display.otf",
+   "status": 200,
+   "mime": "text/html",
+   "type": "Font",
+   "size": 3046,
+   "sha256": "080dd2d49c9408864d2fedba38562f901d4f3aeda3532075d6b729b79057face",
+   "error": null
+  },
+  {
+   "path": "fonts/text-bold.otf",
+   "url": "https://inside-a-clock.pages.dev/fonts/text-bold.otf",
+   "status": 200,
+   "mime": "text/html",
+   "type": "Font",
+   "size": 3046,
+   "sha256": "080dd2d49c9408864d2fedba38562f901d4f3aeda3532075d6b729b79057face",
+   "error": null
+  },
+  {
+   "path": "fonts/text.otf",
+   "url": "https://inside-a-clock.pages.dev/fonts/text.otf",
+   "status": 200,
+   "mime": "text/html",
+   "type": "Font",
+   "size": 3046,
+   "sha256": "080dd2d49c9408864d2fedba38562f901d4f3aeda3532075d6b729b79057face",
+   "error": null
+  },
+  {
+   "path": "index.html",
+   "url": "https://inside-a-clock.pages.dev/",
+   "status": 200,
+   "mime": "text/html",
+   "type": "Document",
+   "size": 3046,
+   "sha256": "080dd2d49c9408864d2fedba38562f901d4f3aeda3532075d6b729b79057face",
+   "error": null
+  },
+  {
+   "path": "scene.js",
+   "url": "https://inside-a-clock.pages.dev/scene.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script",
+   "size": 29984,
+   "sha256": "af0552bb34b81670451a087bea22ee1015d0865f242016195bde65075230c5b4",
+   "error": null
+  },
+  {
+   "path": "stops.js",
+   "url": "https://inside-a-clock.pages.dev/stops.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script",
+   "size": 7525,
+   "sha256": "a350fc1ec5261200a790f860f2602464eb6611e6f39c3180e6333d33f7ea82e9",
+   "error": null
+  },
+  {
+   "path": "styles.css",
+   "url": "https://inside-a-clock.pages.dev/styles.css",
+   "status": 200,
+   "mime": "text/css",
+   "type": "Stylesheet",
+   "size": 15723,
+   "sha256": "2d857138ecde5ae1aac83c1e8467267bfbd339dae629c2d8d48c4579de22c292",
+   "error": null
+  }
+ ],
+ "external": [],
+ "failures": [],
+ "filed_at": "2026-12-12",
+ "filed_into": "science-concepts/inside-a-clock"
+}

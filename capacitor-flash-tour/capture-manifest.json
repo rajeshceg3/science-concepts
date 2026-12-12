@@ -1,0 +1,71 @@
+{
+ "source_url": "https://capacitor-flash-tour.pages.dev/",
+ "final_url": "https://capacitor-flash-tour.pages.dev/",
+ "origin": "https://capacitor-flash-tour.pages.dev",
+ "captured_at": "2026-12-12T10:31:08.574Z",
+ "nav_error": null,
+ "dom_title": "The Capacitor Flash Tour",
+ "dom_html_sha256": "0fb43a9fe2bb4fffa43721b94e91ac532a6551c919f230261c4d9a7e895bd3fd",
+ "dom_html_bytes": 2764,
+ "text_len": 230,
+ "canvas": 1,
+ "doc_status": 200,
+ "page_errors": [],
+ "console_errors": [],
+ "files": [
+  {
+   "path": "index.html",
+   "url": "https://capacitor-flash-tour.pages.dev/",
+   "status": 200,
+   "mime": "text/html",
+   "type": "Document",
+   "size": 2333,
+   "sha256": "88857fcfd0be303cdc1d8334e7e8ed61d314fb140c2dacdd8cf719f20b673e4d",
+   "error": null
+  },
+  {
+   "path": "learning.js",
+   "url": "https://capacitor-flash-tour.pages.dev/learning.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script",
+   "size": 11304,
+   "sha256": "48a6948e301a1070f7ea4a3293cfd0194690afda9b82970652ff0e9dff45a9df",
+   "error": null
+  },
+  {
+   "path": "main.js",
+   "url": "https://capacitor-flash-tour.pages.dev/main.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script",
+   "size": 28411,
+   "sha256": "448d0ee578b7240e111d3db089f03c23fd2fa03488ec13902633a70bd8876020",
+   "error": null
+  },
+  {
+   "path": "model.js",
+   "url": "https://capacitor-flash-tour.pages.dev/model.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script",
+   "size": 501,
+   "sha256": "6ec9a207f0a36cfad88becbe0bec867b0ecdc6a66f36cc7802521924792fd655",
+   "error": null
+  },
+  {
+   "path": "styles.css",
+   "url": "https://capacitor-flash-tour.pages.dev/styles.css",
+   "status": 200,
+   "mime": "text/css",
+   "type": "Stylesheet",
+   "size": 10086,
+   "sha256": "380902be48aece61110793ffb04f6121a9108bde31be2b89c6463ac203fe0a3b",
+   "error": null
+  }
+ ],
+ "external": [],
+ "failures": [],
+ "filed_at": "2026-12-12",
+ "filed_into": "science-concepts/capacitor-flash-tour"
+}

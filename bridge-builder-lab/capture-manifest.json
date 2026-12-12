@@ -1,0 +1,61 @@
+{
+ "source_url": "https://bridge-builder-lab.pages.dev/",
+ "final_url": "https://bridge-builder-lab.pages.dev/",
+ "origin": "https://bridge-builder-lab.pages.dev",
+ "captured_at": "2026-12-12T10:31:06.804Z",
+ "nav_error": null,
+ "dom_title": "Bridge Builder",
+ "dom_html_sha256": "0b29adf27fff3c959856510428d8833f3105518852f24df855d7888f66f34e89",
+ "dom_html_bytes": 6006,
+ "text_len": 65,
+ "canvas": 0,
+ "doc_status": 200,
+ "page_errors": [],
+ "console_errors": [],
+ "files": [
+  {
+   "path": "app.js",
+   "url": "https://bridge-builder-lab.pages.dev/app.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script",
+   "size": 13943,
+   "sha256": "644553127691d625c4d3752dbf03f2b29743927e0140770362c9c84adc736cc5",
+   "error": null
+  },
+  {
+   "path": "index.html",
+   "url": "https://bridge-builder-lab.pages.dev/",
+   "status": 200,
+   "mime": "text/html",
+   "type": "Document",
+   "size": 2820,
+   "sha256": "8afc07bb1f289d4b680c1873b5fb47f087bd1b9ab74c55af0c0e8f1a09705d92",
+   "error": null
+  },
+  {
+   "path": "kit.js",
+   "url": "https://bridge-builder-lab.pages.dev/kit.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script",
+   "size": 5250,
+   "sha256": "cff7b738d161a29f32ba1881c71f01de280eb6d913fac3a99210d80ec8f89615",
+   "error": null
+  },
+  {
+   "path": "styles.css",
+   "url": "https://bridge-builder-lab.pages.dev/styles.css",
+   "status": 200,
+   "mime": "text/css",
+   "type": "Stylesheet",
+   "size": 10136,
+   "sha256": "73ec65b5f11f97af992030a5be3b8dff4a53214ff1f107b6f6dc75136fca1257",
+   "error": null
+  }
+ ],
+ "external": [],
+ "failures": [],
+ "filed_at": "2026-12-12",
+ "filed_into": "science-concepts/bridge-builder-lab"
+}

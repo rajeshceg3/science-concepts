@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How Tall, How Heavy</title>
+<meta name="description" content="A 3D playground about measuring: line things up, count equal steps, start at the zero end, and weigh instead of guessing.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header id="hud">
+  <h1 id="wordmark">How Tall, How Heavy</h1>
+  <nav id="corner" aria-label="Quiet controls">
+    <button id="btnReset" class="icon" aria-label="Start over">&#8634;</button>
+    <button id="btnTheme" class="icon" aria-label="Change theme">&#9681;</button>
+    <button id="btnInfo" class="icon" aria-label="About this playground">i</button>
+  </nav>
+</header>
+
+<main id="board">
+  <div id="stage-wrap">
+    <canvas id="scene" aria-label="A measuring bench with blocks, a pencil, paperclips and a balance"></canvas>
+  </div>
+  <section id="copy">
+    <h2 id="step-title">Which tower is taller?</h2>
+    <p id="step-copy">Two towers of blocks sit on the bench. Tap the taller one.</p>
+  </section>
+  <div id="answers" role="group" aria-label="Answers"></div>
+</main>
+
+<footer id="dock">
+  <div id="dots" aria-hidden="true"></div>
+  <button id="next"><span id="next-label">Start</span></button>
+</footer>
+
+<div id="sheet" hidden>
+  <div id="sheet-card" role="dialog" aria-modal="true" aria-label="About">
+    <h2>About this playground</h2>
+    <p>Measuring is comparing with something you agreed on. You line two things up, count equal steps, and say what the steps were. A number on its own says nothing: six of what?</p>
+    <h3>Where the pictures stretch the truth</h3>
+    <p class="honest">The blocks, the pencil and the paperclips are drawn big enough to count, and the paperclips are wider than real ones. The balance is slowed down so you can watch it tip. Everything here is one bench at one scale; real measuring tools are marked in millimetres and grams, far finer than anything you can see here.</p>
+    <h3>References</h3>
+    <p class="refs">
+      <a href="https://www.nist.gov/pml/owm" target="_blank" rel="noopener">NIST: Office of Weights and Measures</a><br>
+      <a href="https://www.bipm.org/en/measurement-units" target="_blank" rel="noopener">BIPM: Measurement units</a><br>
+      <a href="https://www.nctm.org/standards-and-positions/" target="_blank" rel="noopener">NCTM: Measurement standards</a>
+    </p>
+    <button id="sheet-close" class="pill">Close</button>
+  </div>
+</div>
+
+<script type="module" src="main.js"></script>
+</body>
+</html>

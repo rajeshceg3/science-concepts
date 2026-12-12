@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Boom or Ooze</title>
+<meta name="description" content="Why does one volcano pour slow rivers of lava while another blasts ash into the sky? Set the magma and find out.">
+<meta name="theme-color" content="#F4EBDD">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%237A4A3A%27/%3E%3Cpath d=%27M6 26 L13 10 L19 10 L26 26 Z%27 fill=%27%23503A2E%27/%3E%3Cpath d=%27M13 10 L19 10 L17 14 L15 14 Z%27 fill=%27%23FFB14E%27/%3E%3Ccircle cx=%2716%27 cy=%276%27 r=%272.4%27 fill=%27%23FFD36B%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main id="app">
+  <section id="stage">
+    <div id="prog" role="progressbar" aria-label="Lesson progress" aria-valuemin="1" aria-valuemax="10" aria-valuenow="1"></div>
+    <div id="rail" aria-hidden="true"></div>
+    <svg id="scene" viewBox="0 0 400 480" preserveAspectRatio="xMidYMax meet" role="img" aria-label="A volcano cut open so you can see the magma chamber deep below and the channel up to the crater">
+      <defs>
+        <linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="stSky0"/><stop offset="1" class="stSky1"/></linearGradient>
+        <linearGradient id="gRock" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="stR0"/><stop offset="1" class="stR1"/></linearGradient>
+        <radialGradient id="gMagma" cx=".5" cy=".42" r=".75"><stop offset="0" class="stM0"/><stop offset=".62" class="stM1"/><stop offset="1" class="stM2"/></radialGradient>
+        <radialGradient id="gSun"><stop offset="0" stop-color="#FFF6D2" stop-opacity="1"/><stop offset=".45" stop-color="#FFE9A8" stop-opacity=".55"/><stop offset="1" stop-color="#FFD36B" stop-opacity="0"/></radialGradient>
+        <linearGradient id="gLava" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="stL0"/><stop offset="1" class="stL1"/></linearGradient>
+      </defs>
+      <rect id="bg" x="-600" y="-1200" width="1600" height="3000" fill="url(#gSky)"/>
+      <g id="gStatic"></g>
+      <g id="gWater"></g>
+      <g id="gBadges"></g>
+    </svg>
+    <button id="hit" aria-label="Tap the marked spot"></button>
+    <button id="theme-btn" type="button" aria-pressed="false" aria-label="Dark mode"><svg class="moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button>
+    <button id="about-btn" type="button" aria-haspopup="dialog">About</button>
+  </section>
+  <section id="panel">
+    <h1 id="cap"></h1>
+    <div id="slot"><div id="lab">
+      <div class="ctl"><span class="end">Runny</span><input id="sV" type="range" min="0" max="100" value="22" aria-label="Magma thickness, runny to thick"><span class="end">Thick</span></div>
+      <div class="ctl"><span class="end">Still</span><input id="sG" type="range" min="0" max="100" value="70" aria-label="Gas in the magma, still to fizzy"><span class="end">Fizzy</span></div>
+      <button id="erupt" type="button">Erupt</button>
+    </div><div id="picks" role="group" aria-label="Choices"></div><p id="coach"></p><div id="hint" role="status"></div></div>
+    <div id="dock">
+      <button id="back" aria-label="Back one card" aria-disabled="true" class="notready"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button id="next" hidden><span class="lbl">Next</span></button>
+      <button id="reset" aria-label="Start again"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+    </div>
+  </section>
+</main>
+<div id="about" role="dialog" aria-modal="true" aria-labelledby="about-h" hidden>
+<div class="box" tabindex="-1">
+<div class="hd"><h2 id="about-h">About</h2><button id="about-x" type="button">Close</button></div>
+<div class="bd">
+<p>A short look at why one volcano pours slow rivers of lava while another blasts ash sky high: it comes down to how runny the magma is and how much gas it carries.</p>
+<h3>Sources</h3>
+<ul>
+<li><a class="src-link" href="https://www.usgs.gov/programs/volcano-hazards" target="_blank" rel="noopener"><b>Volcanoes</b> USGS Volcano Hazards Program</a></li>
+<li><a class="src-link" href="https://www.nps.gov/subjects/volcanoes/eruptions.htm" target="_blank" rel="noopener"><b>Eruptions</b> National Park Service, How Volcanoes Erupt</a></li>
+<li><a class="src-link" href="https://volcano.si.edu/" target="_blank" rel="noopener"><b>Activity</b> Smithsonian, Global Volcanism Program</a></li>
+</ul>
+<h3>Made by</h3>
+<p>Built as a small visual lesson. The volcano is a drawing, and the eruption sizes are illustrative, not measured from any real event.</p>
+</div>
+</div>
+</div>
+<script src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+{
+ "source_url": "https://a-home-for-everything.pages.dev/",
+ "final_url": "https://a-home-for-everything.pages.dev/",
+ "origin": "https://a-home-for-everything.pages.dev",
+ "captured_at": "2026-12-12T10:30:56.633Z",
+ "nav_error": null,
+ "dom_title": "A Home for Everything",
+ "dom_html_sha256": "5819fe49660690fbab22d0bdb4a81e4720e05747c20ea82bcf8dd5f0e3d468bc",
+ "dom_html_bytes": 8642,
+ "text_len": 104,
+ "canvas": 0,
+ "doc_status": 200,
+ "page_errors": [],
+ "console_errors": [],
+ "files": [
+  {
+   "path": "app.js",
+   "url": "https://a-home-for-everything.pages.dev/app.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script",
+   "size": 16150,
+   "sha256": "016578b3df9c2db8166ca524f3c13c10e47d5869dc9c633e36a9331423895365",
+   "error": null
+  },
+  {
+   "path": "index.html",
+   "url": "https://a-home-for-everything.pages.dev/",
+   "status": 200,
+   "mime": "text/html",
+   "type": "Document",
+   "size": 2845,
+   "sha256": "7bfdb057d75636fc185eaeb56ed8497829faba8b3f60070840b4c5e74740a2cf",
+   "error": null
+  },
+  {
+   "path": "kit.js",
+   "url": "https://a-home-for-everything.pages.dev/kit.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script",
+   "size": 5250,
+   "sha256": "f4a5524607d9e8c5d71ac11bb8f58713cda1f93be55ccc5b0a52bc127bf4d4bf",
+   "error": null
+  },
+  {
+   "path": "styles.css",
+   "url": "https://a-home-for-everything.pages.dev/styles.css",
+   "status": 200,
+   "mime": "text/css",
+   "type": "Stylesheet",
+   "size": 10136,
+   "sha256": "73ec65b5f11f97af992030a5be3b8dff4a53214ff1f107b6f6dc75136fca1257",
+   "error": null
+  }
+ ],
+ "external": [],
+ "failures": [],
+ "filed_at": "2026-12-12",
+ "filed_into": "science-concepts/a-home-for-everything"
+}

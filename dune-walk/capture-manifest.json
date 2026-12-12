@@ -1,0 +1,51 @@
+{
+ "source_url": "https://dune-walk.pages.dev/",
+ "final_url": "https://dune-walk.pages.dev/",
+ "origin": "https://dune-walk.pages.dev",
+ "captured_at": "2026-12-12T10:32:47.458Z",
+ "nav_error": null,
+ "dom_title": "How a Dune Walks",
+ "dom_html_sha256": "b2d971ba35df6edcb9667359dcba7735034825bed4f14a010fe3c2783002bd67",
+ "dom_html_bytes": 16578,
+ "text_len": 61,
+ "canvas": 0,
+ "doc_status": 200,
+ "page_errors": [],
+ "console_errors": [],
+ "files": [
+  {
+   "path": "index.html",
+   "url": "https://dune-walk.pages.dev/",
+   "status": 200,
+   "mime": "text/html",
+   "type": "Document",
+   "size": 4733,
+   "sha256": "7b0d6e0cb23ef6f583034b5f6f214b186309ceec5a052e8f7122a00fd96ca398",
+   "error": null
+  },
+  {
+   "path": "main.js",
+   "url": "https://dune-walk.pages.dev/main.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script",
+   "size": 17575,
+   "sha256": "212de555ce5c2bdfb3edd73d2dfb6b2374c1ea811ba02dcef9f0e01d584cd38b",
+   "error": null
+  },
+  {
+   "path": "styles.css",
+   "url": "https://dune-walk.pages.dev/styles.css",
+   "status": 200,
+   "mime": "text/css",
+   "type": "Stylesheet",
+   "size": 16666,
+   "sha256": "b0de59d436da616491465fb6318c5e1d40c5a6f17c2920021f1f2908e21280c5",
+   "error": null
+  }
+ ],
+ "external": [],
+ "failures": [],
+ "filed_at": "2026-12-12",
+ "filed_into": "science-concepts/dune-walk"
+}

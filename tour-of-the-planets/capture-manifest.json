@@ -1,0 +1,61 @@
+{
+ "source_url": "https://tour-of-the-planets.pages.dev/",
+ "final_url": "https://tour-of-the-planets.pages.dev/",
+ "origin": "https://tour-of-the-planets.pages.dev",
+ "captured_at": "2026-12-12T10:41:52.834Z",
+ "nav_error": null,
+ "dom_title": "A Tour of the Planets",
+ "dom_html_sha256": "4083bf444487fe350b1d71be8f4eea695b49e2fc56cdd8f10584595795fbd1ff",
+ "dom_html_bytes": 5954,
+ "text_len": 97,
+ "canvas": 0,
+ "doc_status": 200,
+ "page_errors": [],
+ "console_errors": [],
+ "files": [
+  {
+   "path": "app.js",
+   "url": "https://tour-of-the-planets.pages.dev/app.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script",
+   "size": 11391,
+   "sha256": "c56ba8ca71df22f47e6e224882e4912b57c33492a4201645961ad502a35d1105",
+   "error": null
+  },
+  {
+   "path": "index.html",
+   "url": "https://tour-of-the-planets.pages.dev/",
+   "status": 200,
+   "mime": "text/html",
+   "type": "Document",
+   "size": 3234,
+   "sha256": "34b2cacc66349fd664546d8521a3424041c2d6ec186482b1a45fd475ecdf16ed",
+   "error": null
+  },
+  {
+   "path": "kit.js",
+   "url": "https://tour-of-the-planets.pages.dev/kit.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script",
+   "size": 5250,
+   "sha256": "fd6e287279c122148f75b8c37330a648a8d0009302ca2679b5b61671d8eac776",
+   "error": null
+  },
+  {
+   "path": "styles.css",
+   "url": "https://tour-of-the-planets.pages.dev/styles.css",
+   "status": 200,
+   "mime": "text/css",
+   "type": "Stylesheet",
+   "size": 10378,
+   "sha256": "72d45934010a2ca787d4c88355f42ab93a543cc0e256a00e168e61b1da5486f8",
+   "error": null
+  }
+ ],
+ "external": [],
+ "failures": [],
+ "filed_at": "2026-12-12",
+ "filed_into": "science-concepts/tour-of-the-planets"
+}

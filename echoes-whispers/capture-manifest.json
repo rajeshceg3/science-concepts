@@ -1,0 +1,71 @@
+{
+ "source_url": "https://echoes-whispers.pages.dev/",
+ "final_url": "https://echoes-whispers.pages.dev/",
+ "origin": "https://echoes-whispers.pages.dev",
+ "captured_at": "2026-12-12T10:33:35.728Z",
+ "nav_error": null,
+ "dom_title": "Echoes and Whispers",
+ "dom_html_sha256": "1233738e12a1dc39a9eb6bb6b5dbd090512612006ce68d81450af4af923c8035",
+ "dom_html_bytes": 4094,
+ "text_len": 267,
+ "canvas": 1,
+ "doc_status": 200,
+ "page_errors": [],
+ "console_errors": [],
+ "files": [
+  {
+   "path": "app.js",
+   "url": "https://echoes-whispers.pages.dev/app.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script",
+   "size": 27749,
+   "sha256": "7e6b3f863b57ffe73ca9d209a4e6231c72863c231797266b185d2966e891a96e",
+   "error": null
+  },
+  {
+   "path": "index.html",
+   "url": "https://echoes-whispers.pages.dev/",
+   "status": 200,
+   "mime": "text/html",
+   "type": "Document",
+   "size": 2769,
+   "sha256": "59ad504c9e4d5c01248e8051df3038d5223a8286ebd85ee9e9bccfb5d885decf",
+   "error": null
+  },
+  {
+   "path": "kit.js",
+   "url": "https://echoes-whispers.pages.dev/kit.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script",
+   "size": 5196,
+   "sha256": "3c49f313d0c3f2cffba774633b3d6475990bcd74ca3dd557fe511c634b3b1ef7",
+   "error": null
+  },
+  {
+   "path": "styles.css",
+   "url": "https://echoes-whispers.pages.dev/styles.css",
+   "status": 200,
+   "mime": "text/css",
+   "type": "Stylesheet",
+   "size": 8177,
+   "sha256": "cc8aaeb006f61aef160a334237668016b02bcd32620763bf53b20ec5c8a61dcd",
+   "error": null
+  },
+  {
+   "path": "three-local.js",
+   "url": "https://echoes-whispers.pages.dev/three-local.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script",
+   "size": 669884,
+   "sha256": "170c6789f43217c96b3170f4b42fafe135de7f7cd48497a4218f9757ee1d49fa",
+   "error": null
+  }
+ ],
+ "external": [],
+ "failures": [],
+ "filed_at": "2026-12-12",
+ "filed_into": "science-concepts/echoes-whispers"
+}

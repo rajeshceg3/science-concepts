@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Echoes and Whispers</title>
+<meta name="description" content="Shout into a canyon and hear it come back. Move the cliff, hang a blanket, whisper and shout, and follow a bat's echo to find out how sound bounces.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23123a52'/%3E%3Cpath d='M9 16a7 7 0 0 1 14 0M5 16a11 11 0 0 1 22 0' fill='none' stroke='%2358d6ff' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='16' r='2.6' fill='%23ffb454'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="stage" aria-label="A little canyon valley with a child, a cliff wall and sound waves"></div>
+<div id="labels" aria-hidden="true"></div>
+<header id="hud">
+  <div id="wordmark">Echoes and Whispers</div>
+  <nav aria-label="Quiet controls">
+    <button id="btnSound" type="button" aria-pressed="false" aria-label="Sound is off. Turn sound on" title="Sound"></button>
+    <button id="btnTheme" type="button" aria-label="Color mode" title="Light or dark"></button>
+    <button id="btnInfo" type="button" aria-haspopup="dialog" aria-label="About this lesson" title="About"></button>
+  </nav>
+</header>
+<footer id="dock">
+  <div id="progress" role="img" aria-label="Step 1 of 5"></div>
+  <div id="callout" aria-live="polite"></div>
+  <div id="ctlrow"><input id="ctl" type="range" min="0" max="100" step="1" value="0" aria-label="Control"><div id="hint"></div></div>
+  <div id="bottom">
+    <div id="actions">
+      <button id="btnBack" type="button" aria-label="Back">Back</button>
+      <button id="btnNext" type="button">Next</button>
+    </div>
+    <div id="finale" class="gone">
+      <a id="btnMap" href="https://wonder-atlas.pages.dev/">Back to the map</a>
+      <button id="btnAgain" type="button">Play again</button>
+    </div>
+  </div>
+</footer>
+<div id="sheet" hidden>
+  <section id="sheetCard" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+    <div id="sheetBody">
+      <h1 id="aboutTitle" tabindex="-1">Sound is a push that travels.</h1>
+      <p>When you shout, your voice pushes the air. The push spreads out as a sound wave, at about 340 metres every second.</p>
+      <p>A hard, smooth wall bounces the wave back as an echo. Soft things like blankets soak it up. Times here are simplified, and the bat scene is slowed down 100 times.</p>
+    </div>
+    <button id="btnCloseSheet" type="button">Close</button>
+  </section>
+</div>
+<script src="three-local.js"></script>
+<script src="kit.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

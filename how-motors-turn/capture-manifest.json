@@ -1,0 +1,51 @@
+{
+ "source_url": "https://how-motors-turn.pages.dev/",
+ "final_url": "https://how-motors-turn.pages.dev/",
+ "origin": "https://how-motors-turn.pages.dev",
+ "captured_at": "2026-12-12T10:38:03.595Z",
+ "nav_error": null,
+ "dom_title": "How a Motor Spins",
+ "dom_html_sha256": "e5a19900930b15d0c891b13d053f8b5823dea83deaba860af03d1e3327cf03bf",
+ "dom_html_bytes": 22484,
+ "text_len": 67,
+ "canvas": 0,
+ "doc_status": 200,
+ "page_errors": [],
+ "console_errors": [],
+ "files": [
+  {
+   "path": "index.html",
+   "url": "https://how-motors-turn.pages.dev/",
+   "status": 200,
+   "mime": "text/html",
+   "type": "Document",
+   "size": 18466,
+   "sha256": "4075aa8d401da36c0ed3a9a85698d866f706498b3259f5f77bc8c774efe42d09",
+   "error": null
+  },
+  {
+   "path": "main.js",
+   "url": "https://how-motors-turn.pages.dev/main.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script",
+   "size": 36161,
+   "sha256": "46f2f2589ff6a40714b21ed13717428ca3d3267386ce89964ba0f6df6a214803",
+   "error": null
+  },
+  {
+   "path": "styles.css",
+   "url": "https://how-motors-turn.pages.dev/styles.css",
+   "status": 200,
+   "mime": "text/css",
+   "type": "Stylesheet",
+   "size": 24343,
+   "sha256": "f5621f99eabe5f291d0ca04b1bd65db9c0922f5fe729b1723c81acb9d78db1f1",
+   "error": null
+  }
+ ],
+ "external": [],
+ "failures": [],
+ "filed_at": "2026-12-12",
+ "filed_into": "science-concepts/how-motors-turn"
+}

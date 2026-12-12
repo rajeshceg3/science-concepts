@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tunnels Under the Moon</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='%23e8ddc4'/%3E%3Ccircle cx='9' cy='10' r='2.4' fill='%23c9b98f'/%3E%3Ccircle cx='15' cy='15' r='1.7' fill='%23c9b98f'/%3E%3C/svg%3E">
+<style>
+:root{
+  --accent:#b4432f;
+  --accent-deep:#8e3221;
+  --accent-ink:#fdf3ee;
+  --amber:#c98a2d;
+  --paper:#f2ecdc; --plate:#f9f5e9; --plate-edge:#d8cfae;
+  --ink:#22303e; --ink-soft:#5a6a78;
+  --star:#22303e; --grid:#e2dac2; --hill:#cfd8c9; --hill-hi:#dde5d6;
+  --ground:#d9d2ba; --ground2:#c9c0a4; --strata:#b8ae90;
+  --scrim:rgba(34,48,62,.4);
+  --serif:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,'Times New Roman',serif;
+  --sans:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+html.dark{
+  --paper:#0c1524; --plate:#101d33; --plate-edge:#22385c;
+  --ink:#dfe8f2; --ink-soft:#8ba0b8;
+  --star:#dfe8f2; --grid:#1a2c4a; --hill:#0a1a10; --hill-hi:#10281e;
+  --ground:#131f36; --ground2:#0e1830; --strata:#22385c;
+  --amber:#e0a94e;
+  --accent:#e06a50; --accent-deep:#b4432f; --accent-ink:#1a0d08;
+  --scrim:rgba(223,232,242,.35);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:var(--paper)}
+body{font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased}
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+/* ---------- progress rail ---------- */
+#rail{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:6;pointer-events:none;background:rgba(249,245,233,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:999px;padding:3px 12px}
+html.dark #rail{background:rgba(16,29,51,.65)}
+#rail .track{fill:none;stroke:var(--ink-soft);stroke-width:1.5;opacity:.35}
+#rail .lit{fill:none;stroke:var(--amber);stroke-width:2.5;stroke-linecap:round;transition:stroke-dashoffset .6s ease}
+#rail .node{fill:var(--plate);stroke:var(--ink-soft);stroke-width:1.6;opacity:.85;transition:opacity .3s,stroke .3s,fill .3s,transform .3s}
+#rail .glyph{fill:none;stroke:var(--ink-soft);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.8;transition:opacity .3s,stroke .3s}
+#rail g.now .node{stroke:var(--amber);transform:scale(1.25)}
+#rail g.now .glyph{stroke:var(--amber);opacity:1}
+#rail g.done .node{fill:var(--amber);stroke:var(--amber);opacity:.9}
+#rail g.done .glyph{stroke:var(--plate);opacity:1}
+/* ---------- caption + dock ---------- */
+#ui{position:fixed;inset:auto 0 0 0;z-index:7;display:flex;flex-direction:column;align-items:center;gap:12px;
+  padding:0 16px calc(26px + env(safe-area-inset-bottom));pointer-events:none}
+#ui>*{pointer-events:auto}
+#cap{max-width:620px;width:fit-content;text-align:center;color:var(--ink);
+  background:var(--plate);box-shadow:0 8px 28px rgba(20,30,44,.3);
+  border-radius:18px;padding:12px 20px;transition:opacity .45s ease,transform .45s cubic-bezier(.34,1.56,.64,1)}
+#cap.hide{opacity:0;transform:translateY(14px);pointer-events:none}
+#cap.top{position:fixed;top:calc(66px + env(safe-area-inset-top));bottom:auto;left:50%;transform:translateX(-50%);width:min(560px,calc(92vw - 8px));max-width:92vw}
+#cap.top.hide{transform:translateX(-50%) translateY(-12px)}
+@media (max-height:420px){
+  #cap.side{top:auto;bottom:118px;left:14px;right:auto;transform:none;width:auto;max-width:46vw}
+  #cap.side.hide{transform:translateY(-12px)}
+}
+#cap h1{font-family:var(--serif);font-weight:600;font-size:clamp(34px,7.5vw,76px);line-height:1.04;letter-spacing:-.01em}
+#cap h1 em{font-style:italic;color:var(--accent)}
+#cap p{font-size:clamp(15px,2.4vw,18px);line-height:1.45;margin-top:6px;color:var(--ink)}
+#cap p:only-child{margin-top:0}
+#cap .btn{margin-top:8px}
+#cap .big{font-family:var(--serif);font-style:italic;font-size:clamp(17px,2.8vw,21px)}
+#cap .tnote{font-size:14.5px;margin-top:6px;font-style:normal;color:var(--ink-soft)}
+#dock{display:flex;gap:12px;align-items:center;min-height:52px}
+.btn{appearance:none;border:0;border-radius:999px;font-family:var(--sans);font-weight:600;font-size:17px;
+  min-height:44px;min-width:44px;padding:0 22px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  transition:transform .18s cubic-bezier(.34,1.56,.64,1),opacity .3s ease,background .25s ease}
+.btn:active{transform:scale(.94)}
+.btn.next{background:var(--accent);color:var(--accent-ink);box-shadow:0 4px 18px rgba(180,67,47,.35)}
+.btn.next:hover{background:var(--accent-deep)}
+.btn.ghost{background:rgba(20,34,52,.72);color:var(--plate);border:1.5px solid rgba(249,245,233,.75)}
+html.dark .btn.ghost{background:rgba(223,232,242,.14);color:var(--ink)}
+.btn.quiet{background:var(--plate);color:var(--ink);text-decoration:none;border-radius:999px;font-weight:600;min-height:44px;min-width:44px;padding:0 16px;box-shadow:0 2px 10px rgba(20,30,44,.25)}
+/* ---------- theme + count ---------- */
+#themeBtn{position:fixed;top:calc(10px + env(safe-area-inset-top));left:14px;z-index:8;width:44px;height:44px;border-radius:50%;border:0;
+  background:rgba(20,34,52,.3);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  border:1.5px solid rgba(249,245,233,.45);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+#themeBtn svg{width:22px;height:22px;fill:var(--plate)}
+html.dark #themeBtn{background:rgba(223,232,242,.15);border-color:rgba(223,232,242,.3)}
+/* ---------- sources sheet ---------- */
+#sheetWrap{position:fixed;inset:0;z-index:20;display:none;align-items:flex-end;justify-content:center;background:rgba(10,18,30,.5)}
+#sheetWrap.open{display:flex}
+#sheet{position:relative;width:min(560px,100%);max-height:74vh;overflow:auto;background:var(--plate);color:var(--ink);
+  border-radius:20px 20px 0 0;padding:26px 24px 34px;box-shadow:0 -10px 40px rgba(0,0,0,.35)}
+#sheet h2{font-family:var(--serif);font-size:24px;margin-bottom:12px}
+#sheet li{margin:0 0 12px 18px;font-size:15px;line-height:1.5}
+#sheet a{color:var(--accent)}
+#sheetClose{margin-top:8px;width:100%}
+#sheetX{position:absolute;top:8px;right:8px;width:44px;height:44px;margin:0;border-radius:50%;border:0;background:transparent;color:inherit;font-size:22px;cursor:pointer;line-height:1;opacity:.75}
+/* ---------- scene art ---------- */
+.star{fill:var(--star)}
+.spike{stroke:var(--star);stroke-width:1.1;opacity:.75;stroke-linecap:round}
+.lbl{opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .55s ease,transform .55s cubic-bezier(.34,1.56,.64,1),visibility 0s .6s}
+.lbl.in{opacity:1;visibility:visible;transform:translateY(0);transition:opacity .55s ease,transform .55s cubic-bezier(.34,1.56,.64,1)}
+.lbl text{font-family:var(--serif);font-style:italic;font-size:24px;fill:var(--ink)}
+.lbl line{stroke:var(--ink);stroke-width:2.6;opacity:.75;stroke-linecap:round}
+.plate2{fill:var(--plate);stroke:rgba(34,48,62,.18);stroke-width:1}
+html.dark .plate2{fill:#101d33;stroke:rgba(223,232,242,.2)}
+#scene.wide .lbl text{font-size:34px}
+#scene.wide .lbl line{stroke-width:3}
+.pencil{fill:none;stroke:var(--accent);stroke-width:4;stroke-linecap:round;opacity:.92}
+.strike{stroke:var(--ink-soft);stroke-width:3;stroke-linecap:round;opacity:.85}
+.flag{fill:none;stroke:var(--amber);stroke-width:3;stroke-dasharray:7 6;opacity:0;transition:opacity .5s ease}
+.flag.on{opacity:1}
+#tubeG{opacity:0;transition:opacity 1.2s ease .2s}
+#tubeG.on{opacity:1}
+#rays{opacity:0;transition:opacity .8s ease}
+#rays.on{opacity:1}
+#rays line{stroke:var(--amber);stroke-width:3;stroke-linecap:round;stroke-dasharray:6 10;animation:raysfall 1.6s linear infinite}
+@keyframes raysfall{to{stroke-dashoffset:-16}}
+#orbG{opacity:0;transition:opacity .5s ease;pointer-events:none}
+#orbG.on{opacity:1}
+#gravTrace{fill:none;stroke:var(--accent);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+#orbLine,#scanBase,#gravTrace{pointer-events:none}
+#scanBase{stroke:var(--ink-soft);stroke-width:2;stroke-dasharray:2 8;opacity:.5}
+#shieldArc{opacity:0;transition:opacity 1s ease .5s}
+#shieldArc.on{opacity:.9}
+#baseG{opacity:0;transition:opacity 1s ease .8s}
+#baseG.on{opacity:1}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important}
+}
+@media (min-width:760px){
+  #ui{padding-bottom:34px}
+}
+@media (max-width:400px){
+  #dock{flex-wrap:wrap;justify-content:center;gap:6px 10px}
+}
+@media (max-width:360px){
+  .btn{font-size:15px;padding:0 14px}
+}
+@media (max-height:420px){
+  #cap{position:fixed;top:calc(50px + env(safe-area-inset-top));bottom:auto;left:50%;transform:translateX(-50%);max-width:86vw;padding:7px 14px}
+  #cap.hide{transform:translateX(-50%) translateY(-12px)}
+  #cap h1{font-size:23px}
+  #cap p{font-size:14.5px;margin-top:3px}
+  #cap .big{font-size:15px}
+  #cap .tnote{font-size:14px}
+  #dock{min-height:44px}
+  #ui{align-items:flex-end;padding-right:14px}
+  .btn{min-height:44px;font-size:15px;padding:0 18px}
+}
+</style>
+</head>
+<body>
+<svg id="scene" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-label="A cross-section of the Moon: sky above, rock below, and a tunnel hidden under the surface.">
+  <defs>
+    <linearGradient id="groundG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" style="stop-color:var(--ground)"/>
+      <stop offset="1" style="stop-color:var(--ground2)"/>
+    </linearGradient>
+  </defs>
+  <rect id="sky" x="0" y="0" width="1600" height="1000" fill="var(--paper)"/>
+  <g id="stars"></g>
+  <g id="earthG">
+    <circle cx="1240" cy="170" r="26" fill="var(--hill-hi)" stroke="var(--ink-soft)" stroke-width="2"/>
+    <path d="M1224,162 q10,-8 22,-4 M1228,180 q14,4 26,-6" fill="none" stroke="var(--ink-soft)" stroke-width="2" opacity=".6"/>
+  </g>
+  <g id="rays"></g>
+  <g id="ground"></g>
+  <g id="rille" fill="none" stroke="var(--strata)" stroke-width="5" stroke-linecap="round" opacity=".8"></g>
+  <g id="tubeG">
+    <ellipse id="tubeVoid" cx="1080" cy="650" rx="250" ry="95" fill="var(--paper)" stroke="var(--ink-soft)" stroke-width="3" stroke-dasharray="10 8"/>
+    <path id="tubeRoof" d="" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+    <g id="baseG">
+      <path id="baseDome" d="" fill="var(--plate)" stroke="var(--ink)" stroke-width="3"/>
+      <rect id="baseDoor" x="0" y="0" width="14" height="20" rx="4" fill="var(--ink)"/>
+    </g>
+  </g>
+  <g id="pencilG"></g>
+  <g id="shieldArc">
+    <path d="" fill="none" stroke="var(--amber)" stroke-width="5" stroke-linecap="round" stroke-dasharray="14 10"/>
+  </g>
+  <rect id="scanHit" x="0" y="0" width="0" height="0" fill="rgba(0,0,0,0)" style="cursor:ew-resize"/>
+  <g id="cands"></g>
+  <g id="orbG">
+    <line id="scanBase" x1="0" y1="0" x2="0" y2="0"/>
+    <polyline id="gravTrace" points=""/>
+    <line id="orbLine" x1="0" y1="0" x2="0" y2="0" stroke="var(--ink-soft)" stroke-width="2.5" stroke-dasharray="5 7" opacity=".7"/>
+    <g id="orb">
+      <rect x="-16" y="-8" width="32" height="16" rx="5" fill="var(--plate)" stroke="var(--ink)" stroke-width="3"/>
+      <rect x="-40" y="-5" width="18" height="10" rx="2" fill="var(--amber)" stroke="var(--ink)" stroke-width="2.5"/>
+      <rect x="22" y="-5" width="18" height="10" rx="2" fill="var(--amber)" stroke="var(--ink)" stroke-width="2.5"/>
+      <circle cx="0" cy="0" r="3.5" fill="var(--accent)"/>
+    </g>
+  </g>
+  <g id="labels">
+    <g class="lbl" id="lb1"><text x="820" y="545" text-anchor="middle">about 330 feet down</text><line x1="820" y1="570" x2="820" y2="590"/></g>
+    <g class="lbl" id="lb2"><text x="820" y="800" text-anchor="middle">up to 1.2 miles wide</text><line x1="820" y1="775" x2="820" y2="748"/></g>
+    <g class="lbl" id="lb3"><text x="1120" y="545" text-anchor="middle">roof still standing</text><line x1="1100" y1="570" x2="985" y2="600"/></g>
+  </g>
+</svg>
+
+<div id="rail" aria-hidden="true"><svg id="railSvg" width="228" height="30" viewBox="0 0 228 30">
+  <line class="track" x1="16" y1="15" x2="212" y2="15"/>
+  <line class="lit" id="railLit" x1="16" y1="15" x2="212" y2="15" stroke-dasharray="200" stroke-dashoffset="200"/>
+</svg></div>
+<button id="themeBtn" aria-label="Toggle dark mode"></button>
+<div id="ui">
+  <div id="cap" class="hide" aria-live="polite"></div>
+  <div id="dock" role="group" aria-label="Actions"></div>
+</div>
+<div id="sheetWrap">
+  <div id="sheet" role="dialog" aria-label="Sources">
+    <button id="sheetX" aria-label="Close sources">&times;</button>
+    <h2>Sources</h2>
+    <ul>
+      <li>Victor Tangermann, "Scientists Find New Evidence of Enormous Tunnels Under Surface of Moon," Futurism, Nov 30 / Dec 1, 2026. <a href="https://futurism.com/space/scientists-evidence-enormous-tunnels-moon" target="_blank" rel="noopener">futurism.com/space/scientists-evidence-enormous-tunnels-moon</a></li>
+      <li>J. M. Losarcos &amp; A. Dombard (University of Illinois), paper in an upcoming issue of <em>Icarus</em>: four strong lava-tube candidates up to 1.2 miles across, about 330 feet down, found by cross-referencing NASA's May 2025 lunar gravity model with topography and Lunar Reconnaissance Orbiter readings.</li>
+      <li>Earlier gravity models from NASA's GRAIL mission had suggested tubes up to 5.6 miles wide, too wide for a roof to hold itself up. The new model keeps only mechanically plausible tubes.</li>
+      <li>The authors' own caution: these are candidate detections, not definitive confirmations. Someone has to go down there, or send a robot, to know for sure.</li>
+    </ul>
+    <button id="sheetClose" class="btn quiet">Close</button>
+  </div>
+</div>
+
+<script>
+'use strict';
+var RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function $(id){return document.getElementById(id);}
+function el(name,attrs,parent){var e=document.createElementNS('http://www.w3.org/2000/svg',name);for(var k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+var svg=$('scene');
+var state={i:0};
+var curMode='wide';
+var found=false, confirmed=false, scanOn=false, dragging=false;
+var dwell=0, lastT=0, parkTimer=null, visited={l:false,r:false};
+var tracePts={};
+var curZone='';
+
+/* ---------- per-mode geometry (svg units) ---------- */
+var MT={
+  narrow:{x0:520,x1:880,c:700,w:70,surfY:470,traceY:412,orbY:440,hitY:400,
+    tube:{x:820,y:690,rx:100,ry:70},
+    A:{x:560,y:464},B:{x:820,y:464},w3:58,
+    earth:{x:845,y:150},
+    lb1:[800,565,'middle',0,0,845,624,'about 330 feet down'],
+    lb2:[615,772,'middle',0,0,775,750,'up to 1.2 miles wide'],
+    lb3:[590,650,'middle',0,0,735,648,'roof still standing']},
+  wide:{x0:400,x1:1240,c:820,w:90,surfY:430,traceY:372,orbY:290,hitY:255,
+    tube:{x:1080,y:650,rx:250,ry:95},
+    A:{x:560,y:424},B:{x:1080,y:424},w3:70,
+    earth:{x:1240,y:170},
+    lb1:[820,545,'middle',0,0,1000,580,'about 330 feet down'],
+    lb2:[1080,810,'middle',0,0,1080,752,'up to 1.2 miles wide'],
+    lb3:[1350,560,'middle',0,0,1215,610,'roof still standing']},
+  short:{x0:450,x1:1150,c:800,w:80,surfY:440,traceY:392,orbY:150,hitY:160,
+    tube:{x:1000,y:568,rx:140,ry:55},
+    A:{x:600,y:434},B:{x:1000,y:434},w3:60,
+    earth:{x:1290,y:180},
+    lb1:[1218,599,'middle',0,0,1087,525,'about 330 feet down'],
+    lb2:[643,587,'middle',0,0,865,568,'up to 1.2 miles wide'],
+    lb3:[1210,506,'middle',0,0,1130,588,'roof still standing']}
+};
+function M(){return MT[curMode]||MT.wide;}
+
+/* ---------- stars ---------- */
+(function(){
+  var g=$('stars'),seed=20261201;
+  function rnd(){seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff;}
+  for(var i=0;i<70;i++){
+    var x=rnd()*1600,y=rnd()*380+10;
+    if(rnd()<0.2){el('path',{d:'M'+x+','+(y-6)+' L'+x+','+(y+6)+' M'+(x-6)+','+y+' L'+(x+6)+','+y,'class':'spike'},g);}
+    else el('circle',{cx:x.toFixed(0),cy:y.toFixed(0),r:(rnd()*2+0.8).toFixed(1),'class':'star',opacity:(0.35+rnd()*0.55).toFixed(2)},g);
+  }
+})();
+
+/* ---------- ground, surface, rille, rays ---------- */
+function buildGround(){
+  var m=M(),g=$('ground');g.innerHTML='';
+  var vb=svg.viewBox.baseVal;
+  var x0=vb.x-10,x1=vb.x+vb.width+10,sy=m.surfY;
+  var d='M'+x0+','+(sy+18)+' Q'+(x0+(x1-x0)*0.2)+','+(sy-6)+' '+(x0+(x1-x0)*0.38)+','+(sy+10)+
+        ' T'+(x0+(x1-x0)*0.72)+','+(sy+4)+' T'+x1+','+(sy+14)+
+        ' L'+x1+','+(vb.y+vb.height+10)+' L'+x0+','+(vb.y+vb.height+10)+' Z';
+  el('path',{d:d,fill:'url(#groundG)'},g);
+  for(var i=1;i<=3;i++){
+    el('path',{d:'M'+x0+','+(sy+90*i)+' Q'+(x0+(x1-x0)*0.3)+','+(sy+90*i-14)+' '+(x0+(x1-x0)*0.6)+','+(sy+90*i+8)+' T'+x1+','+(sy+90*i-4),
+      fill:'none',stroke:'var(--strata)','stroke-width':2,opacity:.5},g);
+  }
+  /* sinuous rille over the tube */
+  var r=$('rille');r.innerHTML='';
+  var t=m.tube;
+  el('path',{d:'M'+(t.x-t.rx-120)+','+(sy-2)+' q40,-14 80,-4 t80,-2 t80,-4 t80,0',fill:'none',stroke:'var(--strata)','stroke-width':5,'stroke-linecap':'round',opacity:.85},r);
+  el('path',{d:'M'+(m.A.x-90)+','+(sy-1)+' q36,-10 72,-3 t72,-1',fill:'none',stroke:'var(--strata)','stroke-width':4,'stroke-linecap':'round',opacity:.7},r);
+  /* earth position per mode */
+  $('earthG').setAttribute('transform','translate('+(m.earth.x-1240)+','+(m.earth.y-170)+')');
+  /* radiation rays across the sky */
+  var ry=$('rays');ry.innerHTML='';
+  for(var j=0;j<14;j++){
+    var rx=x0+60+((x1-x0-120)/13)*j;
+    el('line',{x1:rx,y1:70+(j%3)*36,x2:rx-26,y2:sy-30-(j%2)*20},ry);
+  }
+}
+function layTube(){
+  var m=M(),t=m.tube;
+  $('tubeVoid').setAttribute('cx',t.x);$('tubeVoid').setAttribute('cy',t.y);
+  $('tubeVoid').setAttribute('rx',t.rx);$('tubeVoid').setAttribute('ry',t.ry);
+  $('tubeRoof').setAttribute('d','M'+(t.x-t.rx*0.82)+','+(t.y-t.ry*0.58)+' A'+t.rx+','+t.ry+' 0 0 1 '+(t.x+t.rx*0.82)+','+(t.y-t.ry*0.58));
+  var bx=t.x,by=t.y+t.ry*0.28;
+  $('baseDome').setAttribute('d','M'+(bx-30)+','+by+' A30,30 0 0 1 '+(bx+30)+','+by+' Z');
+  $('baseDoor').setAttribute('x',bx-7);$('baseDoor').setAttribute('y',by-20);
+  $('shieldArc').querySelector('path').setAttribute('d','M'+(t.x-t.rx-60)+','+(m.surfY-46)+' Q'+t.x+','+(m.surfY-96)+' '+(t.x+t.rx+60)+','+(m.surfY-46));
+}
+
+/* ---------- labels ---------- */
+function plates(){
+  document.querySelectorAll('.lbl text').forEach(function(t){
+    var old=t.parentNode.querySelector('.plate2'); if(old)old.remove();
+    var b=t.getBBox();
+    var fs=parseFloat(getComputedStyle(t).fontSize)||24;
+    var H=fs+20;
+    var cy=b.y+b.height/2;
+    var px=b.x-14, py=cy-H/2, pw=b.width+28;
+    var r=el('rect',{x:px,y:py,width:pw,height:H,rx:13,'class':'plate2'});
+    t.parentNode.insertBefore(r,t);
+    var g=t.parentNode,l=g.querySelector('line'); if(!l)return;
+    var tx=+l.getAttribute('x2'), ty=+l.getAttribute('y2');
+    var cx2=px+pw/2, cy2=py+H/2, dx=tx-cx2, dy=ty-cy2;
+    if(!dx&&!dy)return;
+    var s=Math.min(dx?(pw/2)/Math.abs(dx):1e9, dy?(H/2)/Math.abs(dy):1e9);
+    var len=Math.sqrt(dx*dx+dy*dy);
+    l.setAttribute('x1',(cx2+dx*s+dx/len*5).toFixed(1));
+    l.setAttribute('y1',(cy2+dy*s+dy/len*5).toFixed(1));
+  });
+}
+function layLabels(mode){
+  var M2=MT[mode];
+  ['lb1','lb2','lb3'].forEach(function(id){
+    var p=M2[id],g=$(id),t=g.querySelector('text'),l=g.querySelector('line');
+    if(!t.dataset.def)t.dataset.def=t.textContent;
+    t.textContent=p[7]||t.dataset.def;
+    t.setAttribute('x',p[0]);t.setAttribute('y',p[1]);t.setAttribute('text-anchor',p[2]);
+    l.setAttribute('x2',p[5]);l.setAttribute('y2',p[6]);
+  });
+}
+
+/* ---------- progress rail ---------- */
+var railNodes=[];
+(function(){
+  var NS='http://www.w3.org/2000/svg',rs=$('railSvg');
+  var GLYPHS=['M0,-4 L0,4 M-4,0 L4,0','M-3,3 L3,-3 M-3,-3 L3,3','M-4,2 Q0,-4 4,2','M-3,-3 L3,3','M0,-4 A4,4 0 1,0 0.1,-4','M-4,0 L4,0'];
+  for(var i=0;i<6;i++){
+    var g=document.createElementNS(NS,'g');var x=16+i*39.2;
+    var c=document.createElementNS(NS,'circle');c.setAttribute('cx',x);c.setAttribute('cy',15);c.setAttribute('r',8);c.setAttribute('class','node');
+    g.appendChild(c);
+    el('path',{d:GLYPHS[i],'class':'glyph',transform:'translate('+x+',15)'},g);
+    railNodes.push(g);
+    rs.appendChild(g);
+  }
+})();
+function rail(i){
+  $('railLit').setAttribute('stroke-dashoffset', String(200-(i/5)*200));
+  railNodes.forEach(function(g,j){
+    var c=g.querySelector('circle');
+    c.setAttribute('class','node'+(j<i?' done':j===i?' now':''));
+    g.setAttribute('class',j<i?'done':j===i?'now':'');
+  });
+}
+
+/* ---------- caption / dock helpers ---------- */
+var cap=$('cap'), dock=$('dock');
+function setCap(html){cap.innerHTML=html;cap.classList.remove('hide');}
+function btn(label,kind,fn,id){var b=document.createElement('button');b.className='btn '+kind;b.textContent=label;if(id)b.id=id;b.addEventListener('click',fn);return b;}
+function backBtn(){return btn('Back','ghost',function(){enter(state.i-1);},'bBack');}
+function nextBtn(label){return btn(label||'Next','next',goNext,'bNext');}
+function goNext(){enter(state.i+1);}
+function clearDock(){dock.innerHTML='';}
+window.beatActionDone=function(){};
+
+/* ---------- gravity scan ---------- */
+function profile(x){ /* returns sag amount, svg units downward positive */
+  var m=M();
+  if(state.i===2){
+    var d=(x-m.c)/m.w;
+    return 34*Math.exp(-d*d);
+  }
+  if(state.i===3){
+    var da=(x-m.A.x)/m.w3, db=(x-m.B.x)/m.w3;
+    return -22*Math.exp(-da*da) + 30*Math.exp(-db*db);
+  }
+  return 0;
+}
+function orbX(){return +$('orb').getAttribute('data-x')||M().x0;}
+function setOrb(x,draw){
+  var m=M();
+  x=Math.max(m.x0,Math.min(m.x1,x));
+  $('orb').setAttribute('data-x',x);
+  $('orb').setAttribute('transform','translate('+x+','+m.orbY+')');
+  $('orbLine').setAttribute('x1',x);$('orbLine').setAttribute('y1',m.orbY+8);
+  $('orbLine').setAttribute('x2',x);$('orbLine').setAttribute('y2',m.surfY-2);
+  if(draw){
+    var key=Math.round(x);
+    if(!(key in tracePts))tracePts[key]=m.traceY+profile(x);
+    var ks=Object.keys(tracePts).map(Number).sort(function(a,b){return a-b;});
+    $('gravTrace').setAttribute('points',ks.map(function(k){return k+','+tracePts[k].toFixed(1);}).join(' '));
+  }
+  return x;
+}
+function resetScan(){
+  tracePts={};dwell=0;visited={l:false,r:false};curZone='';
+  $('gravTrace').setAttribute('points','');
+  clearTimeout(parkTimer);
+}
+function scanTick(){
+  if(!scanOn||found&&state.i===2)return;
+  var now=performance.now(),dt=Math.min(80,now-(lastT||now));lastT=now;
+  var m=M(),x=orbX();
+  if(state.i===2){
+    if(Math.abs(x-m.c)<m.w&&Object.keys(tracePts).length>4){
+      dwell+=dt;
+      if(dwell>550)practiceFound();
+    }
+  }else if(state.i===3){
+    var zone='';
+    if(Math.abs(x-m.A.x)<m.w3)zone='A';
+    else if(Math.abs(x-m.B.x)<m.w3)zone='B';
+    if(zone!==curZone){
+      curZone=zone;
+      var n=$('scanNote');
+      if(n){
+        if(zone==='A')n.textContent='Over flag A: the line rises. Packed, heavy rock below.';
+        else if(zone==='B')n.textContent='Over flag B: the line sags. Something is missing down there.';
+        else n.textContent='Scan both flags, then tap the one whose line sags.';
+      }
+    }
+  }
+}
+setInterval(scanTick,90);
+function svgPoint(e){
+  var p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;
+  return p.matrixTransform(svg.getScreenCTM().inverse());
+}
+$('scanHit').addEventListener('pointerdown',function(e){
+  if(!scanOn)return;
+  dragging=true;lastT=performance.now();
+  clearTimeout(parkTimer);
+  setOrb(svgPoint(e).x,true);
+  e.preventDefault();
+});
+window.addEventListener('pointermove',function(e){
+  if(!dragging||!scanOn)return;
+  setOrb(svgPoint(e).x,true);
+});
+window.addEventListener('pointerup',function(){
+  if(!dragging)return;
+  dragging=false;
+  if(scanOn&&state.i===2&&!found){
+    var m=M(),x=orbX();
+    if(Math.abs(x-m.c)<m.w*0.7){
+      parkTimer=setTimeout(function(){if(state.i===2&&!found)practiceFound();},700);
+    }
+  }
+});
+function runScan(){ /* RM + optional button sweep */
+  if(!scanOn)return;
+  var m=M(),x=m.x0;
+  clearTimeout(parkTimer);
+  var iv=setInterval(function(){
+    var step=Math.max(4,(m.x1-m.x0)/60);
+    if(Math.abs(x-m.c)<m.w)step/=3;
+    x+=step;
+    if(x>=m.x1){x=m.x1;clearInterval(iv);}
+    setOrb(x,true);scanTick();
+    if(state.i===2&&found)clearInterval(iv);
+  },RM?30:40);
+}
+function practiceFound(){
+  if(found||state.i!==2)return;
+  found=true;
+  var m=M();
+  var c=el('circle',{id:'practiceRing',cx:m.c,cy:m.surfY,r:22,'class':'pencil'},$('pencilG'));
+  var len=2*Math.PI*22;
+  c.style.strokeDasharray=len;c.style.strokeDashoffset=len;
+  requestAnimationFrame(function(){c.style.transition='stroke-dashoffset .8s ease .1s';c.style.strokeDashoffset='0';});
+  setCap('<p class="big">There: the line sagged. Mass is missing under this spot.</p>');
+  clearDock();dock.appendChild(backBtn());
+  setTimeout(function(){dock.appendChild(nextBtn());},RM?0:900);
+}
+
+/* ---------- beat-3 candidates ---------- */
+var candsBuilt=false;
+function buildCands(){
+  if(candsBuilt)return;candsBuilt=true;
+  var g=$('cands');
+  ['A','B'].forEach(function(fid){
+    var fr=el('rect',{id:'f'+fid,width:44,height:44,rx:8,'class':'flag',style:'cursor:pointer'},g);
+    var hit=el('circle',{id:'f'+fid+'h',r:26,fill:'rgba(0,0,0,0)',style:'cursor:pointer'},g);
+    fr.addEventListener('click',function(){candTap(fid);});
+    hit.addEventListener('click',function(){candTap(fid);});
+  });
+  layCands(curMode);
+}
+function layCands(mode){
+  if(!candsBuilt)return;
+  var m=MT[mode];
+  ['A','B'].forEach(function(fid){
+    var p=m[fid];
+    $('f'+fid).setAttribute('x',p.x-22);$('f'+fid).setAttribute('y',p.y-22);
+    $('f'+fid+'h').setAttribute('cx',p.x);$('f'+fid+'h').setAttribute('cy',p.y);
+    if(window.__hitR)$('f'+fid+'h').setAttribute('r',window.__hitR);
+  });
+}
+function candTap(fid){
+  if(state.i!==3||confirmed)return;
+  var m=M();
+  if(fid==='B'){
+    confirmed=true;
+    var c=el('circle',{cx:m.B.x,cy:m.B.y,r:22,'class':'pencil'},$('pencilG'));
+    var len=2*Math.PI*22;
+    c.style.strokeDasharray=len;c.style.strokeDashoffset=len;
+    requestAnimationFrame(function(){c.style.transition='stroke-dashoffset .8s ease .1s';c.style.strokeDashoffset='0';});
+    [[m.A.x,m.A.y]].forEach(function(p){
+      el('line',{x1:p[0]-16,y1:p[1]-16,x2:p[0]+16,y2:p[1]+16,'class':'strike'},$('pencilG'));
+      el('line',{x1:p[0]-16,y1:p[1]+16,x2:p[0]+16,y2:p[1]-16,'class':'strike'},$('pencilG'));
+    });
+    setCap('<p class="big">Confirmed by scan: a sag, right beneath a rille. That is the signature.</p>');
+    clearDock();dock.appendChild(backBtn());
+    setTimeout(function(){dock.appendChild(nextBtn('See inside'));},RM?0:1200);
+  }else{
+    var n=$('scanNote');
+    if(n)n.textContent='Flag A pulls harder: dense rock, not a cave. Try the other flag.';
+  }
+}
+
+/* ---------- beats ---------- */
+function b0(){
+  rail(0);
+  setCap('<h1>Something under the Moon is <em>hollow</em>.</h1><p>Drag an orbiter, read the pull, and find the tunnels that lava left behind.</p>');
+  clearDock();dock.appendChild(btn('Begin','next',goNext,'bNext'));
+}
+function b1(){
+  setCap('<p class="big">The lunar surface is a hard place to stay: sunlight falls unfiltered, micrometeorites strike unslowed, and no air softens either.</p><p class="tnote">That is why explorers dream of shelter, and why scientists just went hunting below the surface.</p>');
+  $('rays').classList.add('on');
+  clearDock();dock.appendChild(backBtn());
+  setTimeout(function(){dock.appendChild(nextBtn());},RM?0:1500);
+}
+function b2(){
+  var capHtml=curMode==='narrow'
+    ?'<p class="big">A hollow weighs less than solid rock.</p><p class="tnote" id="scanNote">So an orbiter can feel it: '+(RM?'run the scan and watch the line.':'drag the satellite; watch the line sag.')+'</p>'
+    :'<p class="big">You cannot see through a hundred meters of rock. But a hollow weighs less than solid ground.</p><p class="tnote" id="scanNote">That is why an orbiter can feel it: '+(RM?'run the scan and watch the line.':'drag the satellite across and watch the line.')+'</p>';
+  setCap(found
+    ?'<p class="big">There: the line sagged. Mass is missing under this spot.</p>'
+    :capHtml);
+  $('orbG').classList.add('on');
+  scanOn=true;
+  clearDock();dock.appendChild(backBtn());
+  if(RM)dock.appendChild(btn('Run the scan','hold',runScan,'bScan'));
+  if(found){
+    if(!$('practiceRing')){
+      var m=M();
+      el('circle',{id:'practiceRing',cx:m.c,cy:m.surfY,r:22,'class':'pencil'},$('pencilG'));
+    }
+    dock.appendChild(nextBtn());
+  }
+}
+function b3(){
+  var pr=$('practiceRing');if(pr)pr.remove();
+  setCap(curMode==='wide'
+    ?'<p class="big">Practice is over. The real hunt cross-checks the pull against rilles: long grooves that collapsed tubes leave behind.</p><p class="tnote" id="scanNote">Scan both flags, then tap the one whose line sags.</p>'
+    :'<p class="big">Practice is over. Two rille spots are flagged.</p><p class="tnote" id="scanNote">Scan both, then tap the one whose line sags; a rise is just dense rock.</p>');
+  buildCands();
+  ['fA','fB'].forEach(function(f){$(f).classList.add('on');});
+  $('orbG').classList.add('on');
+  scanOn=true;
+  clearDock();dock.appendChild(backBtn());
+  if(RM)dock.appendChild(btn('Run the scan','hold',runScan,'bScan'));
+  if(confirmed){
+    setCap('<p class="big">Confirmed by scan: a sag, right beneath a rille. That is the signature.</p>');
+    dock.appendChild(nextBtn('See inside'));
+  }
+}
+function b4(){
+  scanOn=false;dragging=false;
+  $('tubeG').classList.add('on');
+  setCap(curMode==='wide'
+    ?'<p class="big">Four candidates like this in NASA\u2019s new gravity map: up to 1.2 miles wide, about 330 feet down, roofs still standing.</p><p class="tnote">An older map made them 5.6 miles wide, too wide to hold their own roofs up. The new map keeps only what physics allows, and calls even these candidates, not confirmations.</p>'
+    :curMode==='short'
+    ?'<p class="big">Four candidates, roofs still standing, in NASA\u2019s new gravity map.</p>'
+    :'<p class="big">Four candidates in NASA\u2019s new gravity map, roofs still standing.</p><p class="tnote">The old map made them too wide to stand; the new one keeps what physics allows.</p>');
+  ['lb1','lb2','lb3'].forEach(function(id,i){
+    setTimeout(function(){$(id).classList.add('in');$(id).setAttribute('aria-hidden','false');},RM?0:300+i*330);
+  });
+  clearDock();dock.appendChild(backBtn());
+  setTimeout(function(){dock.appendChild(nextBtn('Why it matters'));},RM?0:1400);
+}
+function b5(){
+  $('rays').classList.add('on');
+  $('shieldArc').classList.add('on');
+  $('baseG').classList.add('on');
+  setCap('<p class="big">Shelter the lava already built: no radiation, no meteorites, steady dark.</p><p>Found the way the scientists found it.</p>');
+  clearDock();dock.appendChild(backBtn());
+  dock.appendChild(btn('See the sources','next',function(){$('sheetWrap').classList.add('open');},'bSrc'));
+  cap.appendChild(btn('Scan again','quiet',function(){location.reload();},'bReplay'));
+}
+var beats=[b0,b1,b2,b3,b4,b5];
+function enter(i){
+  state.i=i; rail(i);
+  cap.classList.toggle('top',i>=2);
+  cap.classList.toggle('side',i===4);
+  ['lb1','lb2','lb3'].forEach(function(id){$(id).classList.remove('in');$(id).setAttribute('aria-hidden','true');});
+  if(i!==1&&i!==5)$('rays').classList.remove('on');
+  if(i!==2&&i!==3){scanOn=false;dragging=false;$('orbG').classList.remove('on');}
+  if(i<4){$('tubeG').classList.remove('on');$('shieldArc').classList.remove('on');$('baseG').classList.remove('on');}
+  resetScan();
+  window.beatActionDone=function(){};
+  beats[i]();
+}
+$('sheetClose').addEventListener('click',function(){$('sheetWrap').classList.remove('open');});
+$('sheetX').addEventListener('click',function(){$('sheetWrap').classList.remove('open');});
+$('sheetWrap').addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');});
+document.addEventListener('keydown',function(e){
+  if($('sheetWrap').classList.contains('open')){if(e.key==='Escape')$('sheetWrap').classList.remove('open');return;}
+  if(e.key==='ArrowRight'){var n=$('bNext')||$('bBegin')||$('bScan')||$('bSrc');if(n)n.click();}
+  if(e.key==='ArrowLeft'){var b=$('bBack');if(b)b.click();}
+  if(e.key===' '&&(state.i===2||state.i===3)){e.preventDefault();runScan();}
+});
+/* ---------- theme: light by default always; dark is a persisted manual toggle ---------- */
+(function(){
+  var MOON='<svg viewBox="0 0 24 24"><path d="M20,13.5 A8.5,8.5 0 1,1 10.5,4 A7,7 0 0 0 20,13.5 Z"/></svg>';
+  var SUN='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12,2.5 L12,5 M12,19 L12,21.5 M2.5,12 L5,12 M19,12 L21.5,12 M5,5 L6.8,6.8 M17.2,17.2 L19,19 M19,5 L17.2,6.8 M6.8,17.2 L5,19"/></svg>';
+  var b=$('themeBtn');
+  function paint(){b.innerHTML=document.documentElement.classList.contains('dark')?SUN:MOON;}
+  try{if(localStorage.getItem('mt-theme')==='dark')document.documentElement.classList.add('dark');}catch(e){}
+  b.addEventListener('click',function(){
+    var d=document.documentElement.classList.toggle('dark');
+    try{localStorage.setItem('mt-theme',d?'dark':'light');}catch(e){}
+    paint();
+  });
+  paint();
+})();
+/* ---------- responsive ---------- */
+function fit(){
+  var a=window.innerWidth/Math.max(1,window.innerHeight);
+  if(a<0.9){svg.setAttribute('viewBox','469 0 462 1000');svg.classList.remove('wide');svg.classList.remove('short');curMode='narrow';}
+  else if(window.innerHeight<=420){svg.setAttribute('viewBox','200 100 1200 675');svg.classList.add('wide');svg.classList.add('short');curMode='short';}
+  else{svg.setAttribute('viewBox','0 0 1600 1000');svg.classList.add('wide');svg.classList.remove('short');curMode='wide';}
+  /* hit circles: 52 css px at this scale */
+  var ctm=svg.getScreenCTM(),sc=ctm?Math.abs(ctm.a):1;
+  window.__hitR=Math.max(26,Math.round(26/sc));
+  /* scan hit strip covers the sky over the scan range */
+  var m=M();
+  $('scanHit').setAttribute('x',m.x0-30);$('scanHit').setAttribute('y',m.hitY);
+  $('scanHit').setAttribute('width',(m.x1-m.x0)+60);$('scanHit').setAttribute('height',m.surfY-m.hitY-6);
+  $('scanBase').setAttribute('x1',m.x0);$('scanBase').setAttribute('x2',m.x1);
+  $('scanBase').setAttribute('y1',m.traceY);$('scanBase').setAttribute('y2',m.traceY);
+  buildGround();layTube();layCands(curMode);layLabels(curMode);plates();
+  setOrb(m.x0,false);
+  if(state.i>=2&&!found&&!confirmed)resetScan();
+}
+window.addEventListener('resize',fit);
+fit();
+enter(0);
+</script>
+</body>
+</html>

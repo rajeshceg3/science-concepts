@@ -1,0 +1,71 @@
+{
+ "source_url": "https://electric-motor.pages.dev/",
+ "final_url": "https://electric-motor.pages.dev/",
+ "origin": "https://electric-motor.pages.dev",
+ "captured_at": "2026-12-12T10:35:23.095Z",
+ "nav_error": null,
+ "dom_title": "How an Electric Motor Spins",
+ "dom_html_sha256": "1dfe6c87a441d0cebd9c9add1d20698f5b2eaa9f68bdb0450bf2a86b3bf5b09f",
+ "dom_html_bytes": 4787,
+ "text_len": 194,
+ "canvas": 1,
+ "doc_status": 200,
+ "page_errors": [],
+ "console_errors": [],
+ "files": [
+  {
+   "path": "app.js",
+   "url": "https://electric-motor.pages.dev/app.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script",
+   "size": 29044,
+   "sha256": "a8a2af9d6a66b6309e4130936e33875029116baa85fb7a1d81eaa60cc7e754b0",
+   "error": null
+  },
+  {
+   "path": "index.html",
+   "url": "https://electric-motor.pages.dev/",
+   "status": 200,
+   "mime": "text/html",
+   "type": "Document",
+   "size": 3481,
+   "sha256": "dca1f4af02f11cb6e8f96e9e0bac5d4e332c5c12a8cf30b788dcf7e8a5559ce2",
+   "error": null
+  },
+  {
+   "path": "kit.js",
+   "url": "https://electric-motor.pages.dev/kit.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script",
+   "size": 5257,
+   "sha256": "d4c70bbe10ad99a4d97570ec7137fc25771c7445aee2fadb399ac67c46bf036a",
+   "error": null
+  },
+  {
+   "path": "styles.css",
+   "url": "https://electric-motor.pages.dev/styles.css",
+   "status": 200,
+   "mime": "text/css",
+   "type": "Stylesheet",
+   "size": 9822,
+   "sha256": "ad54e1806de258973d8c67b9661e811201793cd75af02510c99b1a6c2a6d71c6",
+   "error": null
+  },
+  {
+   "path": "three-local.js",
+   "url": "https://electric-motor.pages.dev/three-local.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script",
+   "size": 669884,
+   "sha256": "170c6789f43217c96b3170f4b42fafe135de7f7cd48497a4218f9757ee1d49fa",
+   "error": null
+  }
+ ],
+ "external": [],
+ "failures": [],
+ "filed_at": "2026-12-12",
+ "filed_into": "science-concepts/electric-motor"
+}
