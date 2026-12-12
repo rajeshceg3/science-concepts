@@ -1017,8 +1017,32 @@ if (!$('guide-content').__cueWired) {
   $('guide-content').__cueWired = true;
   $('guide-content').addEventListener('scroll', () => updateScrollCues(), { passive: true });
 }
+/* the stage's height is layout-driven - auto, with flex doing the growing - so a CSS transition on
+   height never runs. This animates the change in pixels: hold the old height, transition to the new
+   one, then hand the element back to its own declaration. The fallback timer matters: if
+   transitionend never fires the stage would stay pinned at a pixel height and only break on the
+   next resize. */
+function stageHeightFrom(from) {
+  const ms = $('model-stage');
+  if (!ms || !(from > 0) || reducedMotion) return;
+  const to = ms.getBoundingClientRect().height;
+  if (!(to > 0) || Math.abs(to - from) < 1) return;
+  let timer = 0;
+  const clear = () => { clearTimeout(timer); ms.style.removeProperty('height'); ms.style.removeProperty('transition'); ms.style.removeProperty('flex'); };
+  ms.style.setProperty('transition', 'none', 'important');
+  ms.style.setProperty('flex', 'none', 'important'); /* flex-basis would otherwise recompute the size each frame */
+  ms.style.setProperty('height', from + 'px', 'important');
+  ms.getBoundingClientRect(); /* commit the start value in this frame */
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    ms.style.setProperty('transition', 'height 0.35s cubic-bezier(.22,1,.36,1)', 'important');
+    ms.style.setProperty('height', to + 'px', 'important');
+  }));
+  ms.addEventListener('transitionend', clear, { once: true });
+  timer = setTimeout(clear, 700);
+}
 function renderGuide() {
   const st = STEPS[journey.step];
+  const __stageFrom = ($('model-stage') || { getBoundingClientRect: () => ({ height: 0 }) }).getBoundingClientRect().height;
   const zone = zoneState(st);
   const ws = $('workshop');
   ws.dataset.zone = zone.active;
@@ -1136,6 +1160,7 @@ function renderGuide() {
   positionCue(zone);
 
   scrollGuide(zone);
+  stageHeightFrom(__stageFrom);
 }
 
 function positionCue(zone) {
