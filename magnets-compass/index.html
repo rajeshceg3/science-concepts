@@ -84,7 +84,7 @@ html, body {
   transition: transform .16s cubic-bezier(.34,1.56,.64,1), opacity .2s;
 }
 .pill:active { transform: scale(.92); }
-.away { visibility: hidden; }
+.away { visibility: hidden; pointer-events: none; }
 #btnInfo { font-family: 'Fraunces', Georgia, serif; font-style: italic; font-weight: 600; }
 
 @media (max-width: 420px) {
@@ -223,12 +223,6 @@ html, body {
   #sheetCard h3 { margin: 4px 0 0; }
   #sheetCard p { font-size: 14px; line-height: 1.3; margin: 0 0 6px; }
 
-  /* Settings live in the About sheet; the step screen carries one instruction and one control. */
-  #settings { display: grid; gap: 2px; margin: 4px 0 0; }
-  #settings .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; }
-  #settings .rowlab { font-size: 15px; font-weight: 600; color: var(--ink, #2b241c); }
-  #settings #btnSound { min-width: 68px; min-height: 40px; border-radius: 999px; border: 1px solid var(--edge, #cbbfae); background: transparent; color: var(--ink, #2b241c); font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
-  #settings #btnSound:active { box-shadow: inset 0 0 0 2px var(--edge, #cbbfae); }
   #btnCloseSheet { column-span: all; min-height: 44px; }
 }
 #sheetCard p { font-size: 14.5px; line-height: 1.45; margin: 0; color: var(--theme-ink); }
@@ -246,16 +240,32 @@ html, body {
   #btnNext, .pill, #callout { transition: none; animation: none !important; }
 }
 
-.cueRing3 { position: fixed; z-index: 6; pointer-events: none; border: 3px solid #d98a1f; border-radius: 50%;
-  box-shadow: 0 0 0 3px rgba(255,250,238,.45), inset 0 0 0 2px rgba(255,250,238,.28);
-  transform: translate(-50%,-50%); scale: 1; animation: cuePulse3 1.2s ease-in-out infinite; }
-@keyframes cuePulse3 { 0%,100% { scale: 1; } 50% { scale: 1.14; } }
-@media (prefers-reduced-motion: reduce) { .cueRing3 { animation: none; } }
-body.nofx .cueRing3 { animation: none; }
+/* The scene control: the one thing to act on, and the only thing that moves.
+   Premise first (no ring), then the ring breathes on the control itself, and it stops
+   at the first interaction. Pointer drags pass through it to the same handlers. */
+#sceneTarget { position: fixed; z-index: 6; padding: 0; margin: 0; border: 3px solid #d98a1f;
+  border-radius: 50%; background: transparent; transform: translate(-50%,-50%); touch-action: none;
+  cursor: pointer; box-shadow: 0 0 0 3px rgba(255,250,238,.45), inset 0 0 0 2px rgba(255,250,238,.28);
+  opacity: 0; pointer-events: none; transition: opacity .35s ease; }
+#sceneTarget.cue { opacity: 1; pointer-events: auto; animation: cueBreathe 1.7s ease-in-out infinite; }
+#sceneTarget[hidden] { display: none !important; }
+#sceneTarget:focus-visible { opacity: 1; outline: 3px solid #1d2f3d; outline-offset: 5px; }
+@keyframes cueBreathe { 0%,100% { scale: 1; } 50% { scale: 1.07; } }
+@media (prefers-reduced-motion: reduce) { #sceneTarget.cue { animation: none; } }
+body.nofx #sceneTarget.cue { animation: none; }
+</style>
+<style>
+  /* Settings live in the About sheet; the step screen carries one instruction and one control. */
+  #settings { display: block; margin: 4px 0 0; }
+  #settings .setting-row { display: grid; grid-template-columns: 1fr auto; align-items: center; width: 100%; column-gap: 16px; min-height: 52px; }
+  #settings .rowlab { font-size: 15px; font-weight: 600; color: var(--theme-ink); }
+  #settings #btnSound { min-width: 68px; min-height: 40px; border-radius: 999px; border: 1px solid var(--theme-edge); background: transparent; color: var(--theme-ink); font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+  #settings #btnSound:active { box-shadow: inset 0 0 0 2px var(--theme-edge); }
 </style>
 </head>
 <body>
 <div id="stage" aria-label="Two magnets, iron filings and a compass on a table"></div>
+<button id="sceneTarget" hidden></button>
 
 <header id="hud">
   <div id="wordmark">The Magnet &amp; the Compass</div>
@@ -295,8 +305,8 @@ body.nofx .cueRing3 { animation: none; }
     </p>
     <h3>Settings</h3>
     <div id="settings">
-      <div class="row"><span class="rowlab">Colour mode</span><button id="btnTheme" type="button">Light</button></div>
-      <div class="row"><span class="rowlab">Sound</span><button id="btnSound" class="rowbtn" aria-label="Turn sound off" aria-pressed="true">On</button></div>
+      <div class="setting-row"><span class="rowlab">Colour mode</span><button id="btnTheme" type="button">Light</button></div>
+      <div class="setting-row"><span class="rowlab">Sound</span><button id="btnSound" class="rowbtn" aria-label="Turn sound off" aria-pressed="true">On</button></div>
     </div>
     <button id="btnCloseSheet">Close</button>
   </div>
@@ -53996,10 +54006,17 @@ function renderDots() {
     `<i class="${j < stepIx ? 'done' : j === stepIx ? 'now' : ''}"></i>`).join('');
 }
 let gateWas = false;
+/* Not ready means hidden, out of the tab order, out of the accessibility tree and disabled:
+   the same shape jet-engine, tides and watercycle use, so nothing half-visible is reachable. */
+function available(el, on) {
+  el.disabled = !on; el.inert = !on;
+  el.classList.toggle('away', !on);
+  el.setAttribute('aria-hidden', String(!on));
+}
 function setGate(ok) {
   if (ok && !gateWas) Sfx.chime();
   gateWas = ok;
-  btnNext.classList.toggle('away', !ok);
+  available(btnNext, ok);
   btnNext.classList.toggle('ready', ok);
   if (ok) hintEl.textContent = '';
 }
@@ -54412,11 +54429,11 @@ function goto(i) {
   if (prev && prev.exit) prev.exit();
   stepIx = i;
   renderDots();
-  btnBack.classList.toggle('away', i === 0);
+  available(btnBack, i > 0);
   nextLabel.textContent = i === STEPS.length - 1 ? 'Play again' : 'Next';
   setCallout(''); setHint('');
   setGate(!!gateDone[i] || !!STEPS[i].startsDone);
-  if (i === STEPS.length - 1) btnNext.classList.add('away');
+  if (i === STEPS.length - 1) available(btnNext, false);
   STEPS[i].enter();
   for (const m of [magA, magB]) {
     const u = m.userData;
@@ -54472,11 +54489,15 @@ addEventListener('keydown', e => { if (e.key === 'Escape') sheet.hidden = true; 
 
 /* ---------- pointer dispatch ---------- */
 {
-  const el = renderer.domElement;
-  el.addEventListener('pointerdown', e => { const s = STEPS[stepIx]; s.down && s.down(e); });
-  el.addEventListener('pointermove', e => { const s = STEPS[stepIx]; s.move && s.move(e); });
-  el.addEventListener('pointerup', e => { const s = STEPS[stepIx]; s.up && s.up(e); });
-  el.addEventListener('pointercancel', e => { const s = STEPS[stepIx]; s.up && s.up(e); });
+  const el = renderer.domElement, tgt = document.getElementById('sceneTarget');
+  for (const host of [el, tgt]) {
+    host.addEventListener('pointerdown', e => { window.__cue.quiet(); const s = STEPS[stepIx]; s.down && s.down(e); });
+    host.addEventListener('pointermove', e => { const s = STEPS[stepIx]; s.move && s.move(e); });
+    host.addEventListener('pointerup', e => { const s = STEPS[stepIx]; s.up && s.up(e); if (!gateDone[stepIx]) window.__cue.rearm(); });
+    host.addEventListener('pointercancel', e => { const s = STEPS[stepIx]; s.up && s.up(e); });
+  }
+  /* keyboard and screen reader: Enter or Space on the ring does the step's own action */
+  tgt.addEventListener('click', e => { if (e.detail === 0) { window.__cue.quiet(); keyRight(); } });
 }
 
 /* ---------- arrow keys: ArrowRight mirrors the current gate affordance, else Next; ArrowLeft = Back ---------- */
@@ -54531,7 +54552,7 @@ function keyRight() {
 }
 addEventListener('keydown', e => {
   if (!sheet.hidden) return;
-  if (e.key === 'ArrowRight') { e.preventDefault(); keyRight(); return; }
+  if (e.key === 'ArrowRight') { e.preventDefault(); window.__cue.quiet(); keyRight(); return; }
   if (e.key === 'ArrowLeft') { e.preventDefault(); if (stepIx > 0) btnBack.click(); return; }
 });
 
@@ -54609,7 +54630,7 @@ if (btnSound) btnSound.addEventListener('click', () => { Sfx.arm(); const m = Sf
 function startFinale() {
   if (finOn) return; finOn = true; finAt = performance.now();
   Sfx.chime(); setTimeout(() => Sfx.chime(), 650);
-  btnNext.classList.add('away');
+  available(btnNext, false);
   magA.userData.pulse = 1; magB.userData.pulse = 1;
   if (REDUCED) { showFinaleCard(); return; }
   setTimeout(showFinaleCard, 1400);
@@ -54658,56 +54679,47 @@ LearningTheme.bindScene({
   if (SEED) gateDone = [1, 1, 1, 1, 1, 1].map(Boolean);
   goto(Math.max(0, Math.min(STEPS.length - 1, s)));
   
-/* ---------- three-beat cue: premise alone -> cue after dwell -> stop on first interaction ---------- */
-window.__cue = { on: false, fade: 0 };
-{
-  const cueRing = document.createElement('div');
-  cueRing.className = 'cueRing3'; cueRing.hidden = true; document.body.appendChild(cueRing);
-  const CUE_DWELL = REDUCED ? 900 : 1500, CUE_FADE = REDUCED ? 400 : 600;
-  /* gate fix: the wait scales with the sentence, so a slow reader is not beaten by the ring */
-  const cueDelay = (q) => REDUCED ? 1800 : Math.min(4600, Math.max(2200, 1000 + (q || '').length * 1000 / 26));
-  let cueOnAt = Infinity, prevCueText = '', stoppedText = null, prevStep = -1, latchedR = 0, latchDX = 0, latchDY = 0;
-  new MutationObserver(() => { prevCueText = calloutEl.textContent; stoppedText = null; cueOnAt = performance.now() + cueDelay(calloutEl.textContent); window.__cue.on = false; window.__cue.fade = 0; cueRing.hidden = true; }).observe(calloutEl, { childList: true, characterData: true, subtree: true });
-  const cueShowing = () => window.__cue.on || !cueRing.hidden;
-  function stopCue() { if (!cueShowing()) return; cueOnAt = Infinity; stoppedText = calloutEl.textContent; cueRing.hidden = true; window.__cue.on = false; window.__cue.fade = 0; }
-  stage.addEventListener('pointerdown', stopCue, true);
-  addEventListener('keydown', e => { if (e.key.indexOf('Arrow') === 0) stopCue(); }, true);
-  function cueTick() {
-    requestAnimationFrame(cueTick);
-    const ct = calloutEl.textContent;
-    if (ct !== prevCueText) { prevCueText = ct; cueOnAt = performance.now() + cueDelay(calloutEl.textContent); }
-    if (stepIx !== prevStep) { prevStep = stepIx; stoppedText = null; cueOnAt = performance.now() + cueDelay(calloutEl.textContent); }
-    const past = performance.now() >= cueOnAt;
-    const gateOk = !btnNext.classList.contains('away');
-    let need = false, pos = null;
-    const scr = o => { const p = window.__dbg.toScreen(o.position.x, o.position.y, o.position.z); return { x: p[0], y: p[1] }; };
-    if (stepIx === 0 || stepIx === 1 || stepIx === 3) { need = !gateOk && stoppedText !== ct; pos = scr(magB); }
-    else if (stepIx === 2) { need = !gateOk && stoppedText !== ct; pos = scr(magA); }
-    else if (stepIx === 4) { need = !gateOk && stoppedText !== ct; const p = window.__dbg.toScreen(0, 0, 0); pos = { x: p[0], y: p[1] }; }
-    need = need && ct.trim().length > 0;
-    const rad = (Math.min(120, innerWidth * 0.4) - 6) / 2.28;
-    window.__cue.on = need && past;
-    calloutEl.classList.toggle('muted', window.__cue.on);
-    window.__cue.fade = window.__cue.on ? Math.min(1, (performance.now() - cueOnAt) / CUE_FADE) : 0;
-    if (!window.__cue.on || !pos || !isFinite(pos.x) || !isFinite(pos.y)) { cueRing.hidden = true; return; }
-    if (cueRing.hidden) {
-      latchedR = Math.min(rad, (pos.x - 20) / 1.14, (innerWidth - 20 - pos.x) / 1.14, (pos.y - 20) / 1.14, (innerHeight - 20 - pos.y) / 1.14);
-      if (latchedR < 26) {
-        latchedR = 26;
-        latchDX = Math.max(20 + 26 * 1.14, Math.min(innerWidth - 20 - 26 * 1.14, pos.x)) - pos.x;
-        latchDY = Math.max(20 + 26 * 1.14, Math.min(innerHeight - 20 - 26 * 1.14, pos.y)) - pos.y;
-      } else { latchDX = 0; latchDY = 0; }
-    }
-    const rr = latchedR;
-    pos = { x: pos.x + latchDX, y: pos.y + latchDY };
-    pos = { x: Math.max(20 + rr * 1.14, Math.min(innerWidth - 20 - rr * 1.14, pos.x)), y: Math.max(20 + rr * 1.14, Math.min(innerHeight - 20 - rr * 1.14, pos.y)) };
-    cueRing.hidden = false;
-    cueRing.style.opacity = window.__cue.fade;
-    cueRing.style.left = pos.x + 'px'; cueRing.style.top = pos.y + 'px';
-    cueRing.style.width = (rr * 2) + 'px'; cueRing.style.height = (rr * 2) + 'px';
-  }
-  requestAnimationFrame(cueTick);
+/* ---------- the route: premise alone, then the ring on the control, then nothing ----------
+   One thing moves on screen and it is the way forward. The ring stops at the first
+   interaction, and re-arms only if that attempt left the beat unfinished. */
+window.__cue = { on: false, fade: 0, quiet() {}, rearm() {} };
+const targetEl = document.getElementById('sceneTarget');
+const TARGET_LABEL = [
+  'Move the right magnet to the left one',
+  'Turn the magnet around',
+  'Sprinkle iron filings around the magnet',
+  'Bring the magnet to the compass needle',
+  'Look inside the Earth',
+  ''
+];
+let targetAt = Infinity, targetStopped = false, targetText = null, targetStep = -1;
+function targetDelay(q) { return REDUCED ? 1800 : Math.min(4600, Math.max(2200, 1000 + (q || '').length * 1000 / 26)); }
+function targetRearm() { targetStopped = false; targetAt = performance.now() + targetDelay(calloutEl.textContent); }
+function targetQuiet() { targetStopped = true; targetAt = Infinity; targetEl.classList.remove('cue'); window.__cue.on = false; window.__cue.fade = 0; }
+window.__cue.quiet = targetQuiet; window.__cue.rearm = targetRearm;
+function targetTick() {
+  requestAnimationFrame(targetTick);
+  const ct = calloutEl.textContent;
+  if (ct !== targetText || stepIx !== targetStep) { targetText = ct; targetStep = stepIx; targetRearm(); }
+  const live = stepIx < STEPS.length - 1 && !gateDone[stepIx] && sheet.hidden;
+  if (!live) { targetEl.hidden = true; targetEl.classList.remove('cue'); calloutEl.classList.remove('muted'); window.__cue.on = false; window.__cue.fade = 0; return; }
+  targetEl.hidden = false;
+  const p = stepIx === 4 ? window.__dbg.toScreen(0, 0, 0)
+    : stepIx === 2 ? window.__dbg.toScreen(magA.position.x, magA.position.y, magA.position.z)
+    : window.__dbg.toScreen(magB.position.x, magB.position.y, magB.position.z);
+  const rr = (Math.min(120, innerWidth * 0.4) - 6) / 2.28;
+  targetEl.style.left = p[0] + 'px';
+  targetEl.style.top = p[1] + 'px';
+  targetEl.style.width = (rr * 2) + 'px';
+  targetEl.style.height = (rr * 2) + 'px';
+  targetEl.setAttribute('aria-label', stepIx === 1 && STEPS[1].flipped ? 'Push the magnet in' : (TARGET_LABEL[stepIx] || ''));
+  const on = !targetStopped && performance.now() >= targetAt;
+  window.__cue.on = on;
+  window.__cue.fade = on ? 1 : 0;
+  targetEl.classList.toggle('cue', on);
+  calloutEl.classList.toggle('muted', on);
 }
+requestAnimationFrame(targetTick);
 
 window.__dbg = { magA, magB, compass, scene, camera, STEPS, surfCompass, goto: i => goto(i), get gates() { return [...gateDone]; }, sfx: () => Sfx.isOn(), muted: () => Sfx.isMuted(), finale: () => !finEl.hidden,
     get ix() { return stepIx; },
