@@ -6,32 +6,34 @@
     <title>The Rocket That Pushes Back</title>
     <meta
       name="description"
-      content="A charcoal-and-ink journey about rockets for ages 7 to 10: a rocket moves by throwing its own gas backward, the gas pushes back, and that is why rockets work in empty space."
+      content="A charcoal-and-ink lesson about rockets for ages 7 to 10: a rocket moves by throwing its own gas backward, the gas pushes back, and that is why rockets work in empty space."
     />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='5' fill='%233d2f26'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%233d2f26' stroke-width='1.8' stroke-dasharray='3 3'/%3E%3Cpath d='M4 24 C 10 20, 22 20, 28 24' fill='none' stroke='%23e8735a' stroke-width='1.6'/%3E%3C/svg%3E" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <header>
-      <span class="brand">The Rocket That Pushes Back<span aria-hidden="true">✦</span>
+      <span class="brand">The Rocket That Pushes Back<span aria-hidden="true">✦</span></span>
     </header>
+    <button id="about" class="about-btn" type="button" aria-label="About this app" aria-haspopup="dialog"><span aria-hidden="true">i</span></button>
     <main id="workshop">
       <section id="model-stage" aria-label="Rocket scene">
         <canvas id="scene" aria-label=""></canvas>
         <div id="scene-dock" aria-label="Scene controls"></div>
       </section>
-      <section id="guide" aria-label="Guided journey">
+      <section id="guide" aria-label="Guided lesson">
         <div id="guide-content" aria-live="polite">
           <h1 id="step-title" tabindex="-1"></h1>
           <p id="step-copy"></p>
           <div id="answers"></div>
           <p id="feedback"></p>
         </div>
-        <div id="journey-controls">
-          <div id="progress" aria-label="Journey progress"></div>
+        <div id="lesson-controls">
+          <div id="progress" aria-label="Lesson progress"></div>
           <div class="actions">
+            <button id="theme" class="icon" aria-label="Dark theme" aria-pressed="false" title="Dark theme"><span aria-hidden="true">◐</span></button>
             <button id="back" class="icon" aria-label="Previous step" title="Previous step">←</button>
-            <p id="gate-note" role="status" hidden></p>
+            <p id="hold-note" role="status" hidden></p>
             <button id="next">Start learning <span aria-hidden="true">→</span></button>
           </div>
         </div>
@@ -41,6 +43,24 @@
         <path d="M13 37 L 23 50 L 33 37" />
       </svg>
     </main>
+
+    <dialog id="about-sheet" aria-labelledby="about-h">
+      <div class="sheetHead">
+        <h2 id="about-h">About this app</h2>
+        <button id="about-close" class="icon" type="button" aria-label="Close"><span aria-hidden="true">✕</span></button>
+      </div>
+      <p>A rocket carries its own push. It throws hot gas out of the back, and the gas throws the rocket forward with the same force. That is why a rocket can move in empty space.</p>
+      <p>The push and the push back are one event: the rocket pushes the gas, the gas pushes the rocket, equal and opposite.</p>
+      <p class="honest"><b>What is drawn simply:</b> the flame is a few bright streaks rather than a real exhaust plume, and the rocket is a small model. A real burn lasts minutes. The picture shows the direction of the push, not its size.</p>
+      <p class="privacy"><b>Privacy:</b> no accounts or personal details are used, and nothing about you leaves this page.</p>
+      <h3>Sources</h3>
+      <ul class="srcs">
+        <li><a href="https://www.nasa.gov/learning-resources/for-kids-and-students/what-is-a-rocket/" target="_blank" rel="noopener"><b>What Is a Rocket?</b><span>NASA</span></a></li>
+        <li><a href="https://www.grc.nasa.gov/WWW/K-12/TRC/Rockets/rocket_principles.html" target="_blank" rel="noopener"><b>Rocket Principles</b><span>NASA Glenn Research Center</span></a></li>
+        <li><a href="https://spaceplace.nasa.gov/launching-into-space/en/" target="_blank" rel="noopener"><b>How Do We Launch Things Into Space?</b><span>NASA Space Place</span></a></li>
+      </ul>
+      <p class="made">A small visual lesson for curious seven to ten year olds.</p>
+    </dialog>
     <script type="module" src="main.js"></script>
   </body>
 </html>

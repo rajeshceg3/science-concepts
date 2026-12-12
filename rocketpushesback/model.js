@@ -1,9 +1,9 @@
-// The Rocket That Pushes Back - toy model.
+// The Rocket That Pushes Back, toy model.
 // 1-D world, no air, no gravity (left out on purpose so the push-pair shows).
 // The rocket is a body of mass R plus a tank of `pellets` countable gas lumps,
 // each mass 1. One puff throws one pellet backward at exhaust speed `ve`
 // relative to the rocket. Momentum is kept exactly, so the push-pair is never
-// a claim - it is arithmetic the tests can audit.
+// a claim, it is arithmetic the tests can audit.
 
 export const VACUUM = true; // the model has no medium term at all, by design
 
@@ -21,7 +21,7 @@ export function createRocket({ R = 8, pellets = 12, ve = 4 } = {}) {
 // One puff: throw one pellet backward. Exact momentum conservation:
 // (R+n)v = (R+n-1)(v+dv) + 1*((v+dv)-ve)  =>  dv = ve/(R+n).
 export function puff(st) {
-  if (st.n <= 0) return st; // empty tank: no push, no change - coasting
+  if (st.n <= 0) return st; // empty tank: no push, no change, coasting
   const dv = st.ve / (st.R + st.n);
   const v2 = st.v + dv;
   return {
