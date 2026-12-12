@@ -8,13 +8,18 @@
   --sky: #2c6c91;
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --out: cubic-bezier(0.23, 1, 0.32, 1);
+  /* v2.0: the phone's own easing pair - one for things that arrive (decelerate
+     into rest, no overshoot on type), one for things that change place. */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-soft: cubic-bezier(0.33, 0, 0.2, 1);
 }
 * { box-sizing: border-box; }
 body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font: 17px/1.5 system-ui, -apple-system, sans-serif;
+  font: 17px/1.5 'Fraunces', Georgia, 'Times New Roman', serif;
+  font-optical-sizing: auto;
 }
 body::after {
   content: "";
@@ -608,3 +613,180 @@ h1:focus { outline: none; }
   #guide-content::-webkit-scrollbar { display: none; }
 }
 #guide-content::-webkit-scrollbar { display: none; }
+
+/* =========================================================================
+   v2.0 PHONE VIEW  (private branch: phone-view-redesign, 2026-12-12)
+   One moment per screen, drawn for the paper. The step trail runs across the
+   top on its own water line, the plate claims every pixel the read does not
+   need, the read rests in the band between plate and action, and the one
+   action sits on the floor in every beat. Desktop (>=761px) is untouched by
+   this block.
+   ========================================================================= */
+#rail { display: none; }
+@media (max-width: 760px) {
+  /* --- the title bar: 56px, the name at reading size, the tools thumb-sized --- */
+  header { height: 56px; padding: 4px 16px; align-items: center; }
+  header a { font-size: 17px; font-weight: 600; letter-spacing: -0.2px; white-space: nowrap; }
+  header a span { margin-left: 6px; }
+  .header-tools { gap: 0; }
+  .header-tools .icon { width: 44px; min-width: 44px; min-height: 44px; font-size: 19px; }
+  #workshop { height: calc(100svh - 56px); }
+
+  /* --- the step trail: eight stones on one water line --- */
+  #rail { display: flex; align-items: center; flex: none; padding: 0 22px 10px; }
+  #progress {
+    position: relative; display: flex; align-items: center; justify-content: space-between;
+    width: 100%; height: 12px; margin: 0; gap: 0;
+  }
+  #progress::before {
+    content: ''; position: absolute; left: 5px; right: 5px; top: 50%;
+    height: 1px; background: var(--ink); opacity: 0.16;
+  }
+  #progress span {
+    position: relative; z-index: 1; width: 9px; height: 9px; margin: 0; border-radius: 50%;
+    background: var(--paper); border: 1.5px solid var(--ink); opacity: 0.42;
+    transition: width 320ms var(--ease), height 320ms var(--ease),
+                background-color 320ms var(--ease-soft), opacity 320ms var(--ease-soft),
+                border-color 320ms var(--ease-soft);
+  }
+  #progress span.done { background: var(--ink); opacity: 0.82; }
+  #progress span.here { width: 15px; height: 15px; background: var(--coral-ink); border-color: var(--coral-ink); opacity: 1; }
+  #workshop.covering #rail { display: none; }
+
+  /* --- one column: trail / plate / read / action. The plate takes every pixel
+     the read does not need; in the answering beats it is capped so the stem and
+     three cards rest whole, and the read centres in what is left. --- */
+  #workshop { display: flex; flex-direction: column; gap: 0; padding: 0; overflow: hidden; }
+  #model-stage {
+    flex: 1 1 auto; min-height: clamp(112px, 19svh, 152px); margin: 0 16px; border-radius: 26px;
+    transition: height 420ms var(--ease), opacity 300ms var(--ease-soft);
+  }
+  /* the answering beats keep the picture at full strength - it is the thing the
+     question is about, not a backdrop to dim */
+  #workshop[data-zone="question"] #model-stage,
+  #workshop[data-zone="done"] #model-stage {
+    opacity: 1; pointer-events: none;
+  }
+  #guide { flex: 0 0 auto; min-height: 0; display: flex; flex-direction: column; }
+  /* the read never scrolls on a phone: it is one block, and the plate above it
+     takes whatever room is left, so no beat can open a void */
+  #sheet {
+    flex: 0 0 auto; min-height: 0; display: flex; flex-direction: column;
+    justify-content: center; padding: 10px 22px 4px; overflow: hidden;
+  }
+  #guide-content { flex: none; padding: 0; }
+
+  /* --- the read: one block, resting between plate and action --- */
+  h1 { font-size: clamp(24px, 6.6vw, 28px); line-height: 1.12; letter-spacing: -0.4px; margin: 0 0 8px; font-weight: 600; }
+  #step-copy { font-size: clamp(16px, 4.3vw, 18px); line-height: 1.45; margin: 0; opacity: 0.88; }
+  /* the answering beats hand the read to the question itself: the stem is the
+     read, the title would be a second line saying the same thing */
+  #workshop[data-zone="question"] h1, #workshop[data-zone="done"] h1 { display: none; }
+  #answers .question { font-size: clamp(17px, 5vw, 20px); line-height: 1.32; font-weight: 600; margin: 0 0 12px; }
+  /* answered: the stem stays as a quiet echo - a returning child must be able to
+     read what was asked, not only the chip they tapped (v2.0 fix) */
+  #workshop[data-zone="done"] #answers .question {
+    display: block; font-size: clamp(14px, 3.9vw, 16px); line-height: 1.35;
+    font-weight: 400; font-style: italic; opacity: 0.62; margin: 0 0 10px;
+  }
+
+  /* --- answer cards: the picture is the answer, the caption names it --- */
+  #answers, #answers .vchoices { gap: 10px; }
+  #answers .vchoice, #answers .vsettled { padding: 8px 16px 8px 8px; gap: 16px; border-radius: 20px; }
+  #answers .vart { width: clamp(96px, 31vw, 138px); border-radius: 12px; }
+  #answers .vcap { font-size: clamp(16px, 4.4vw, 19px); line-height: 1.15; font-weight: 600; letter-spacing: -0.1px; }
+  #feedback { font-size: clamp(16px, 4.3vw, 18px); line-height: 1.45; margin-top: 14px; }
+
+  /* --- the action: one slot, full width, the same place on every screen --- */
+  #journey-controls { flex: none; padding: 8px 16px max(12px, env(safe-area-inset-bottom)); }
+  .actions { gap: 10px; align-items: stretch; min-height: 54px; }
+  #next { max-width: none; min-height: 54px; font-size: 19px; border-radius: 18px; }
+  /* a gated primary leaves the tab path but keeps its slot: nothing jumps when
+     the question opens (v2.0: no layout shift between beats) */
+  #next.gone { display: block !important; visibility: hidden !important; }
+  #back.icon {
+    width: 54px; min-width: 54px; height: auto; font-size: 20px; border-radius: 18px;
+    border: 2px solid var(--ink); background: transparent; box-shadow: none;
+  }
+  #back.icon:hover { background: transparent; }
+  /* replay: a quiet chip on the plate, never a second primary */
+  #scene-dock { bottom: 12px; }
+  #scene-dock button {
+    font-size: 15px; min-height: 42px; padding: 6px 13px; border-radius: 14px;
+    background: var(--paper); box-shadow: 2px 2px 0 var(--ink);
+  }
+}
+
+/* --- motion: every beat arrives, nothing snaps (v2.0 craft pass) --- */
+@media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+  #guide-content.beat-in { animation: beat-in 380ms var(--ease) both; }
+  @keyframes beat-in {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+  }
+  /* the three cards deal themselves in, one after the other */
+  #answers .vchoice { animation: card-in 420ms var(--ease) both; animation-delay: calc(var(--i, 0) * 60ms); }
+  @keyframes card-in {
+    from { opacity: 0; transform: translateY(14px) scale(0.985); }
+    to { opacity: 1; transform: none; }
+  }
+  #answers .vsettled { animation: receipt-in 460ms var(--spring) both; }
+  @keyframes receipt-in {
+    0% { opacity: 0; transform: scale(0.97); }
+    60% { opacity: 1; transform: scale(1.012); }
+    100% { opacity: 1; transform: none; }
+  }
+  #feedback:not(:empty) { animation: fb-in 420ms var(--ease) 90ms both; }
+  @keyframes fb-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+  #next { transition: opacity 220ms var(--ease-soft), transform 220ms var(--ease-soft); }
+  #step-title { transition: opacity 260ms var(--ease-soft); }
+}
+
+/* short phones: the plate gives the cover its room back */
+@media (max-width: 760px) and (max-height: 660px) {
+  #model-stage { min-height: 112px; }
+  #workshop[data-zone="question"] #model-stage,
+  #workshop[data-zone="done"] #model-stage { height: clamp(104px, 19svh, 148px); }
+  #answers .vcap { font-size: 16px; }
+  #feedback { margin-top: 10px; }
+}
+/* narrow phones: keep the three cards, the stem and the action on one screen */
+@media (max-width: 380px) {
+  header a { font-size: 15px; }
+  header a span { display: none; }
+  #model-stage { margin: 0 12px; border-radius: 22px; min-height: 96px; }
+  #sheet { padding: 8px 14px 2px; }
+  h1 { font-size: 21px; line-height: 1.12; }
+  #step-copy { font-size: 15px; line-height: 1.4; }
+  #answers, #answers .vchoices { gap: 7px; }
+  #answers .question { font-size: 16px; line-height: 1.26; margin: 0 0 7px; }
+  #answers .vart { width: 78px; }
+  #answers .vchoice, #answers .vsettled { padding: 5px 10px 5px 5px; gap: 10px; border-radius: 15px; }
+  #answers .vcap { font-size: 15px; }
+  #feedback { font-size: 15px; line-height: 1.4; margin-top: 8px; }
+  #journey-controls { padding: 6px 10px max(10px, env(safe-area-inset-bottom)); }
+  .actions { min-height: 50px; gap: 8px; }
+  #next { font-size: 17px; min-height: 50px; }
+  #back.icon { width: 50px; min-width: 50px; }
+  #rail { padding: 0 14px 6px; }
+}
+@media (max-width: 760px) and (max-height: 640px) {
+  header { height: 52px; }
+  #workshop { height: calc(100svh - 52px); }
+  #rail { padding-bottom: 6px; }
+}
+/* v2.0: at 320x568 the step title and its sentence stay - they are the lesson,
+   and the plate now claims the room they used to be pushed out of. The old
+   band rules (title and copy yield pre-tap) are overridden here, same
+   specificity, later in the file. */
+@media (max-width: 420px) and (max-height: 600px) {
+  #workshop:not([data-zone="question"]):not([data-zone="done"]):not(.covering) #step-copy { display: block; }
+  #workshop:not([data-zone="question"]):not([data-zone="done"]) #step-title { display: block; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #model-stage, #progress span, #next, #step-title { transition: none !important; }
+  #guide-content.beat-in, #answers .vchoice, #answers .vsettled, #feedback { animation: none !important; }
+}

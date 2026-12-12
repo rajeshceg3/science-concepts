@@ -150,7 +150,7 @@ function inkCircle(ctx, cx, cy, r, seed, wobble = 1.2) {
 }
 function inkText(ctx, str, x, y, size = 14, color) {
   ctx.save();
-  ctx.font = `600 ${size}px system-ui, sans-serif`;
+  ctx.font = `600 ${size}px 'Fraunces', Georgia, serif`;
   ctx.fillStyle = color || palette.ink;
   ctx.fillText(str, x, y);
   ctx.restore();
@@ -173,7 +173,7 @@ function noteRect(name, x0, y0, x1, y1) {
    Instead of shrinking, wrap to two lines at the floor; only a single word
    wider than the lane ellipsizes (never happens with these strings). */
 function fitLines(str, s, maxW) {
-  sctx.font = `600 ${s}px system-ui, sans-serif`;
+  sctx.font = `600 ${s}px 'Fraunces', Georgia, serif`;
   if (sctx.measureText(str).width <= maxW) return [str];
   const words = str.split(' ');
   let cut = 0;
@@ -221,7 +221,7 @@ function fitCaption(name, str, x, y, size) {
 function rightText(name, str, y0, size0, color) {
   const y = y0, size = Math.max(14, size0); // Dec 5 gate: 14px floor
   sctx.save();
-  sctx.font = `600 ${size}px system-ui, sans-serif`;
+  sctx.font = `600 ${size}px 'Fraunces', Georgia, serif`;
   const w = sctx.measureText(str).width;
   sctx.restore();
   const x = Math.max(8, SW - 14 - w);
@@ -241,7 +241,7 @@ function chipText(name, str, x, y, size, color, bottomUp) {
   if (bottomUp && lines.length > 1) y -= (lines.length - 1) * (s + 4); // wrap upward, away from the caption below
   lines.forEach((ln, i) => {
     sctx.save();
-    sctx.font = `600 ${s}px system-ui, sans-serif`;
+    sctx.font = `600 ${s}px 'Fraunces', Georgia, serif`;
     const w = sctx.measureText(ln).width;
     sctx.fillStyle = palette.paper;
     sctx.fillRect(x - 3, y + i * (s + 4) - s - 2, w + 6, s * 1.3 + 6);
@@ -254,7 +254,7 @@ function chipText(name, str, x, y, size, color, bottomUp) {
 function noteText(name, str, x, y, size, align = 'left') {
   const k = artTf ? artTf.k : 1;
   sctx.save();
-  sctx.font = `600 ${size}px system-ui, sans-serif`;
+  sctx.font = `600 ${size}px 'Fraunces', Georgia, serif`;
   const w = sctx.measureText(str).width * k;
   sctx.restore();
   const x0 = align === 'center' ? x - w / 2 : x;
@@ -322,7 +322,12 @@ function stageBox() {
      dock-aware bottom-anchored (below), so the growth factor caps out where
      the tuned art zone would meet it - bigger art only where room exists */
   const capLinesGuess = SW < 340 ? 2 : 1;
-  const capTop = SH - dockH - 20 - capLinesGuess * 17 - 13;
+  /* v2.0 phone: the caption lane only needs room for the line itself - the old
+     reservation (20 + line + 13 of gutter) left a dead band under the art in
+     the question beat, where the plate is short and every pixel counts */
+  const capTop = phoneView()
+    ? SH - dockH - 22 - capLinesGuess * 16
+    : SH - dockH - 20 - capLinesGuess * 17 - 13;
   /* short-landscape band (568x320 ... 844x390): the DOM right column already
      carries the title + question, so the canvas drops its duplicate question
      line and the art claims that room (gate 4: the art read as a ~110px strip) */
@@ -957,85 +962,118 @@ function draw() {
 }
 
 function drawCover(box) {
-  const { cx, availH } = box;
+  const { cx } = box;
   // ambient attract loop: the crash above, the L-shaped ear below, light
   // walking both arms out of step - the whole lesson on the cover.
   // reduced motion / first paint: a composed still.
   const t = reducedMotion ? 4.4 : (scene ? scene.t : 0);
-  /* compact cover (gate 4, short-landscape band): the two lanes were tuned for
-     tall canvases; at ~270px the ear label landed on the L and the vertical
-     arm ran off the floor. Tighter lanes, the label hangs below the arm clear
-     of the corner fringes, and the arm caps at the canvas edge. */
   const compact = !!box.inBand;
-  const zoneH = compact ? Math.max(56, (availH - 96) / 2) : Math.max(84, (availH - 120) / 2);
-  const y1 = 40 + 26 + zoneH / 2;              // crash lane centre
-  const y2 = y1 + Math.min(zoneH + (compact ? 24 : 44), 320); // ear lane centre (capped: no dead band on tall canvases)
-  const w = Math.min(SW * (compact ? 0.7 : 0.62), compact ? 300 : 430); // ear arm length
+  /* v2.0: the cover is composed for the plate it is given. Two lanes anchored
+     to the plate's own height (the crash in the upper third, the ear in the
+     lower third), the ear scaled to the plate's width, and a field of space
+     dots as the ground the ripple travels through. A tall phone plate is then a
+     drawing that fills its frame, not two marks with air between them. */
+  const H = Math.max(120, SH);
+  const y1 = Math.round(H * (compact ? 0.30 : 0.23));
+  const y2 = Math.round(H * (compact ? 0.64 : 0.72));
+  const ringMax = Math.max(44, Math.min(compact ? 54 : Math.round(H * 0.19), 108));
+  const w = Math.min(SW * (compact ? 0.66 : 0.74), 430);
+  const armDrop = Math.min(Math.round(H * 0.17), 132, H - y2 - 24);
+  const tri = (u) => { const f = u % 2; return f < 1 ? f : 2 - f; };
+  /* the title sits under the plate on a phone, so the teaser chip would be a
+     second headline over the same drawing. It yields there (one headline per
+     screen); desktop keeps it - the title is across the page. */
+  if (SW >= 500) chipText('coverTeaser', 'Space rang once. We built an ear.', 16, 40, 13, palette.ink);
 
-  chipText('coverTeaser', 'Space rang once. We built an ear.', 16, 40, 13, palette.ink);
+  /* the ground: space as a field of dots, bent outward by the ripple leaving
+     the crash. Quiet ink, no line - it gives the plate a fabric to ripple. */
+  sctx.save();
+  sctx.fillStyle = palette.ink;
+  const stepX = 21, stepY = 19, amp = Math.min(9, 4 + H * 0.011);
+  for (let gy = 58; gy < H - 26; gy += stepY) {
+    for (let gx = 26; gx < SW - 22; gx += stepX) {
+      const dx = gx - cx, dy = gy - y1;
+      const dist = Math.hypot(dx, dy) || 1;
+      const off = Math.sin(dist / 33 - t * 1.1) * amp * Math.min(1, 130 / dist);
+      const px = gx + (dx / dist) * off, py = gy + (dy / dist) * off;
+      sctx.globalAlpha = 0.065;
+      sctx.beginPath(); sctx.arc(px, py, 1.15, 0, 7); sctx.fill();
+    }
+  }
+  sctx.restore();
+
+  /* the ripple itself: wavefronts leaving the crash and crossing the band the
+     two lanes used to leave empty. Quiet coral, behind the ear. */
+  const travel = y2 - y1;
+  for (let i = 0; i < 4; i++) {
+    const rr = ringMax * 1.15 + (i + 1) * (travel * 0.16) + ((t * 10) % (travel * 0.16));
+    if (rr > travel + 30) continue;
+    sctx.save();
+    sctx.globalAlpha = 0.13 - i * 0.02;
+    sctx.strokeStyle = palette.coral; sctx.lineWidth = 1.2;
+    sctx.beginPath(); sctx.arc(cx, y1, rr, Math.PI * 0.18, Math.PI * 0.82); sctx.stroke();
+    sctx.restore();
+  }
 
   // the crash: two black holes spiralling in, rings racing out
   const sep = 24 + 8 * Math.cos(t * 0.5);
   const bob = Math.sin(t * 0.9) * 4;
-  const ringMax = Math.max(48, Math.min(70, y1 - 56));
   for (let k = 0; k < 3; k++) {
     const ph = (t * 0.45 + k / 3) % 1;
     sctx.save(); sctx.globalAlpha = (1 - ph) * 0.5;
     sctx.strokeStyle = palette.coral; sctx.lineWidth = 1.3;
-    sctx.beginPath(); sctx.arc(cx, y1, 22 + ph * (ringMax - 22), 0, 7); sctx.stroke();
+    sctx.beginPath(); sctx.arc(cx, y1, 24 + ph * (ringMax - 24), 0, 7); sctx.stroke();
     sctx.restore();
   }
   sctx.save(); sctx.fillStyle = palette.ink;
-  sctx.beginPath(); sctx.arc(cx - sep, y1 + bob, 10, 0, 7); sctx.fill();
-  sctx.beginPath(); sctx.arc(cx + sep, y1 - bob, 12, 0, 7); sctx.fill();
+  sctx.beginPath(); sctx.arc(cx - sep, y1 + bob, 11, 0, 7); sctx.fill();
+  sctx.beginPath(); sctx.arc(cx + sep, y1 - bob, 13, 0, 7); sctx.fill();
   sctx.restore();
   sctx.save(); sctx.strokeStyle = palette.ink; sctx.lineWidth = 1.1;
-  inkCircle(sctx, cx - sep, y1 + bob, 10, 310, 0.3);
-  inkCircle(sctx, cx + sep, y1 - bob, 12, 311, 0.3);
+  inkCircle(sctx, cx - sep, y1 + bob, 11, 310, 0.3);
+  inkCircle(sctx, cx + sep, y1 - bob, 13, 311, 0.3);
   sctx.restore();
   noteRect('coverCrash', cx - ringMax - 2, y1 - ringMax - 2, cx + ringMax + 2, y1 + ringMax + 2);
 
   // the ear: an L of light, one beam home late - out of step, always
-  const vx = cx - w / 2, vy = y2 - 16;
-  const hx = cx + w / 2, dy = y2 - 16 + Math.min(110, zoneH * 0.45, SH - (y2 - 16) - 12);
-  const tri = (u) => { const f = u % 2; return f < 1 ? f : 2 - f; };
+  const vx = cx - w / 2, vy = y2;
+  const hx = cx + w / 2, dy = y2 + armDrop;
   // the news racing from the crash down to the ear
-  sctx.save(); sctx.strokeStyle = palette.coral; sctx.lineWidth = 1.2; sctx.globalAlpha = 0.45;
-  sctx.setLineDash([2, 7]); sctx.lineDashOffset = -((t * 22) % 9);
-  if (!compact || vy - 44 > y1 + ringMax + 16) {
-    inkLine(sctx, cx, y1 + ringMax + 8, vx + 6, vy - 44, 720, 0.4);
-    noteRect('coverBeam', Math.min(cx, vx + 6) - 3, y1 + ringMax + 6, Math.max(cx, vx + 6) + 3, vy - 46);
+  sctx.save(); sctx.strokeStyle = palette.coral; sctx.lineWidth = 1.3; sctx.globalAlpha = 0.55;
+  sctx.setLineDash([3, 6]); sctx.lineDashOffset = -((t * 22) % 9);
+  if (y1 + ringMax + 14 < vy - 34) {
+    inkLine(sctx, cx, y1 + ringMax + 8, vx + 14, vy - 34, 720, 0.4);
+    noteRect('coverBeam', Math.min(cx, vx + 14) - 3, y1 + ringMax + 6, Math.max(cx, vx + 14) + 3, vy - 36);
   }
   sctx.setLineDash([]);
   sctx.restore();
-  /* compact: the label hangs BELOW the horizontal arm (clear of the corner
-     fringes and the beam); tall canvases keep it above the arm as tuned */
-  chipText('coverEarLab', 'the ear: an L of light', compact ? vx + 56 : vx + 80, compact ? vy + 30 : vy - 22, 13, palette.ink);
-  sctx.save(); sctx.strokeStyle = palette.ink; sctx.lineWidth = 1.6;
+  /* the label hangs below the horizontal arm, clear of the corner fringes */
+  chipText('coverEarLab', 'the ear: an L of light', vx + 58, vy + 34, 13, palette.ink);
+  sctx.save(); sctx.strokeStyle = palette.ink; sctx.lineWidth = 1.8;
   inkLine(sctx, vx, vy, hx, vy, 370, 0.5);
   inkLine(sctx, vx, vy, vx, dy, 371, 0.5);
   sctx.restore();
   sctx.save(); sctx.fillStyle = palette.ink;
-  sctx.fillRect(hx - 3, vy - 8, 6, 16);
-  sctx.fillRect(vx - 8, dy - 3, 16, 6);
+  sctx.fillRect(hx - 3, vy - 9, 6, 18);
+  sctx.fillRect(vx - 9, dy - 3, 18, 6);
   sctx.fillRect(vx - 4, vy - 4, 8, 8);
   sctx.restore();
   const px = vx + tri(t / 1.4) * (hx - vx);
   const py = vy + tri((t + 0.45) / 1.4) * (dy - vy);
   sctx.save(); sctx.fillStyle = palette.coral;
-  sctx.beginPath(); sctx.arc(px, vy, 4, 0, 7); sctx.fill();
-  sctx.beginPath(); sctx.arc(vx, py, 4, 0, 7); sctx.fill();
+  sctx.beginPath(); sctx.arc(px, vy, 4.5, 0, 7); sctx.fill();
+  sctx.beginPath(); sctx.arc(vx, py, 4.5, 0, 7); sctx.fill();
   sctx.restore();
   // meeting fringes at the corner: the wobble is the signal
   for (let k = 0; k < 3; k++) {
     sctx.save(); sctx.globalAlpha = 0.35 + 0.3 * Math.sin(t * 3 - k * 0.7);
-    sctx.strokeStyle = palette.coral; sctx.lineWidth = 1.2;
-    sctx.beginPath(); sctx.arc(vx + 10 + k * 7, vy + 10, 5 + k * 6, 0, 1.4); sctx.stroke();
+    sctx.strokeStyle = palette.coral; sctx.lineWidth = 1.3;
+    sctx.beginPath(); sctx.arc(vx + 11 + k * 8, vy + 11, 5 + k * 6, 0, 1.4); sctx.stroke();
     sctx.restore();
   }
   noteRect('coverEar', vx - 10, vy - 10, hx + 8, dy + 8);
-  /* phone redesign (Nov 21): the bottom caption repeated the teaser chip - one
-     caption per card now, attention stays on the crash and the ear. */
+  /* phone redesign (Nov 21): no bottom caption - the title under the plate says
+     it, and one caption per card keeps attention on the crash and the ear. */
 }
 /* ---------- animation: on-demand, learner-started ---------- */
 let lastWall = null, rafId = null;
@@ -1189,6 +1227,11 @@ function schedulePreTapAlign() {
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => alignPreTapSheet());
 if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => alignPreTapSheet());
 function alignPreTapSheet() {
+  /* v2.0: the phone layout guarantees the fit (one read block, no inner scroll),
+     so the fold machinery - written for the scrolling port - owns nothing here.
+     It was hiding the title and shrinking the sheet once a run had been through
+     a few steps. */
+  if (phoneView()) return;
   const sheet = $('sheet');
   if (!sheet || getComputedStyle(sheet).display === 'contents') return;
   if ($('workshop').classList.contains('settled')) return;
@@ -1438,27 +1481,40 @@ function noSliceTop(port, skipKeep) {
    Each option is a small ink drawing the learner taps; the full sentence stays
    only as the aria-label. Deterministic seeded strokes, house palette. */
 function drawChoiceArt(canvas, key) {
+  canvas.dataset.art = key;
   const ctx = canvas.getContext('2d');
+  /* v2.0: the card art is drawn at the size it is shown at. The backing store
+     follows the card's CSS box times the device pixel ratio (capped at 3), and
+     every stroke is authored in display pixels, so a 92px card at 320 and a
+     138px card at 430 both get ink at the weight the drawing wants - not a
+     150x100 canvas squeezed into 108 and softened by the upscale. */
+  const cssW = canvas.clientWidth || 121;
+  const dpr = Math.min(devicePixelRatio || 1, 3);
+  const k = cssW / 150;                       // the art is composed on a 150-unit grid
+  const bw = Math.round(cssW * dpr), bh = Math.round(cssW * 2 / 3 * dpr);
+  if (canvas.width !== bw || canvas.height !== bh) { canvas.width = bw; canvas.height = bh; }
+  const s = k * dpr;
+  ctx.setTransform(s, 0, 0, s, 0, 0);
   const W = 150, H = 100;
-  ctx.setTransform(2, 0, 0, 2, 0, 0);
   ctx.clearRect(0, 0, W, H);
+  const L = (v) => v / k;                     // a length that lands at v CSS px
   const C = palette;
   const seed0 = 900 + key.length * 17;
   const dots = (pts, r, color, alpha) => {
     ctx.save(); ctx.fillStyle = color || C.coral; if (alpha !== undefined) ctx.globalAlpha = alpha;
-    pts.forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); });
+    pts.forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, L(r), 0, 7); ctx.fill(); });
     ctx.restore();
   };
   const arcs = (x, y, r0, n, color, dash) => {
-    ctx.save(); ctx.strokeStyle = color || C.sky; ctx.lineWidth = 1.4;
-    if (dash) ctx.setLineDash([3, 4]);
-    for (let i = 0; i < n; i++) inkCircle(ctx, x, y, r0 + i * 8, seed0 + i, 0.8);
+    ctx.save(); ctx.strokeStyle = color || C.sky; ctx.lineWidth = L(1.7);
+    if (dash) ctx.setLineDash([L(3.4), L(4.2)]);
+    for (let i = 0; i < n; i++) inkCircle(ctx, x, y, r0 + i * 8.5, seed0 + i, 0.8);
     ctx.setLineDash([]); ctx.restore();
   };
   const wave = (x0, x1, y, amp, color) => {
-    ctx.save(); ctx.strokeStyle = color || C.sky; ctx.lineWidth = 1.6;
+    ctx.save(); ctx.strokeStyle = color || C.sky; ctx.lineWidth = L(1.9);
     ctx.beginPath();
-    for (let x = x0; x <= x1; x += 4) {
+    for (let x = x0; x <= x1; x += 3) {
       const yy = y + Math.sin((x - x0) / 9) * amp;
       x === x0 ? ctx.moveTo(x, yy) : ctx.lineTo(x, yy);
     }
@@ -1467,18 +1523,18 @@ function drawChoiceArt(canvas, key) {
   const grid = (sx, sy, nx, ny, dx, dy) => {
     const pts = [];
     for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) pts.push([sx + i * dx, sy + j * dy]);
-    dots(pts, 2.1, C.ink);
+    dots(pts, 2.6, C.ink);
   };
   const ruler = (x, y, w, rot) => {
     ctx.save(); ctx.translate(x, y); if (rot) ctx.rotate(rot);
-    ctx.strokeStyle = C.ink; ctx.lineWidth = 1.8;
+    ctx.strokeStyle = C.ink; ctx.lineWidth = L(2);
     ctx.strokeRect(-w / 2, -7, w, 14);
-    ctx.lineWidth = 1.2;
+    ctx.lineWidth = L(1.4);
     for (let i = 1; i < 8; i++) { const tx = -w / 2 + (i * w) / 8; inkLine(ctx, tx, -7, tx, i % 2 ? -2 : 1, seed0 + 30 + i, 0.2); }
     ctx.restore();
   };
   const drum = (x, y) => {
-    ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.8;
+    ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = L(2);
     ctx.beginPath(); ctx.ellipse(x, y - 12, 16, 6, 0, 0, 7); ctx.stroke();
     inkLine(ctx, x - 16, y - 12, x - 14, y + 12, seed0 + 31, 0.4);
     inkLine(ctx, x + 16, y - 12, x + 14, y + 12, seed0 + 32, 0.4);
@@ -1486,7 +1542,7 @@ function drawChoiceArt(canvas, key) {
     ctx.restore();
   };
   const burst = (x, y, r0, r1, n, color) => {
-    ctx.save(); ctx.strokeStyle = color || C.coral; ctx.lineWidth = 1.8;
+    ctx.save(); ctx.strokeStyle = color || C.coral; ctx.lineWidth = L(2);
     for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2;
       inkLine(ctx, x + Math.cos(a) * r0, y + Math.sin(a) * r0, x + Math.cos(a) * r1, y + Math.sin(a) * r1, seed0 + 40 + i, 0.4);
@@ -1494,15 +1550,15 @@ function drawChoiceArt(canvas, key) {
     ctx.restore();
   };
   const arrow = (x0, y0, x1, y1, color) => {
-    ctx.save(); ctx.strokeStyle = color || C.coral; ctx.lineWidth = 1.5;
+    ctx.save(); ctx.strokeStyle = color || C.coral; ctx.lineWidth = L(1.8);
     inkLine(ctx, x0, y0, x1, y1, seed0 + x0 + y0, 0.3);
     const a = Math.atan2(y1 - y0, x1 - x0);
-    inkLine(ctx, x1 - 6 * Math.cos(a - 0.5), y1 - 6 * Math.sin(a - 0.5), x1, y1, seed0 + x0, 0.2);
-    inkLine(ctx, x1 - 6 * Math.cos(a + 0.5), y1 - 6 * Math.sin(a + 0.5), x1, y1, seed0 + y0, 0.2);
+    inkLine(ctx, x1 - 7 * Math.cos(a - 0.5), y1 - 7 * Math.sin(a - 0.5), x1, y1, seed0 + x0, 0.2);
+    inkLine(ctx, x1 - 7 * Math.cos(a + 0.5), y1 - 7 * Math.sin(a + 0.5), x1, y1, seed0 + y0, 0.2);
     ctx.restore();
   };
   const label = (str, x, y, size, color) => {
-    ctx.save(); ctx.font = `700 ${size || 13}px system-ui, sans-serif`;
+    ctx.save(); ctx.font = `600 ${L(size || 14)}px 'Fraunces', Georgia, serif`;
     ctx.fillStyle = color || C.coralInk; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(str, x, y); ctx.restore();
   };
@@ -1515,7 +1571,7 @@ function drawChoiceArt(canvas, key) {
     }
     case 'stopdead': {
       wave(18, 92, 50, 10, C.sky);
-      ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = 3;
+      ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = L(3);
       inkLine(ctx, 100, 24, 100, 76, seed0 + 50, 0.6); ctx.restore();
       break;
     }
@@ -1557,11 +1613,11 @@ function drawChoiceArt(canvas, key) {
       break;
     }
     case 'lightruler': {
-      ctx.save(); ctx.strokeStyle = C.coral; ctx.lineWidth = 2;
+      ctx.save(); ctx.strokeStyle = C.coral; ctx.lineWidth = L(2);
       inkLine(ctx, 24, 46, 116, 46, seed0 + 51, 0.4); ctx.restore();
       burst(24, 46, 4, 10, 6, C.coral);
       dots([[70, 46], [94, 46]], 2.4, C.coralInk); // late arrivals along the way
-      ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.6;
+      ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = L(1.6);
       inkCircle(ctx, 118, 70, 11, seed0 + 52, 0.5);
       inkLine(ctx, 118, 70, 118, 62, seed0 + 53, 0.2); inkLine(ctx, 118, 70, 124, 72, seed0 + 54, 0.2);
       ctx.restore();
@@ -1573,14 +1629,14 @@ function drawChoiceArt(canvas, key) {
     }
     case 'noruler': {
       ruler(75, 50, 96, -0.08);
-      ctx.save(); ctx.strokeStyle = C.coralInk; ctx.lineWidth = 2.4;
+      ctx.save(); ctx.strokeStyle = C.coralInk; ctx.lineWidth = L(2.4);
       inkLine(ctx, 38, 28, 112, 74, seed0 + 55, 0.7);
       inkLine(ctx, 112, 28, 38, 74, seed0 + 56, 0.7);
       ctx.restore();
       break;
     }
     case 'beams': {
-      ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = 2.4;
+      ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = L(2.4);
       inkLine(ctx, 40, 78, 40, 26, seed0 + 57, 0.5); // the L
       inkLine(ctx, 40, 78, 116, 78, seed0 + 58, 0.5);
       ctx.restore();
@@ -1591,24 +1647,24 @@ function drawChoiceArt(canvas, key) {
       break;
     }
     case 'brighter': {
-      ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.8;
+      ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = L(1.8);
       ctx.strokeRect(28, 42, 22, 16); ctx.restore();
-      ctx.save(); ctx.strokeStyle = C.coral; ctx.lineWidth = 2;
+      ctx.save(); ctx.strokeStyle = C.coral; ctx.lineWidth = L(2);
       inkLine(ctx, 52, 50, 108, 50, seed0 + 59, 0.3); ctx.restore();
       burst(112, 50, 6, 18, 8);
       break;
     }
     case 'mirrorshake': {
-      ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = 2.6;
+      ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = L(2.6);
       inkLine(ctx, 75, 26, 75, 74, seed0 + 60, 0.5); ctx.restore();
-      ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.1;
+      ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = L(1.1);
       for (let i = 0; i < 5; i++) inkLine(ctx, 75, 30 + i * 10, 68, 36 + i * 10, seed0 + 61 + i, 0.2);
       ctx.restore();
       arcs(58, 50, 8, 2, C.sky); arcs(92, 50, 8, 2, C.sky);
       break;
     }
     case 'proton': {
-      ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.8;
+      ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = L(1.8);
       inkCircle(ctx, 66, 50, 20, seed0 + 70, 0.7); ctx.restore();
       dots([[66, 50]], 1.6, C.coralInk); // the stretch: a thousandth of THIS
       dots([[112, 50]], 5, C.coral, 0.85);
@@ -1616,7 +1672,7 @@ function drawChoiceArt(canvas, key) {
       break;
     }
     case 'centimeter': {
-      ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = 2;
+      ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = L(2);
       inkLine(ctx, 30, 56, 120, 56, seed0 + 71, 0.5);
       inkLine(ctx, 30, 48, 30, 64, seed0 + 72, 0.3); inkLine(ctx, 120, 48, 120, 64, seed0 + 73, 0.3);
       ctx.restore();
@@ -1624,7 +1680,7 @@ function drawChoiceArt(canvas, key) {
       break;
     }
     case 'hair': {
-      ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.4;
+      ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = L(1.4);
       ctx.beginPath();
       for (let x = 24; x <= 126; x += 4) {
         const y = 50 + Math.sin(x / 7) * 6 + Math.sin(x / 3) * 2;
@@ -1634,7 +1690,7 @@ function drawChoiceArt(canvas, key) {
       break;
     }
     case 'window': {
-      ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.8;
+      ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = L(1.8);
       ctx.strokeRect(52, 24, 46, 52);
       inkLine(ctx, 75, 24, 75, 76, seed0 + 74, 0.3); inkLine(ctx, 52, 50, 98, 50, seed0 + 75, 0.3);
       ctx.restore();
@@ -1647,7 +1703,7 @@ function drawChoiceArt(canvas, key) {
       break;
     }
     case 'textmsg': {
-      ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.8;
+      ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = L(1.8);
       ctx.strokeRect(58, 20, 34, 60);
       inkLine(ctx, 66, 74, 84, 74, seed0 + 76, 0.2);
       ctx.restore();
@@ -1660,9 +1716,24 @@ function drawChoiceArt(canvas, key) {
   }
 }
 
+/* repaint every card drawing once the card has a box (a canvas measured before
+   it is in the document has none), and again whenever that box changes */
+function paintCardArt(root) {
+  (root || document).querySelectorAll('canvas.vart').forEach((cv) => {
+    if (cv.dataset.art) drawChoiceArt(cv, cv.dataset.art);
+    if (!cv.__artObserved && typeof ResizeObserver === 'function') {
+      cv.__artObserved = true;
+      new ResizeObserver(() => { if (cv.dataset.art) drawChoiceArt(cv, cv.dataset.art); }).observe(cv);
+    }
+  });
+}
+
 function renderGuide() {
   const st = STEPS[journey.step];
   const zone = zoneState(st);
+  /* v2.0: the plate's height is about to change with the beat - remember where
+     the eye last saw it so the move can be played rather than snapped */
+  const stageH0 = phoneView() && $('model-stage') ? $('model-stage').getBoundingClientRect().height : 0;
   /* re-earn the yielded reads: copy/title hidden by the settled-zone yield come
      back each render and yield again below if they still cannot fit (Nov 26) */
   const copyR = $('step-copy'); if (copyR) copyR.style.display = '';
@@ -1706,9 +1777,10 @@ function renderGuide() {
       // order still shuffles, so the right picture never sits in one slot.
       const grid = document.createElement('div');
       grid.className = 'vchoices';
-      ord.forEach((oi) => {
+      ord.forEach((oi, ci) => {
         const b = document.createElement('button');
         b.className = 'answer-enter vchoice';
+        b.style.setProperty('--i', ci); /* v2.0: the three cards deal in, one after the other */
         b.setAttribute('aria-label', q.choices[oi]);
         const cv = document.createElement('canvas');
         cv.className = 'vart'; cv.width = 300; cv.height = 200; cv.setAttribute('aria-hidden', 'true');
@@ -1729,6 +1801,7 @@ function renderGuide() {
         answerEls.push(b);
       });
       box.appendChild(grid);
+      paintCardArt(grid); /* v2.0: draw each card at the size it is actually shown at */
     }
     // rollout (Nov 26): once answered, the two unchosen chips are not rendered
     // (hide-not-disable) and the chosen one stays as a settled MARKER - a note,
@@ -1752,6 +1825,7 @@ function renderGuide() {
       }
       drawChoiceArt(cv, q.arts && q.arts[picked]);
       box.appendChild(m);
+      paintCardArt(m);
       answerEls.push(m);
     }
   }
@@ -1859,6 +1933,7 @@ function renderGuide() {
   for (let i = 0; i < STEP_COUNT; i++) {
     const d = document.createElement('span');
     if (i === journey.step) d.className = 'here';
+    else if (i < journey.step) d.className = 'done'; /* v2.0: the trail shows the walk, not just the spot */
     prog.appendChild(d);
   }
   const back = $('back');
@@ -1893,13 +1968,22 @@ function renderGuide() {
     next.classList.add('morph');
     lastPrimaryKey = key;
   }
+  /* v2.0: a beat change arrives - the read rises in, the plate moves over 420ms
+     instead of snapping, and the trail's current stone swells into place */
+  if (zoneChangedFrom !== zone.active) {
+    if (phoneView()) {
+      const gc0 = $('guide-content');
+      if (gc0 && !reducedMotion) { gc0.classList.remove('beat-in'); void gc0.offsetWidth; gc0.classList.add('beat-in'); }
+      morphStage(stageH0);
+    }
+  }
     syncBarH();
   const scroller = () => { const sh = $('sheet'); return (sh && getComputedStyle(sh).display !== 'contents') ? sh : $('guide-content'); };
   if (fb) { $('feedback').scrollIntoView({ block: 'nearest' }); const gp = scroller(); gp.scrollTop = Math.min(gp.scrollTop + 10, gp.scrollHeight); }
   else { scroller().scrollTop = 0; }
   const portNow = scroller();
   const landscapeBand = matchMedia('(min-width: 421px) and (max-width: 900px) and (max-height: 460px)').matches;
-  if ((zone.active === 'question' || zone.active === 'done') && ((sheet && getComputedStyle(sheet).display !== 'contents') || landscapeBand)) {
+  if ((zone.active === 'question' || zone.active === 'done') && !phoneView() && ((sheet && getComputedStyle(sheet).display !== 'contents') || landscapeBand)) {
     /* the answered read never rests sliced under the header (gate HOLD Nov 26);
        re-run after the settle slide + answer fade land. Desktop >=761 is
        excluded: alignZone's rAF owns that port. */
@@ -1977,6 +2061,54 @@ function enterScene() {
 function syncBarH() {
   const bar = $('journey-controls');
   if (bar) $('workshop').style.setProperty('--barH', `${bar.offsetHeight}px`);
+}
+
+/* ---------- v2.0 phone view: the trail lives at the top ---------- */
+const railMQ = matchMedia('(max-width: 760px)');
+function phoneView() { return railMQ.matches; }
+/* The step trail moves to the rail above the plate on phones and back into the
+   run bar on desktop. It is the same #progress node in both places, so the
+   trail keeps one source of truth. */
+function placeProgress() {
+  const prog = $('progress'), rail = $('rail'), bar = $('journey-controls');
+  if (!prog || !rail || !bar) return;
+  if (railMQ.matches) { if (prog.parentElement !== rail) rail.appendChild(prog); }
+  else if (prog.parentElement !== bar) bar.insertBefore(prog, bar.firstChild);
+  syncBarH();
+}
+railMQ.addEventListener('change', () => { placeProgress(); renderGuide(); });
+
+/* The plate grows and shrinks between beats. Left alone that is a snap: the
+   column re-flows in one frame. Measure the plate before the rebuild and after
+   it, then play the difference through the CSS height transition (FLIP), so the
+   drawing re-fits on every frame of the move instead of jumping size. */
+let stageMorphRaf = 0;
+function morphStage(fromH) {
+  const stage = $('model-stage');
+  if (!stage || !phoneView() || reducedMotion || !fromH) return;
+  cancelAnimationFrame(stageMorphRaf);
+  stage.style.transition = 'none';
+  stage.style.flex = '0 0 auto';
+  stage.style.height = `${fromH}px`;
+  stageMorphRaf = requestAnimationFrame(() => {
+    stage.style.flex = '';                          /* let the column decide the target */
+    stage.style.height = '';
+    const to = stage.getBoundingClientRect().height;   // what the new beat asks for
+    if (Math.abs(to - fromH) < 1) { stage.style.transition = ''; return; }
+    stage.style.flex = '0 0 auto';
+    stage.style.height = `${fromH}px`;                 // back to where the eye left it
+    void stage.offsetHeight;
+    stage.style.transition = 'height 420ms var(--ease)';
+    stage.style.height = `${to}px`;
+    const settle = () => {
+      if (!stage.style.height) return;
+      stage.style.transition = ''; stage.style.flex = ''; stage.style.height = '';
+      stage.removeEventListener('transitionend', settle);
+      fit();
+    };
+    stage.addEventListener('transitionend', settle);
+    setTimeout(settle, 560);
+  });
 }
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { syncBarH(); fit(); });
 $('next').addEventListener('click', () => {
@@ -2081,7 +2213,17 @@ window.addEventListener('keydown', (e) => {
 
 /* ---------- go ---------- */
 syncPalette();
+placeProgress();
 enterScene();
 renderGuide();
 fit();
+/* the paper's own face: measure and draw with Fraunces once it has loaded,
+   never with the fallback (canvas text does not re-flow by itself) */
+if (document.fonts && document.fonts.load) {
+  Promise.all([
+    document.fonts.load("600 16px 'Fraunces'"),
+    document.fonts.load("400 17px 'Fraunces'"),
+    document.fonts.load("italic 400 17px 'Fraunces'"),
+  ]).then(() => { fit(); draw(); }).catch(() => {});
+}
 
