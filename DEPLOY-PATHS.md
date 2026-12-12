@@ -137,3 +137,26 @@ panic; read the list.
 3. If the app is a module graph, scan the served JS for import specifiers as well
    as the page for `src`/`href` - a module import is a third way an asset hides,
    after lazily loaded and after loaded on a later beat.
+## The two-file pattern, and the thing it cannot fix
+
+Sahara is the worked example (2026-12-12). Its build command copies `index.html`
+and `sahara.js` and nothing else, so the app was made to fit in those two files:
+the module graph (three, the addons, the soundscape files) is bundled into
+`sahara.js`, and the fonts are inlined into `index.html` as data URIs. Both root
+files are generated from `src/`, and `scripts/check-bundle.mjs` fails the build
+when either has gone stale against its inputs.
+
+What that fixes: the app no longer depends on the edge cache for anything. Before
+the merge the origin held 2 files and the edge served 8; a purge would have left a
+blank page. After it, the page requests exactly two files and nothing else.
+
+What it cannot fix: **new binary assets**. A model, a texture, an audio file - the
+camel in the caravan is a GLB - has no route to a build command that copies two
+text files. Base64-inlining one GLB is about a megabyte of payload for a single
+animal and does not scale to a world with several. So a project whose build command
+is a two-file `cp` list can ship code and fonts forever and still cannot ship a new
+model. That needs the build command widened (a dashboard change) or a bundled
+artefact that already contains the asset.
+
+Do not read "the bundle solved the deploy" and then add a model. Check which of the
+two problems you are solving first.
