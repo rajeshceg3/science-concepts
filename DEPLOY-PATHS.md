@@ -4,6 +4,26 @@ Written 2026-12-12 by the source-capture lane. This is a fleet-level fact, not a
 science-concepts fact, but it is recorded here because this is the repo whose
 UPDATING.md every lane reads before shipping.
 
+## Rule zero: an ad_hoc deploy starts from the live deployment, never from your folder
+
+An upload ships exactly the files in the folder you hand it. Every file that is live
+and not in that folder is **deleted** by the upload, and the app looks fine to the
+lane that made it, because that lane only checks the thing it changed. The damage
+shows up an hour later as a font reverting to Georgia or a module graph dying.
+
+So before any upload:
+
+1. Fetch the live deployment's file set (the API returns it: `files` on the
+deployment, a path-to-hash map).
+2. Add your changes to **that** set, not to your working folder.
+3. Print the two-sided count - paths added, paths removed - and expect the second
+   number to be zero unless the removal is the point.
+4. After the upload, verify each path with a cache-buster (below), not with a 200.
+
+This applies to all 55 direct-upload projects. It is how jet-engine lost its fonts
+twice in one day: a lane fixed a script, uploaded its own five files, and the three
+font paths that were not in that folder stopped existing.
+
 ## Two mechanisms, and only one of them carries a directory
 
 **Direct uploads** (`source` is null on the Cloudflare project) are deployed by
@@ -81,6 +101,15 @@ If the busted response is the size of `index.html`, the file is not in the
 deployment, whatever the plain request returned. Also probe a path that has never
 existed (`/definitely-not-here-9f3a`): if it answers 200, the host is a
 catch-all and a 200 means nothing on its own.
+
+## The audit, in numbers
+
+Two-deployment comparison across all 100 main-account Pages projects: 32 have a
+newest production deployment that dropped files against the one before. Most of
+those 32 are **not** defects - Next.js rebuilds that swap content-hashed chunks,
+and repo scaffolding that stopped being published (`.cursor/`, docs, package.json).
+Only a handful are real, and they are the ones listed below. Do not read 32 and
+panic; read the list.
 
 ## What this found on 2026-12-12
 
